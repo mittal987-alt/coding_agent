@@ -220,6 +220,7 @@ class AIWorkflow:
         workspace_id: int,
         conversation_id: str | None = None,
         workflow_id: str | None = None,
+        initial_state: AgentState | None = None,
     ):
         """
         Stream AgentState updates as each node completes.
@@ -238,11 +239,12 @@ class AIWorkflow:
         except ImportError:
             _stream_enabled = False
 
-        initial_state = AgentState(
-            user_request=user_request,
-            workspace_id=workspace_id,
-            conversation_id=conversation_id,
-        )
+        if initial_state is None:
+            initial_state = AgentState(
+                user_request=user_request,
+                workspace_id=workspace_id,
+                conversation_id=conversation_id,
+            )
 
         prev_node: str | None = None
 

@@ -105,6 +105,17 @@ class CheckpointManager:
             path.unlink()
             logger.debug("Checkpoint deleted: %s", path)
 
+    def archive_rejected(self, workflow_id: str, state: AgentState) -> None:
+        """Retain a rejected workflow snapshot for audit without listing it as pending."""
+        archive_dir = self.directory / "rejected"
+        archive_dir.mkdir(parents=True, exist_ok=True)
+        path = archive_dir / f"{workflow_id}.json"
+        path.write_text(
+            state.model_dump_json(indent=2, exclude={"repository"}),
+            encoding="utf-8",
+        )
+        self.delete(workflow_id)
+
     def list_pending(self) -> list[str]:
         """
         Return workflow_ids of all checkpoints that have hitl_pending=True.

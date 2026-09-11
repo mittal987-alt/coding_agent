@@ -302,7 +302,7 @@ class OpenRouterProvider(BaseLLMProvider):
             "openai/gpt-4.1-mini",
             "anthropic/claude-3.7-sonnet",
             "google/gemini-2.5-pro",
-            "google/gemini-2.5-flash",
+            "google/gemini-3.6-flash",
             "mistralai/mistral-large",
             "meta-llama/llama-3.3-70b-instruct",
             "deepseek/deepseek-chat",

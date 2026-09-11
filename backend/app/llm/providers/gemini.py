@@ -403,7 +403,7 @@ async def health_check(
 
         await self.client.aio.models.generate_content(
 
-            model="gemini-2.5-flash",
+            model="gemini-3.6-flash",
 
             contents="ping",
         )
@@ -422,7 +422,7 @@ async def available_models(
 
         "gemini-2.5-pro",
 
-        "gemini-2.5-flash",
+        "gemini-3.6-flash",
 
         "gemini-2.5-flash-lite",
 

@@ -121,7 +121,7 @@ DEFAULT_PROVIDERS: dict[
     ),
     "gemini": ProviderConfig(
         name="gemini",
-        default_model="gemini-2.5-pro",
+        default_model="gemini-3.6-flash",
         priority=90,
         supports_vision=True,
         supports_embeddings=True,

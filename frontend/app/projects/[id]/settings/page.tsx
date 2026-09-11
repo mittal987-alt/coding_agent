@@ -59,7 +59,7 @@ const MODEL_OPTIONS = [
   { value: "mistral-large-latest", label: "Mistral Large (Cloud API)" },
   { value: "gpt-4o", label: "GPT-4o (OpenAI)" },
   { value: "gpt-4o-mini", label: "GPT-4o Mini (OpenAI)" },
-  { value: "gemini-2.0-flash", label: "Gemini 2.0 Flash (Google)" },
+  { value: "gemini-3.6-flash", label: "Gemini 3.6 Flash (Google)" },
   { value: "claude-3-5-sonnet-20241022", label: "Claude 3.5 Sonnet (Anthropic)" },
 ];
 
@@ -198,7 +198,7 @@ export default function SettingsPage() {
   const [projectName, setProjectName] = useState("");
   const [projectDescription, setProjectDescription] = useState("");
   const [repoUrl, setRepoUrl] = useState("");
-  const [llmModel, setLlmModel] = useState("qwen2.5-coder:1.5b");
+  const [llmModel, setLlmModel] = useState("gemini-3.6-flash");
   const [projectSaving, setProjectSaving] = useState(false);
   const [projectSaved, setProjectSaved] = useState(false);
 
@@ -230,7 +230,7 @@ export default function SettingsPage() {
         setProjectName(data.name || "");
         setProjectDescription((data as any).description || "");
         setRepoUrl(data.repository_url || "");
-        setLlmModel(data.llm_model || "qwen2.5-coder:1.5b");
+        setLlmModel(data.llm_model === "gemini-2.5-flash" ? "gemini-3.6-flash" : (data.llm_model || "gemini-3.6-flash"));
       } catch {
         showToast("error", "Failed to load project.");
       } finally {

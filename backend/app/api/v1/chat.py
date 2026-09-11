@@ -11,6 +11,12 @@ from app.bootstrap.container import container
 from app.llm.provider import ChatMessage, MessageRole, ChatRequest
 from app.llm.router import TaskType, RouteRequest
 from app.tools.filesystem.writer import FileWriter
+from app.services.document_ingestion import (
+    IMAGE_EXTENSIONS,
+    PDF_EXTENSIONS,
+    extract_document_text,
+)
+from app.coding.diff_engine import LineDiffEngine
 from app.utils.storage_manager import StorageManager
 from app.coding.config.settings import settings as _app_settings
 
@@ -43,6 +49,7 @@ CRITICAL RULES FOR FILE MODIFICATIONS & PRESERVING EXISTING CODE:
   5. Remove ONLY the specific lines that need to be removed or replaced.
   6. NEVER output truncated files, partial code snippets (e.g., starting mid-function or starting at line 25), or placeholder comments like "// rest of existing code...".
   7. Your output will REPLACE the existing file on disk. Omitting existing code will DESTROY the user's file. Always output 100% complete files!
+    8. Do not remove existing code unless the user's request explicitly asks you to remove, delete, drop, or eliminate it.
 - File paths must be relative (e.g. "app/(app)/ads/page.tsx", "src/utils.py"). Never use absolute paths.
 - If no files need to be modified or written, answer normally in Markdown and do not include the JSON block.
 """
@@ -50,11 +57,12 @@ CRITICAL RULES FOR FILE MODIFICATIONS & PRESERVING EXISTING CODE:
 
 class ChatRequestPayload(BaseModel):
     messages: List[dict]
-    model: str = "gpt-4o"
+    model: str = "gpt-4o-mini"
     temperature: float = 0.2
     project_id: Optional[str] = None
     require_plan: bool = False
     approved_plan: Optional[str] = None
+    approve_file_changes: bool = False
 
 
 def _extract_json_from_text(text: str) -> Optional[dict]:
@@ -125,6 +133,25 @@ def _smart_merge_code(existing_content: str, new_content: str) -> str:
     return new_content
 
 
+def _request_allows_deletions(messages: list) -> bool:
+    """Allow destructive edits only when the user explicitly requests them."""
+    user_text = " ".join(
+        message.get("content", "")
+        for message in messages
+        if message.get("role") == "user" and isinstance(message.get("content"), str)
+    ).lower()
+    return bool(re.search(r"\b(remove|delete|drop|eliminate)\b", user_text))
+
+
+def _patch_removes_content(patch) -> bool:
+    """Return True when any hunk removes lines instead of only replacing them."""
+    return any(
+        len(hunk.replacement_content.splitlines())
+        < len(hunk.target_content.splitlines())
+        for hunk in patch.hunks
+    )
+
+
 def _build_project_context(project_id: str, messages: list) -> str:
     """Build repository file tree and inject full content of relevant existing files into prompt context."""
     repo_path = storage.repository_path(project_id)
@@ -152,6 +179,10 @@ def _build_project_context(project_id: str, messages: list) -> str:
         m.get("content", "") if isinstance(m.get("content"), str) else ""
         for m in messages if m.get("role") == "user"
     ]).lower()
+    document_requested = any(
+        keyword in user_prompt_text
+        for keyword in ["pdf", "image", "photo", "picture", "document", "ocr"]
+    )
 
     relevant_files: list[str] = []
     for rel_p in tree:
@@ -164,6 +195,8 @@ def _build_project_context(project_id: str, messages: list) -> str:
         elif any(kw in user_prompt_text for kw in [name_no_ext, "filter", "ad", "page", "card", "grid", "route", "search"]) and len(name_no_ext) > 2:
             if p_lower.endswith((".tsx", ".ts", ".jsx", ".js", ".py", ".html", ".css", ".json")):
                 relevant_files.append(rel_p)
+        elif document_requested and Path(p_lower).suffix in PDF_EXTENSIONS | IMAGE_EXTENSIONS:
+            relevant_files.append(rel_p)
 
     selected_files = list(dict.fromkeys(relevant_files))[:15]
 
@@ -184,7 +217,11 @@ def _build_project_context(project_id: str, messages: list) -> str:
                 try:
                     size = file_path.stat().st_size
                     if size < 50000:
-                        content = file_path.read_text(encoding="utf-8", errors="replace")
+                        suffix = file_path.suffix.lower()
+                        if suffix in PDF_EXTENSIONS | IMAGE_EXTENSIONS:
+                            content = extract_document_text(file_path) or "No content could be extracted."
+                        else:
+                            content = file_path.read_text(encoding="utf-8", errors="replace")
                         context_parts.append(f"\n--- FILE: {rel_p} ---\n{content}\n--- END FILE ---")
                 except Exception:
                     pass
@@ -192,7 +229,12 @@ def _build_project_context(project_id: str, messages: list) -> str:
     return "\n".join(context_parts)
 
 
-def _write_project_files(project_id: str, files: list) -> List[str]:
+def _write_project_files(
+    project_id: str,
+    files: list,
+    *,
+    allow_deletions: bool = False,
+) -> List[str]:
     """Write files to the project repository and return their relative paths."""
     repo_path = storage.repository_path(project_id)
     written = []
@@ -202,15 +244,28 @@ def _write_project_files(project_id: str, files: list) -> List[str]:
         if not rel_path or not content:
             continue
         target = (repo_path / rel_path).resolve()
-        if not str(target).startswith(str(repo_path.resolve())):
+        try:
+            target.relative_to(repo_path.resolve())
+        except ValueError:
             continue
 
         if target.exists():
             try:
                 existing_content = target.read_text(encoding="utf-8", errors="replace")
-                content = _smart_merge_code(existing_content, content)
+                merged_content = _smart_merge_code(existing_content, content)
+                patch = LineDiffEngine.from_contents(
+                    existing_content,
+                    merged_content,
+                    rel_path,
+                    explanation="Validated chat edit",
+                )
+                if not allow_deletions and _patch_removes_content(patch):
+                    continue
+                content = LineDiffEngine.apply_patch(existing_content, patch)
+                backup = target.with_suffix(target.suffix + ".bak")
+                backup.write_text(existing_content, encoding="utf-8")
             except Exception:
-                pass
+                continue
 
         file_writer.write(target, content)
         written.append(rel_path)
@@ -218,22 +273,37 @@ def _write_project_files(project_id: str, files: list) -> List[str]:
 
 
 def _load_project_api_keys(project_id: str) -> dict:
-    """Load saved API keys for a project. Returns {provider_lower: key_value}."""
+    """Load project API keys and environment variables by provider name."""
     # Keys are stored at storage/projects/{id}/config/api_keys.json
     keys_file = storage.project_path(project_id) / "config" / "api_keys.json"
-    if not keys_file.exists():
-        return {}
+    result = {}
+    if keys_file.exists():
+        try:
+            raw = json.loads(keys_file.read_text())
+            for entry in raw:
+                provider = entry.get("provider", "").lower()
+                value = entry.get("key_value", "")
+                if provider and value:
+                    result[provider] = value
+        except Exception:
+            pass
+
+    # Project Environment variables are also valid runtime credentials.
+    # Read them from the project record so the Environment settings tab works
+    # for providers that are selected in the chat model picker.
     try:
-        raw = json.loads(keys_file.read_text())
-        result = {}
-        for entry in raw:
-            provider = entry.get("provider", "").lower()
-            value = entry.get("key_value", "")
-            if provider and value:
-                result[provider] = value
-        return result
+        from app.database.session import SessionLocal
+        from app.models.project import Project
+
+        with SessionLocal() as db:
+            project = db.query(Project).filter(Project.id == project_id).first()
+            for name, value in (project.env_vars or {}).items() if project else {}.items():
+                if name.endswith("_API_KEY") and value:
+                    result.setdefault(name.removesuffix("_API_KEY").lower(), value)
     except Exception:
-        return {}
+        pass
+
+    return result
 
 
 def _get_api_key(keys: dict, provider: str, settings_attr: str) -> str:
@@ -309,13 +379,20 @@ async def chat_endpoint(payload: ChatRequestPayload):
 
         # Write files to disk if a project_id is provided
         modified_files: List[str] = []
-        if payload.project_id and files_to_write:
-            modified_files = _write_project_files(payload.project_id, files_to_write)
+        if payload.project_id and files_to_write and payload.approve_file_changes:
+            modified_files = _write_project_files(
+                payload.project_id,
+                files_to_write,
+                allow_deletions=_request_allows_deletions(payload.messages),
+            )
 
         return {
             "success": True,
             "message": message,
             "modified_files": modified_files,
+            "changes_pending_approval": bool(
+                payload.project_id and files_to_write and not payload.approve_file_changes
+            ),
         }
 
     except Exception as e:
@@ -331,7 +408,10 @@ async def chat_stream_endpoint(payload: ChatRequestPayload):
     import httpx as _httpx
 
     project_id = payload.project_id
-    model = payload.model or "qwen2.5-coder:1.5b"
+    model = payload.model or _app_settings.DEFAULT_LLM
+    # Keep existing projects working after Google's retirement of this model.
+    if model == "gemini-2.5-flash":
+        model = "gemini-3.6-flash"
 
     # Load project API keys
     project_keys: dict = {}
@@ -367,6 +447,7 @@ async def chat_stream_endpoint(payload: ChatRequestPayload):
 
     async def generate():
         full_response = ""
+        files_to_write: list = []
 
         def _sse(obj: dict) -> str:
             return "data: " + json.dumps(obj) + "\n\n"
@@ -485,7 +566,7 @@ async def chat_stream_endpoint(payload: ChatRequestPayload):
             elif "gemini" in model.lower():
                 api_key = _get_api_key(project_keys, "gemini", "GEMINI_API_KEY")
                 if not api_key:
-                    yield _sse({"type": "error", "message": "No Gemini API key found. Please add it in project Settings \u2192 API Keys."})
+                    yield _sse({"type": "error", "message": "No Gemini API key found. Add GEMINI_API_KEY in project Settings \u2192 API Keys or Environment."})
                     return
 
                 gemini_messages = []
@@ -519,6 +600,9 @@ async def chat_stream_endpoint(payload: ChatRequestPayload):
 
             # ── Ollama (local) ───────────────────────────────────────────────
             elif "ollama" in model.lower() or ":" in model or any(m in model.lower() for m in ["qwen", "llama", "deepseek", "codellama"]):
+                if not _app_settings.ENABLE_LOCAL_MODELS:
+                    yield _sse({"type": "error", "message": "Local models are disabled. Select a configured cloud model such as OpenAI, Anthropic, Gemini, or Mistral."})
+                    return
                 ollama_model = model.replace("ollama/", "").replace("ollama:", "")
                 try:
                     async with _httpx.AsyncClient(timeout=120) as client:
@@ -606,9 +690,8 @@ async def chat_stream_endpoint(payload: ChatRequestPayload):
                     yield _sse({
                         "type": "error",
                         "message": (
-                            "Could not connect to local Ollama server at http://localhost:11434. "
-                            "Please ensure Ollama is installed and running (`ollama serve`), "
-                            "or change the AI Model in Project Settings to a Cloud API model (e.g. Mistral)."
+                            "Could not connect to the selected cloud model. "
+                            "Check the provider API key and selected cloud model in Project Settings."
                         )
                     })
                     return
@@ -633,10 +716,19 @@ async def chat_stream_endpoint(payload: ChatRequestPayload):
                 else:
                     files_to_write = []
                     
-                if files_to_write:
-                    modified_files = _write_project_files(project_id, files_to_write)
+                if files_to_write and payload.approve_file_changes:
+                    modified_files = _write_project_files(
+                        project_id,
+                        files_to_write,
+                        allow_deletions=_request_allows_deletions(payload.messages),
+                    )
 
-        yield _sse({"type": "done", "modified_files": modified_files, "phase": "execute"})
+        yield _sse({
+            "type": "done",
+            "modified_files": modified_files,
+            "changes_pending_approval": bool(files_to_write and not payload.approve_file_changes),
+            "phase": "execute",
+        })
 
     return StreamingResponse(
         generate(),

@@ -22,6 +22,17 @@ from app.llm.providers import (
 logger = logging.getLogger(__name__)
 
 
+def _cloud_default_model(settings) -> str:
+    """Return a cloud model when local models are disabled, even with stale env vars."""
+    configured = getattr(settings, "DEFAULT_LLM", "gpt-4o-mini")
+    local_markers = ("ollama", "qwen", "llama", "deepseek", "codellama")
+    if not getattr(settings, "ENABLE_LOCAL_MODELS", False) and any(
+        marker in configured.lower() for marker in local_markers
+    ):
+        return "gpt-4o-mini"
+    return configured
+
+
 # ================================================================
 # initialize_providers — used by startup.py with ApplicationContainer
 # ================================================================
@@ -69,7 +80,7 @@ def initialize_providers(container: ApplicationContainer) -> None:
         except Exception as e:
             logger.error(f"Failed to initialize MistralProvider: {e}")
 
-    if getattr(container.settings, "OLLAMA_HOST", None):
+    if container.settings.ENABLE_LOCAL_MODELS and getattr(container.settings, "OLLAMA_HOST", None):
         try:
             ollama_provider = OllamaProvider(
                 model=getattr(container.settings, "DEFAULT_LLM", "llama3"),
@@ -80,13 +91,13 @@ def initialize_providers(container: ApplicationContainer) -> None:
             logger.error(f"Failed to initialize OllamaProvider: {e}")
 
     # Set default provider
-    default_llm = getattr(container.settings, "DEFAULT_LLM", "")
+    default_llm = _cloud_default_model(container.settings)
     if default_llm and default_llm in container.llm_registry.providers():
         container.llm_registry.set_default(default_llm)
 
     # Setup LLM Manager
     default_model_info = ModelInfo(
-        name=default_llm or "gpt-4o",
+        name=default_llm,
         context_window=128000,
         max_output_tokens=4096,
     )
@@ -179,7 +190,7 @@ def register_llm(
         except Exception as e:
             logger.error(f"Failed to register MistralProvider: {e}")
 
-    if settings.OLLAMA_HOST:
+    if getattr(settings, "ENABLE_LOCAL_MODELS", False) and settings.OLLAMA_HOST:
         try:
             registry.register(
                 OllamaProvider(

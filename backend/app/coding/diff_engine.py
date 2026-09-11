@@ -46,6 +46,40 @@ class LineDiffEngine:
     """Engine for generating, parsing, and applying line-level diff patches."""
 
     @staticmethod
+    def from_contents(
+        original_content: str,
+        modified_content: str,
+        file_path: str,
+        explanation: str = "",
+    ) -> StructuredPatch:
+        """Build a structured patch from two complete file versions."""
+        original_lines = original_content.splitlines(keepends=True)
+        modified_lines = modified_content.splitlines(keepends=True)
+        matcher = difflib.SequenceMatcher(a=original_lines, b=modified_lines)
+        hunks: list[LineHunk] = []
+
+        for tag, start, end, replacement_start, replacement_end in matcher.get_opcodes():
+            if tag == "equal":
+                continue
+            target_lines = original_lines[start:end]
+            replacement_lines = modified_lines[replacement_start:replacement_end]
+            hunks.append(
+                LineHunk(
+                    start_line=start + 1,
+                    end_line=end,
+                    target_content="".join(target_lines),
+                    replacement_content="".join(replacement_lines),
+                )
+            )
+
+        return StructuredPatch(
+            file_path=file_path,
+            edit_type=EditType.MODIFY,
+            hunks=hunks,
+            explanation=explanation,
+        )
+
+    @staticmethod
     def apply_patch(original_content: str, patch: StructuredPatch) -> str:
         """
         Applies a structured patch containing line hunks to original file content.
@@ -68,6 +102,11 @@ class LineDiffEngine:
         for hunk in sorted_hunks:
             start_idx = max(0, hunk.start_line - 1)
             end_idx = min(len(lines), hunk.end_line)
+            actual_target = "".join(lines[start_idx:end_idx])
+            if actual_target != hunk.target_content:
+                raise ValueError(
+                    f"Patch context mismatch at {patch.file_path}:{hunk.start_line}-{hunk.end_line}"
+                )
 
             # Target lines replacement
             rep_lines = hunk.replacement_content.splitlines(keepends=True)

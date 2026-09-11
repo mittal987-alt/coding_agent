@@ -33,7 +33,7 @@ export const ProjectSettingsModal: React.FC<ProjectSettingsModalProps> = ({
   const [showToken, setShowToken] = useState(false);
 
   // AI
-  const [llmModel, setLlmModel] = useState(project.llm_model || "qwen2.5-coder:1.5b");
+  const [llmModel, setLlmModel] = useState(project.llm_model === "gemini-2.5-flash" ? "gemini-3.6-flash" : (project.llm_model || "gemini-3.6-flash"));
   const [systemPrompt, setSystemPrompt] = useState(project.system_prompt || "");
 
   // MCP Servers
@@ -65,7 +65,7 @@ export const ProjectSettingsModal: React.FC<ProjectSettingsModalProps> = ({
     setRepositoryUrl(project.repository_url || "");
     setDefaultBranch(project.default_branch || "main");
     setGithubToken(project.github_token || "");
-    setLlmModel(project.llm_model || "qwen2.5-coder:1.5b");
+    setLlmModel(project.llm_model === "gemini-2.5-flash" ? "gemini-3.6-flash" : (project.llm_model || "gemini-3.6-flash"));
     setSystemPrompt(project.system_prompt || "");
     setError(null);
     setSuccess(null);
@@ -289,7 +289,7 @@ export const ProjectSettingsModal: React.FC<ProjectSettingsModalProps> = ({
                     <option value="mistral-small-latest">Mistral Small (Cloud API - Configured)</option>
                     <option value="codestral-latest">Mistral Codestral (Cloud API)</option>
                     <option value="gpt-4o">OpenAI GPT-4o</option>
-                    <option value="gemini-2.0-flash">Google Gemini 2.0 Flash</option>
+                    <option value="gemini-3.6-flash">Google Gemini 3.6 Flash</option>
                     <option value="qwen2.5-coder:1.5b">Qwen 2.5 Coder 1.5B (Ollama Local)</option>
                     <option value="qwen2.5-coder:7b">Qwen 2.5 Coder 7B (Ollama Local)</option>
                     <option value="llama3.1:8b">Llama 3.1 8B (Ollama Local)</option>

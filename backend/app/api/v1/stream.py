@@ -33,6 +33,7 @@ from pydantic import BaseModel, Field
 
 from app.graph.checkpoint import CheckpointManager
 from app.graph.state import AgentState
+from app.graph.router import WorkflowRouter
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -97,6 +98,20 @@ class WorkflowStartResponse(BaseModel):
     workflow_id: str
     message: str
     stream_url: str
+
+
+def _hitl_action(node_name: str, state: AgentState) -> dict:
+    if node_name == "git":
+        return {
+            "node": "git",
+            "operation": "create_git_commit",
+            "files": state.modified_files,
+        }
+    return {
+        "node": "terminal",
+        "operation": "execute_command",
+        "command": state.last_command or "The Terminal agent will select the command after approval.",
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -281,6 +296,7 @@ async def _run_workflow_background(
     workspace_id: int,
     conversation_id: Optional[str],
     enable_hitl: bool,
+    initial_state: AgentState | None = None,
 ) -> None:
     """
     Execute the LangGraph AIWorkflow in the background and publish SSE events
@@ -304,7 +320,8 @@ async def _run_workflow_background(
             repository=repository,
             retriever=retriever,
             memory_manager=memory_manager,
-            enable_hitl=enable_hitl,
+            # HITL is gated below so the same logic works for initial and resumed runs.
+            enable_hitl=False,
         )
 
         # Stream node-level updates
@@ -312,19 +329,31 @@ async def _run_workflow_background(
             user_request=user_request,
             workspace_id=workspace_id,
             conversation_id=conversation_id,
+            initial_state=initial_state,
         ):
             meta = NODE_META.get(node_name, {"name": node_name, "role": ""})
 
-            # Detect HITL interrupt
-            if isinstance(updated_state, AgentState) and updated_state.hitl_pending:
-                _checkpoint_manager.save(workflow_id, updated_state)
-                await publish_event(workflow_id, {
-                    "type": "hitl_interrupt",
-                    "node_id": node_name,
-                    "node_name": meta["name"],
-                })
-                logger.info("Workflow %s paused at HITL node: %s", workflow_id, node_name)
-                return  # Graph is paused — client will resume via /hitl/approve
+            if isinstance(updated_state, AgentState):
+                # An approved node has completed; clear approval before the next risk gate.
+                if updated_state.hitl_approved is True and node_name == updated_state.hitl_node_id:
+                    updated_state.hitl_approved = None
+                    updated_state.hitl_node_id = None
+                    updated_state.hitl_action = {}
+
+                next_node = WorkflowRouter().route(updated_state)
+                if enable_hitl and next_node in {"terminal", "git"} and updated_state.hitl_approved is not True:
+                    updated_state.hitl_pending = True
+                    updated_state.hitl_node_id = next_node
+                    updated_state.hitl_action = _hitl_action(next_node, updated_state)
+                    _checkpoint_manager.save(workflow_id, updated_state)
+                    await publish_event(workflow_id, {
+                        "type": "hitl_interrupt",
+                        "node_id": next_node,
+                        "node_name": NODE_META[next_node]["name"],
+                        "action": updated_state.hitl_action,
+                    })
+                    logger.info("Workflow %s paused before HITL node: %s", workflow_id, next_node)
+                    return
 
             # Emit node completion event
             await publish_event(workflow_id, {
@@ -354,6 +383,22 @@ async def _run_workflow_background(
             "type": "workflow_done",
             "response": f"Workflow failed: {exc}",
         })
+
+
+async def resume_workflow_from_checkpoint(workflow_id: str) -> None:
+    """Resume a previously approved workflow using its persisted AgentState."""
+    state = _checkpoint_manager.load(workflow_id)
+    if state is None:
+        logger.warning("Cannot resume missing workflow checkpoint: %s", workflow_id)
+        return
+    await _run_workflow_background(
+        workflow_id=workflow_id,
+        user_request=state.user_request,
+        workspace_id=state.workspace_id,
+        conversation_id=state.conversation_id,
+        enable_hitl=True,
+        initial_state=state,
+    )
 
 
 def _extract_node_details(node_name: str, state) -> str:

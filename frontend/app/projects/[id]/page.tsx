@@ -868,9 +868,10 @@ export default function WorkspacePage() {
         signal: abortControllerRef.current.signal,
         body: JSON.stringify({
           messages: historyToSend,
-          model: project?.llm_model || "qwen2.5-coder:1.5b",
+          model: project?.llm_model || "gemini-3.6-flash",
           temperature: 0.2,
           project_id: projectId,
+          approve_file_changes: true,
         }),
       });
 
@@ -917,7 +918,7 @@ export default function WorkspacePage() {
                     setFileContents((prev) => { const next = { ...prev }; delete next[norm]; return next; });
                   }
                   refreshFileTree();
-                  handleFileClick(parsed.modified_files[0]);
+                  handleFileClick(parsed.modified_files[0], true);
                 }
               } else if (parsed.type === "error") {
                 setMessages((prev) => prev.map((m) => {
@@ -999,7 +1000,7 @@ export default function WorkspacePage() {
     }
   };
 
-  const handleFileClick = async (filePath: string) => {
+  const handleFileClick = async (filePath: string, forceReload = false) => {
     const path = normalizePath(filePath);
 
     if (activeEditorPane === "primary") {
@@ -1010,7 +1011,7 @@ export default function WorkspacePage() {
     }
 
     // Already have content in state -> just switch model
-    if (fileContents[path] !== undefined) {
+    if (!forceReload && fileContents[path] !== undefined) {
       openTab(path);
       // Switch Monaco model immediately if editor is mounted
       const model = monacoModels.current.get(path);
@@ -1081,7 +1082,7 @@ export default function WorkspacePage() {
             { role: "system", content: "You are an inline AI code editor. Return ONLY the raw modified code to replace the user's selection based on their prompt. Do not use markdown blocks, backticks, or conversational text. Just the code." },
             { role: "user", content: `Code:\n${selectedText}\n\nPrompt: ${inlineEditPrompt}` }
           ],
-          model: project?.llm_model || "qwen2.5-coder:1.5b",
+          model: project?.llm_model || "gemini-3.6-flash",
           temperature: 0.2,
           project_id: projectId,
         }),
@@ -1391,7 +1392,7 @@ Provide actionable, specific suggestions for each issue you find.`;
             )}
             <span className="w-px h-3 bg-border-subtle" />
             <select
-              value={project.llm_model || "qwen2.5-coder:1.5b"}
+              value={project.llm_model === "gemini-2.5-flash" ? "gemini-3.6-flash" : (project.llm_model || "gemini-3.6-flash")}
               onChange={async (e) => {
                 const newModel = e.target.value;
                 setProject((prev) => (prev ? { ...prev, llm_model: newModel } : null));
@@ -1416,7 +1417,7 @@ Provide actionable, specific suggestions for each issue you find.`;
                 <option value="mistral-large-latest">Mistral Large (Cloud Paid API)</option>
                 <option value="gpt-4o">OpenAI GPT-4o</option>
                 <option value="gpt-4o-mini">OpenAI GPT-4o Mini</option>
-                <option value="gemini-2.0-flash">Google Gemini 2.0 Flash</option>
+                <option value="gemini-3.6-flash">Google Gemini 3.6 Flash</option>
                 <option value="claude-3-5-sonnet-20241022">Claude 3.5 Sonnet</option>
               </optgroup>
             </select>

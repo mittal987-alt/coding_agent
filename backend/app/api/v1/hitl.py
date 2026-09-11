@@ -14,6 +14,7 @@ Routes:
 from __future__ import annotations
 
 import logging
+import asyncio
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, status
@@ -88,6 +89,7 @@ class HITLStatusResponse(BaseModel):
     retry_count: int
     tests_passed: bool
     modified_files: list[str]
+    action: dict[str, Any] = Field(default_factory=dict)
 
 
 # ---------------------------------------------------------------------------
@@ -165,11 +167,14 @@ async def approve_workflow(
 
     _checkpoint_manager.save(workflow_id, state)
 
+    from app.api.v1.stream import resume_workflow_from_checkpoint
+    asyncio.create_task(resume_workflow_from_checkpoint(workflow_id))
+
     return HITLActionResponse(
         workflow_id=workflow_id,
         action="approve",
         success=True,
-        message=f"Workflow '{workflow_id}' approved. Resume execution by re-invoking the workflow.",
+        message=f"Workflow '{workflow_id}' approved and resumed.",
     )
 
 
@@ -205,17 +210,17 @@ async def reject_workflow(
         body.reason,
     )
 
-    # Mark as rejected then delete checkpoint
+    # Mark as rejected, retain an audit snapshot, then remove it from active checkpoints.
     state.hitl_approved = False
     state.hitl_pending = False
     state.response = f"Workflow rejected by operator: {body.reason}"
-    _checkpoint_manager.delete(workflow_id)
+    _checkpoint_manager.archive_rejected(workflow_id, state)
 
     return HITLActionResponse(
         workflow_id=workflow_id,
         action="reject",
         success=True,
-        message=f"Workflow '{workflow_id}' rejected and checkpoint deleted.",
+        message=f"Workflow '{workflow_id}' rejected and archived.",
     )
 
 
@@ -238,6 +243,7 @@ async def get_workflow_status(workflow_id: str) -> HITLStatusResponse:
             retry_count=0,
             tests_passed=False,
             modified_files=[],
+            action={},
         )
 
     state = _checkpoint_manager.load(workflow_id)
@@ -256,4 +262,5 @@ async def get_workflow_status(workflow_id: str) -> HITLStatusResponse:
         retry_count=state.retry_count,
         tests_passed=state.tests_passed,
         modified_files=state.modified_files,
+        action=state.hitl_action,
     )

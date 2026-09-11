@@ -61,7 +61,11 @@ class Settings(BaseSettings):
 
     OPENROUTER_API_KEY: str | None = None
 
-    OLLAMA_HOST: str = "http://localhost:11434"
+    OLLAMA_HOST: str | None = None
+
+    DEFAULT_LLM: str = "gemini-3.6-flash"
+
+    ENABLE_LOCAL_MODELS: bool = False
 
     # ==========================================================
     # Database

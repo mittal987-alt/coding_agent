@@ -46,7 +46,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [repositoryUrl, setRepositoryUrl] = useState("");
-  const [llmModel, setLlmModel] = useState("mistral-small-latest");
+  const [llmModel, setLlmModel] = useState("gemini-3.6-flash");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -67,7 +67,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
     setName("");
     setDescription("");
     setRepositoryUrl("");
-    setLlmModel("mistral");
+    setLlmModel("gemini-3.6-flash");
     setSourceMode("git");
     setSelectedFiles([]);
     setFolderName("");
@@ -436,7 +436,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                 <option value="mistral-small-latest">Mistral Small (Cloud API - Configured)</option>
                 <option value="codestral-latest">Mistral Codestral (Cloud API)</option>
                 <option value="gpt-4o">OpenAI GPT-4o</option>
-                <option value="gemini-2.0-flash">Google Gemini 2.0 Flash</option>
+                <option value="gemini-3.6-flash">Google Gemini 3.6 Flash</option>
                 <option value="qwen2.5-coder:1.5b">Qwen 2.5 Coder 1.5B (Ollama Local)</option>
                 <option value="qwen2.5-coder:7b">Qwen 2.5 Coder 7B (Ollama Local)</option>
                 <option value="llama3.1:8b">Llama 3.1 8B (Ollama Local)</option>

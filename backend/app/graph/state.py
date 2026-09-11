@@ -164,6 +164,9 @@ class AgentState(BaseModel):
     hitl_approved: Optional[bool] = None
     """Set to True/False when the human approves or rejects via /api/v1/hitl/approve|reject."""
 
+    hitl_action: dict[str, Any] = Field(default_factory=dict)
+    """Description of the pending risky action shown to the human reviewer."""
+
     # -------------------------
     # Git
     # -------------------------

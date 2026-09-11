@@ -15,7 +15,7 @@ export default function OnboardingWizard({
   const [step, setStep] = useState(1);
   const [language, setLanguage] = useState("typescript");
   const [framework, setFramework] = useState("nextjs");
-  const [model, setModel] = useState("gpt-4o");
+  const [model, setModel] = useState("gemini-3.6-flash");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // If closed or already done, don't render
@@ -101,7 +101,7 @@ export default function OnboardingWizard({
                   {[
                     { id: "gpt-4o", name: "GPT-4o (OpenAI)", desc: "Best overall reasoning and coding capabilities." },
                     { id: "claude-3.5-sonnet", name: "Claude 3.5 Sonnet (Anthropic)", desc: "Excellent context window and code generation." },
-                    { id: "gemini-1.5-pro", name: "Gemini 1.5 Pro (Google)", desc: "Massive context window for full-repo analysis." },
+                    { id: "gemini-3.6-flash", name: "Gemini 3.6 Flash (Google)", desc: "Fast, capable reasoning and coding for everyday development." },
                   ].map((m) => (
                     <button
                       key={m.id}
