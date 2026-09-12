@@ -3,6 +3,14 @@ export type Message = {
   role: "user" | "assistant";
   content: string;
   modifiedFiles?: string[];
+  pendingFiles?: Array<{
+    path: string;
+    content: string;
+    original_content?: string;
+    added_lines?: number;
+    removed_lines?: number;
+  }>;
+  rejectedFiles?: Array<{ path: string; reason: string }>;
   activities?: string[];
   images?: string[];
 };

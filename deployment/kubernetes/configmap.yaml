@@ -30,9 +30,11 @@ data:
 
   MAX_UPLOAD_SIZE_MB: "100"
 
-  DEFAULT_LLM_PROVIDER: "openai"
+  DEFAULT_LLM_PROVIDER: "gemini"
 
-  DEFAULT_EMBEDDING_PROVIDER: "openai"
+  DEFAULT_LLM: "gemini-3.6-flash"
+
+  DEFAULT_EMBEDDING_PROVIDER: "nomic-embed-text"
 
   ENABLE_RAG: "true"
 
@@ -75,12 +77,14 @@ data:
   REFRESH_TOKEN_DAYS: "30"
 
   CORS_ORIGINS: |
+    http://localhost:3000
+    http://127.0.0.1:3000
     https://app.example.com
-    https://admin.example.com
 
   ALLOWED_HOSTS: |
-    api.example.com
     localhost
+    127.0.0.1
+    api.example.com
 
 ---
 # ============================================================

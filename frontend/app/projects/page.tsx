@@ -129,26 +129,14 @@ export default function ProjectsPage() {
     });
   }, [projects, searchQuery]);
 
-  /* =========================================================
-     STATS
-  ========================================================= */
-
   const totalProjects = projects.length;
-
-  const activeProjects = projects.length;
-
-  const languages = new Set(
-    projects
-      .map((project) => project.language)
-      .filter(Boolean)
-  ).size;
 
   /* =========================================================
      UI
   ========================================================= */
 
   return (
-    <div className="min-h-screen overflow-hidden bg-[#f8f8fc] text-[#111118]">
+    <div className="min-h-screen overflow-hidden bg-[#f5f5f7] text-[#111118]">
 
       {/* =====================================================
           BACKGROUND
@@ -156,12 +144,8 @@ export default function ProjectsPage() {
 
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
 
-        <div className="absolute left-1/2 top-[-200px] h-[500px] w-[800px] -translate-x-1/2 rounded-full bg-indigo-400/10 blur-[140px]" />
-
-        <div className="absolute right-[-100px] top-[40%] h-[350px] w-[350px] rounded-full bg-cyan-300/10 blur-[130px]" />
-
         <div
-          className="absolute inset-0 opacity-[0.025]"
+          className="absolute inset-0 opacity-[0.012]"
           style={{
             backgroundImage:
               "linear-gradient(#6366f1 1px, transparent 1px), linear-gradient(90deg, #6366f1 1px, transparent 1px)",
@@ -175,9 +159,9 @@ export default function ProjectsPage() {
           NAVBAR
       ===================================================== */}
 
-      <header className="sticky top-0 z-50 border-b border-gray-200/80 bg-[#f8f8fc]/90 backdrop-blur-xl">
+      <header className="sticky top-0 z-50 border-b border-[#e5e5ea] bg-[#f8f8fa]/95 backdrop-blur-xl">
 
-        <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between px-6 sm:px-10">
+        <div className="mx-auto flex h-[68px] max-w-6xl items-center justify-between px-6 sm:px-8">
 
           {/* Logo */}
 
@@ -186,7 +170,7 @@ export default function ProjectsPage() {
             className="group flex items-center gap-3"
           >
 
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#17171f] text-indigo-400 shadow-sm transition group-hover:scale-105">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#19191f] text-indigo-400 transition-colors group-hover:bg-indigo-600">
               <Bot size={18} />
             </div>
 
@@ -222,7 +206,7 @@ export default function ProjectsPage() {
 
             <button
               onClick={() => setIsModalOpen(true)}
-              className="flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/20 transition hover:-translate-y-0.5 hover:bg-indigo-700"
+              className="flex items-center gap-2 rounded-lg bg-[#19191f] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
             >
 
               <Plus size={16} />
@@ -243,13 +227,13 @@ export default function ProjectsPage() {
           MAIN
       ===================================================== */}
 
-      <main className="relative z-10 mx-auto max-w-7xl px-6 py-10 sm:px-10">
+      <main className="relative z-10 mx-auto max-w-6xl px-6 py-10 sm:px-8 lg:py-12">
 
         {/* ===================================================
             PAGE HEADER
         =================================================== */}
 
-        <section className="mb-8">
+        <section className="mb-9 px-0.5">
 
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
 
@@ -257,7 +241,7 @@ export default function ProjectsPage() {
 
               {/* Badge */}
 
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-white px-3 py-1.5 text-xs font-semibold text-indigo-600 shadow-sm">
+              <div className="mb-3 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-indigo-600">
 
                 <Sparkles size={13} />
 
@@ -265,13 +249,13 @@ export default function ProjectsPage() {
 
               </div>
 
-              <h1 className="text-3xl font-extrabold tracking-[-0.04em] text-gray-950 sm:text-4xl">
+              <h1 className="text-4xl font-extrabold tracking-[-0.055em] text-gray-950 sm:text-5xl">
 
                 Your Workspaces
 
               </h1>
 
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-gray-500 sm:text-base">
+              <p className="mt-3 max-w-2xl text-sm leading-6 text-gray-500 sm:text-base">
 
                 Connect your repositories and let CodeVerse agents
                 understand, build, debug, test, and improve your codebase.
@@ -282,7 +266,7 @@ export default function ProjectsPage() {
 
             {/* Active workspace */}
 
-            <div className="flex items-center gap-3 rounded-2xl border border-gray-200 bg-white px-4 py-3 shadow-sm">
+            <div className="flex min-w-[184px] items-center gap-3 rounded-2xl border border-gray-200/90 bg-white px-4 py-3.5 shadow-[0_12px_30px_-20px_rgba(17,17,24,0.35)] transition hover:-translate-y-0.5 hover:shadow-lg">
 
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
 
@@ -309,96 +293,10 @@ export default function ProjectsPage() {
         </section>
 
         {/* ===================================================
-            STATS
-        =================================================== */}
-
-        <section className="mb-7 grid grid-cols-1 gap-3 sm:grid-cols-3">
-
-          {/* Total */}
-
-          <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
-
-            <div className="flex items-center justify-between">
-
-              <div>
-
-                <div className="text-xs font-medium text-gray-400">
-                  Total Projects
-                </div>
-
-                <div className="mt-1 text-2xl font-bold tracking-tight">
-                  {totalProjects}
-                </div>
-
-              </div>
-
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-                <FolderGit2 size={18} />
-              </div>
-
-            </div>
-
-          </div>
-
-          {/* Active */}
-
-          <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
-
-            <div className="flex items-center justify-between">
-
-              <div>
-
-                <div className="text-xs font-medium text-gray-400">
-                  Agent Ready
-                </div>
-
-                <div className="mt-1 text-2xl font-bold tracking-tight">
-                  {activeProjects}
-                </div>
-
-              </div>
-
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-                <Bot size={18} />
-              </div>
-
-            </div>
-
-          </div>
-
-          {/* Languages */}
-
-          <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
-
-            <div className="flex items-center justify-between">
-
-              <div>
-
-                <div className="text-xs font-medium text-gray-400">
-                  Tech Stacks
-                </div>
-
-                <div className="mt-1 text-2xl font-bold tracking-tight">
-                  {languages}
-                </div>
-
-              </div>
-
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-50 text-cyan-600">
-                <Code2 size={18} />
-              </div>
-
-            </div>
-
-          </div>
-
-        </section>
-
-        {/* ===================================================
             SEARCH + FILTER BAR
         =================================================== */}
 
-        <section className="mb-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <section className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 
           {/* Search */}
 
@@ -416,7 +314,7 @@ export default function ProjectsPage() {
                 setSearchQuery(event.target.value)
               }
               placeholder="Search workspaces..."
-              className="h-11 w-full rounded-xl border border-gray-200 bg-white pl-10 pr-4 text-sm text-gray-900 outline-none shadow-sm transition placeholder:text-gray-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/10"
+              className="h-12 w-full rounded-xl border border-gray-200/90 bg-white pl-10 pr-4 text-sm text-gray-900 outline-none shadow-[0_8px_24px_-20px_rgba(17,17,24,0.45)] transition placeholder:text-gray-400 hover:border-gray-300 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/10"
             />
 
           </div>
@@ -426,7 +324,7 @@ export default function ProjectsPage() {
           <div className="flex items-center gap-2">
 
             <button
-              className="flex h-11 items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 text-xs font-medium text-gray-600 shadow-sm transition hover:border-gray-300"
+              className="flex h-12 items-center gap-2 rounded-xl border border-gray-200/90 bg-white px-4 text-xs font-semibold text-gray-600 shadow-[0_8px_24px_-20px_rgba(17,17,24,0.45)] transition hover:border-indigo-200 hover:text-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/30"
             >
 
               <Layers size={14} />
@@ -445,7 +343,7 @@ export default function ProjectsPage() {
                     : "grid"
                 )
               }
-              className="flex h-11 items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 text-xs font-medium text-gray-600 shadow-sm transition hover:border-gray-300"
+              className="flex h-12 items-center gap-2 rounded-xl border border-gray-200/90 bg-white px-4 text-xs font-semibold text-gray-600 shadow-[0_8px_24px_-20px_rgba(17,17,24,0.45)] transition hover:border-indigo-200 hover:text-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/30"
             >
 
               <LayoutGrid size={14} />
@@ -578,20 +476,21 @@ export default function ProjectsPage() {
               }
             >
 
-              {filteredProjects.map((project) => (
+              {filteredProjects.map((project, index) => (
 
                 <div
                   key={project.id}
-                  className={`group relative overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-indigo-200 hover:shadow-xl hover:shadow-indigo-500/5 ${
+                  style={{ animationDelay: `${index * 70}ms` }}
+                  className={`group animate-fade-in-up relative flex min-h-[232px] flex-col overflow-hidden rounded-[10px] border border-[#dedee5] bg-[#fbfbfc] shadow-[0_1px_2px_rgba(17,17,24,0.04)] transition duration-200 hover:border-indigo-300 hover:bg-white hover:shadow-[0_8px_24px_rgba(17,17,24,0.08)] ${
                     viewMode === "grid"
-                      ? "p-5"
+                      ? "p-4"
                       : "p-4"
                   }`}
                 >
 
                   {/* Top gradient */}
 
-                  <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-indigo-500 via-blue-500 to-cyan-400 opacity-0 transition group-hover:opacity-100" />
+                  <div className="absolute inset-x-0 top-0 h-px bg-transparent transition-colors group-hover:bg-indigo-500" />
 
                   {/* Card */}
 
@@ -601,9 +500,9 @@ export default function ProjectsPage() {
 
                     <div className="flex items-center justify-between">
 
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 transition group-hover:scale-105">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#eef0ff] text-indigo-600 transition-colors group-hover:bg-indigo-100">
 
-                        <FolderGit2 size={19} />
+                        <FolderGit2 size={17} />
 
                       </div>
 
@@ -617,7 +516,7 @@ export default function ProjectsPage() {
 
                     {/* Project name */}
 
-                    <h3 className="mt-5 truncate text-lg font-bold tracking-tight text-gray-950 transition group-hover:text-indigo-600">
+                    <h3 className="mt-4 truncate text-[16px] font-semibold tracking-[-0.015em] text-gray-950 transition group-hover:text-indigo-600">
 
                       {project.name}
 
@@ -625,7 +524,7 @@ export default function ProjectsPage() {
 
                     {/* Description */}
 
-                    <p className="mt-2 line-clamp-2 min-h-[40px] text-xs leading-5 text-gray-500">
+                    <p className="mt-1.5 line-clamp-2 min-h-[32px] text-xs leading-4.5 text-gray-500">
 
                       {project.description ||
                         "No description provided for this codebase workspace."}
@@ -634,11 +533,11 @@ export default function ProjectsPage() {
 
                     {/* Metadata */}
 
-                    <div className="mt-5 flex flex-wrap gap-2">
+                    <div className="mt-3 flex min-h-5 flex-wrap gap-1.5">
 
                       {project.language && (
 
-                        <span className="inline-flex items-center gap-1.5 rounded-md border border-gray-200 bg-gray-50 px-2 py-1 text-[10px] font-medium text-gray-600">
+                        <span className="inline-flex items-center gap-1 rounded-md border border-gray-200 bg-gray-50 px-1.5 py-0.5 text-[10px] font-medium text-gray-600">
 
                           <Code2 size={11} />
 
@@ -650,7 +549,7 @@ export default function ProjectsPage() {
 
                       {project.framework && (
 
-                        <span className="rounded-md border border-gray-200 bg-gray-50 px-2 py-1 text-[10px] font-medium text-gray-600">
+                        <span className="rounded-md border border-gray-200 bg-gray-50 px-1.5 py-0.5 text-[10px] font-medium text-gray-600">
 
                           {project.framework}
 
@@ -662,7 +561,7 @@ export default function ProjectsPage() {
 
                     {/* Agent status */}
 
-                    <div className="mt-5 flex items-center gap-2 rounded-xl border border-emerald-100 bg-emerald-50/60 px-3 py-2">
+                    <div className="mt-3 flex items-center gap-2 rounded-lg border border-emerald-100 bg-emerald-50/50 px-2.5 py-1.5">
 
                       <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
 
@@ -678,7 +577,7 @@ export default function ProjectsPage() {
 
                   {/* Footer */}
 
-                  <div className="mt-5 flex items-center justify-between border-t border-gray-100 pt-4">
+                  <div className="mt-3 flex items-center justify-between border-t border-gray-100 pt-3">
 
                     <Link
                       href={`/projects/${project.id}`}

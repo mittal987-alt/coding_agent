@@ -1,66 +1,47 @@
-# 🤖 AI Software Engineer - Autonomous Coding Assistant Platform
+# 🤖 AI Software Engineer
 
-An enterprise-grade, agentic AI Coding Assistant platform built for modern software development. Featuring multi-agent orchestration, full-workspace AST indexing & semantic vector retrieval (RAG), Monaco-powered code editor, interactive WebSocket web terminal, isolated code execution sandbox, and production-ready cloud deployment infrastructure.
-
----
-
-## 🌟 Key Features
-
-- **🧠 Agentic AI Core**: Powered by LangGraph and LangChain, supporting flexible multi-agent workflows for autonomous planning, multi-file code editing, refactoring, code review, and automated debugging.
-- **⚡ Multiple LLM Support**: Seamlessly switch between local models (Ollama / Mistral) and cloud providers (OpenAI, Anthropic Claude, Google Gemini, OpenRouter).
-- **🔎 AST & Vector Semantic Retrieval (RAG)**: Combines tree-sitter AST code parsing with Qdrant / FAISS vector databases to index codebase structures, symbols, and dependencies for precise, context-aware AI context retrieval.
-- **💻 Interactive Web IDE & Terminal**: High-performance Next.js 16 frontend featuring Monaco Code Editor, resizable workspace panels, and real-time streaming WebSocket terminal (`xterm.js`).
-- **🛡️ Isolated Code Execution Sandbox**: Secure containerized execution environment for safely compiling, running code snippets, and executing unit test suites.
-- **🔄 Version Control & Git Integration**: Git tree inspection, diff generation, branch navigation, and PR code reviews built into the agent loop.
-- **☁️ Cloud & Kubernetes Ready**: Complete production-ready setup with Docker Compose, Kubernetes manifests, Helm charts, Terraform configurations, and Nginx reverse proxy routing.
+> An autonomous, multi-agent AI coding assistant platform — featuring LangGraph orchestration, hybrid RAG retrieval, Monaco IDE, WebSocket terminal, and a full production-ready Kubernetes deployment.
 
 ---
 
-## 🚀 Enterprise Features & Architecture Roadmap
+## ✨ Features
 
-### 1. Core Agentic & Workflow Capabilities (LangGraph)
-- **🔁 Self-Correction & TDD Loop**: An `EvaluatorNode` intercepts sandbox unit test failures, extracts stdout/stderr stack traces, and feeds them back into the `CoderAgent` for up to $N$ retry iterations before prompting the developer.
-- **📄 Unified Line-Diff Patch Engine**: Uses structured Pydantic V4 patch format to generate line-level diffs instead of full-file rewrites, drastically cutting LLM latency/token costs and enabling live streaming diff rendering in Monaco.
-- **👥 Hierarchical Sub-Agent Delegation**: Dynamic child graphs in LangGraph where a `SupervisorAgent` decomposes complex feature requests into parallel child sub-agents (e.g. Database, API Route, Frontend UI).
-- **🛑 LangGraph Checkpointing & Human-in-the-Loop (HITL)**: Execution state checkpointers (`interrupt_before`) guard high-risk operations (e.g., `git push --force`, system commands), triggering an interactive approval dialog in the Next.js UI.
-
-### 2. Context, Intelligence & Indexing Additions
-- **📋 AGENTS.md Auto-Discovery**: Automatically parses root `AGENTS.md` and repository specification files to enforce architectural standards, linting preferences, and project guidelines.
-- **🔍 Hybrid Search (Dense Vector + BM25 + AST)**: Blends Tree-sitter AST symbol graphs with Qdrant dense vector search and BM25 lexical keyword search via Reciprocal Rank Fusion (RRF) for exact symbol lookup and semantic context retrieval.
-- **🔌 Model Context Protocol (MCP) Integration**: FastMCP client layer in FastAPI to dynamically connect with external MCP tools (GitHub PRs, DB schema inspectors, Linear/Jira issues, Figma designs).
-
-### 3. Frontend & UX Enhancements (Next.js 16 UI)
-- **📊 Real-time Graph State Visualization**: Interactive pipeline graph rendered with React Flow, streaming live active LangGraph node states over WebSockets/SSE.
-- **👁️ Interactive Code Diff Inspector**: Split & unified diff viewer component (`react-diff-viewer-continued`) allowing developers to review, accept, or reject AI-generated code patches before committing.
-
-### 4. Security & Infrastructure Extras
-- **🛡️ Ephemeral Docker / gVisor Sandboxes**: Isolated per-execution sandbox containers with restricted networking and CPU/memory quotas to safely execute unverified code.
-- **📊 LangSmith Observability Tracking**: Built-in LangSmith tracing hooks for monitoring LLM token consumption, latency, tool calls, and agent loop execution graphs.
+| | Feature | Description |
+|---|---|---|
+| 🧠 | **Multi-Agent Orchestration** | LangGraph-powered supervisor with specialist sub-agents: Coder, Planner, Evaluator, Tester, Reviewer |
+| 🔎 | **Hybrid RAG Search** | Tree-sitter AST + Qdrant dense vectors + BM25 lexical search fused via Reciprocal Rank Fusion (RRF) |
+| 💻 | **Monaco Web IDE** | VS Code-grade editor with syntax highlighting, diff preview, and real-time AI patch streaming |
+| 🖥️ | **Live WebSocket Terminal** | Full interactive xterm.js terminal over WebSockets — run code, git commands, tests in-browser |
+| 🛡️ | **Code Execution Sandbox** | Isolated Docker containers for safely running untrusted code snippets and test suites |
+| 🔄 | **Git Integration** | AST diff generation, branch navigation, PR review — all inside the agent loop |
+| 🔌 | **MCP Integration** | FastMCP client layer to connect external tools: GitHub PRs, Jira, Linear, Figma, DB inspectors |
+| 📊 | **LangSmith Observability** | Built-in tracing for LLM token usage, latency, tool calls, and agent graph execution |
+| ☸️ | **Kubernetes Ready** | Full production manifests: Deployments, StatefulSets, HPA, Ingress, Secrets, ConfigMaps |
 
 ---
 
-## 🏗️ System Architecture
+## 🏗️ Architecture
 
 ```mermaid
 graph TD
-    Client["💻 Client Browser<br/>(Next.js + Monaco + Xterm.js + React Flow)"]
+    Client["💻 Browser\n(Next.js 16 + Monaco + Xterm.js)"]
     Nginx["🌐 Nginx Reverse Proxy"]
-    Backend["⚡ FastAPI Backend + MCP Client"]
-    Worker["⚙️ Async Worker (Celery/Task)"]
+    Backend["⚡ FastAPI + LangGraph Agents"]
+    Worker["⚙️ Celery Worker"]
     Postgres[("🗄️ PostgreSQL")]
-    Redis[("⚡ Redis Cache & Queue")]
-    Qdrant[("🔍 Qdrant Vector DB (Hybrid RAG)")]
-    Sandbox["🛡️ Ephemeral Docker Sandbox"]
-    LLMs["🧠 LLM APIs / Ollama"]
+    Redis[("⚡ Redis — Broker + Cache")]
+    Qdrant[("🔍 Qdrant Vector DB")]
+    Sandbox["🛡️ Docker Sandbox"]
+    LLMs["🧠 Gemini / Mistral / OpenAI / Ollama"]
 
-    Client -->|HTTP / WebSockets / SSE| Nginx
-    Nginx -->|Frontend Static & SSR| Client
-    Nginx -->|API & Terminal WS| Backend
+    Client -->|HTTP / WebSocket / SSE| Nginx
+    Nginx --> Backend
+    Nginx --> Client
     Backend --> Postgres
     Backend --> Redis
     Backend --> Qdrant
-    Backend --> Worker
     Backend --> LLMs
+    Backend --> Worker
     Worker --> Sandbox
 ```
 
@@ -68,66 +49,79 @@ graph TD
 
 ## 🛠️ Tech Stack
 
-### **Frontend**
-- **Framework**: Next.js 16 (React 19, TypeScript)
-- **Editor**: Monaco Editor (`@monaco-editor/react`)
-- **Terminal**: Xterm.js (`xterm`, `xterm-addon-fit`, `xterm-addon-web-links`)
-- **Graph & Diffs**: React Flow (`@xyflow/react`), `react-diff-viewer-continued`
-- **State & Query**: Zustand, TanStack React Query (`@tanstack/react-query`)
-- **Styling**: Tailwind CSS v4, Material UI (`@mui/material`), Emotion, Lucide Icons
+### Frontend
+| | Tech |
+|---|---|
+| Framework | Next.js 16 (React 19, TypeScript) |
+| Code Editor | Monaco Editor (`@monaco-editor/react`) |
+| Terminal | Xterm.js (`xterm`, `xterm-addon-fit`) |
+| Graph Visualization | React Flow (`@xyflow/react`) |
+| Diff Viewer | `react-diff-viewer-continued` |
+| State Management | Zustand + TanStack React Query |
+| Styling | Tailwind CSS v4, Material UI, Lucide Icons |
 
-### **Backend**
-- **Framework**: FastAPI (Uvicorn, Pydantic v2)
-- **Agent Orchestration**: LangChain, LangGraph, FastMCP
-- **Database & ORM**: PostgreSQL, SQLAlchemy 2.0, Alembic migrations
-- **Vector DB & Search**: Qdrant, BM25 Lexical, FAISS CPU, Tree-sitter AST
-- **Observability**: LangSmith (`langchain-community`, `langsmith`)
+### Backend
+| | Tech |
+|---|---|
+| Framework | FastAPI (Uvicorn, Pydantic v2) |
+| Agent Engine | LangGraph + LangChain + FastMCP |
+| LLM Providers | Google Gemini, Mistral, OpenAI, Anthropic, Ollama |
+| Database | PostgreSQL + SQLAlchemy 2.0 + Alembic |
+| Vector DB | Qdrant + FAISS |
+| Code Indexing | Tree-sitter AST parser |
+| Task Queue | Celery + Redis |
+| Observability | LangSmith |
 
-### **Infrastructure & Deployment**
-- **Containerization**: Ephemeral Docker Sandboxes, Docker Compose
-- **Orchestration**: Kubernetes manifests (Deployments, StatefulSets, Services, Ingress) & Helm Charts
-- **Infrastructure as Code**: Terraform
-- **Reverse Proxy**: Nginx
+### Infrastructure
+| | Tech |
+|---|---|
+| Containers | Docker, Docker Compose |
+| Orchestration | Kubernetes (Deployments, StatefulSets, HPA, Ingress) |
+| Helm | Helm Charts |
+| IaC | Terraform |
+| Reverse Proxy | Nginx |
+| CI/CD | GitHub Actions (10 workflows) |
 
 ---
 
-## 📁 Repository Structure
+## 📁 Project Structure
 
 ```
 coding_assistaant/
-├── backend/                  # FastAPI Application & AI Agent Engine
+├── backend/                    # FastAPI + AI Agent Engine
 │   ├── app/
-│   │   ├── agents/           # LangGraph agents (Coder, Evaluator, Supervisor, Tester, Planner)
-│   │   ├── api/              # v1 REST API & SSE event streaming routes
-│   │   ├── coding/           # Line-diff patch engine & refactoring tools
-│   │   ├── database/         # SQLAlchemy models & sessions
-│   │   ├── embeddings/       # Embeddings & vector store wrappers
-│   │   ├── indexers/         # Tree-sitter AST code indexer
-│   │   ├── llm/              # Unified LLM provider interfaces (OpenAI, Anthropic, Gemini, Ollama)
-│   │   ├── mcp/              # Model Context Protocol integration
-│   │   ├── memory/           # Conversation memory & checkpointers
-│   │   ├── parser/           # AGENTS.md spec & project guideline parsers
-│   │   ├── retrieval/        # Hybrid Search engine (RRF: Dense + BM25 + AST)
-│   │   ├── sandbox/          # Ephemeral Docker code execution engine
-│   │   └── terminal/         # Real-time WebSocket terminal server
-│   ├── alembic/              # Database migration scripts
-│   ├── main.py               # Application entry point
-│   └── requirements.txt      # Python dependencies
+│   │   ├── agents/             # LangGraph agents (Supervisor, Coder, Planner, Evaluator, Tester)
+│   │   ├── api/                # REST API v1 routes + SSE streaming
+│   │   ├── coding/             # Line-diff patch engine + code refactoring
+│   │   ├── database/           # SQLAlchemy models + sessions
+│   │   ├── embeddings/         # Embedding models + vector store wrappers
+│   │   ├── graph/              # LangGraph state, nodes, edges
+│   │   ├── indexers/           # Tree-sitter AST code indexer
+│   │   ├── llm/                # Unified LLM provider interfaces
+│   │   ├── mcp/                # Model Context Protocol client
+│   │   ├── memory/             # Conversation memory + LangGraph checkpointers
+│   │   ├── retrieval/          # Hybrid search (Dense + BM25 + AST + RRF)
+│   │   ├── sandbox/            # Docker code execution engine
+│   │   └── terminal/           # WebSocket terminal server
+│   ├── alembic/                # Database migrations
+│   ├── main.py                 # App entry point
+│   └── requirements.txt
 │
-├── frontend/                 # Next.js 16 Web Application UI
-│   ├── app/                  # Next.js App Router pages & layout
-│   ├── components/           # UI components (Monaco Editor, Xterm Terminal, React Flow Graph, Diff Inspector)
-│   ├── services/             # API & WebSocket client services
-│   ├── lib/                  # Utility functions & custom hooks
-│   └── package.json          # Node.js dependencies
+├── frontend/                   # Next.js 16 Web UI
+│   ├── app/                    # App Router pages + layouts
+│   ├── components/             # Monaco, Xterm, React Flow, Diff Viewer components
+│   ├── services/               # API + WebSocket client services
+│   ├── lib/                    # Hooks + utilities
+│   └── package.json
 │
-└── deployment/               # Deployment & DevOps Manifests
-    ├── compose/              # Docker Compose configs (dev, prod, monitoring)
-    ├── docker/               # Dockerfiles (backend, frontend, worker, sandbox, vectordb)
-    ├── kubernetes/           # K8s manifests (deployments, redis, backend, frontend)
-    ├── helm/                 # Helm charts for K8s deployment
-    ├── terraform/            # IaC scripts for cloud infrastructure
-    └── nginx/                # Nginx reverse proxy configuration
+└── deployment/
+    ├── compose/                # Docker Compose (dev, prod, monitoring)
+    ├── docker/                 # Dockerfiles (backend, frontend, worker, sandbox, vectordb)
+    ├── kubernetes/             # K8s manifests (12 files — full production setup)
+    ├── github-actions/         # CI/CD workflows (10 pipelines)
+    ├── helm/                   # Helm charts
+    ├── terraform/              # Cloud IaC
+    └── nginx/                  # Nginx reverse proxy config
 ```
 
 ---
@@ -135,110 +129,167 @@ coding_assistaant/
 ## 🚀 Quick Start
 
 ### Prerequisites
-- [Docker](https://www.docker.com/) & [Docker Compose](https://docs.docker.com/compose/)
-- [Node.js 20+](https://nodejs.org/) (for local frontend dev)
-- [Python 3.11+](https://www.python.org/) (for local backend dev)
+- [Docker Desktop](https://www.docker.com/) with Docker Compose
+- [Node.js 22+](https://nodejs.org/)
+- [Python 3.12+](https://www.python.org/)
 
 ---
 
-### Option A: Running with Docker Compose (Recommended)
+### Option A — Docker Compose (Fastest)
 
-1. **Clone the repository**:
-   ```bash
-   git clone https://github.com/your-username/coding_assistaant.git
-   cd coding_assistaant
-   ```
+```bash
+# 1. Clone
+git clone https://github.com/your-username/coding_assistaant.git
+cd coding_assistaant
 
-2. **Set up Environment Variables**:
-   Copy or edit `backend/.env` and `frontend/.env.local`:
-   ```bash
-   cp backend/.env backend/.env.local
-   ```
+# 2. Configure environment
+cp backend/.env backend/.env.production
+# Edit backend/.env.production with your API keys
 
-3. **Start all services**:
-   ```bash
-   docker compose -f deployment/compose/docker-compose.yml up --build
-   ```
+# 3. Start all services
+docker compose -f deployment/compose/docker-compose.yml up --build
 
-4. **Access the Application**:
-   - **Web UI**: [http://localhost:3000](http://localhost:3000)
-   - **Backend API**: [http://localhost:8000](http://localhost:8000)
-   - **API Docs (Swagger UI)**: [http://localhost:8000/docs](http://localhost:8000/docs)
+# 4. Run DB migrations (first time only)
+docker exec ai-backend alembic upgrade head
+```
+
+**Access:**
+| Service | URL |
+|---|---|
+| Frontend UI | http://localhost:3000 |
+| Backend API | http://localhost:8080 |
+| Swagger Docs | http://localhost:8080/docs |
 
 ---
 
-### Option B: Local Manual Setup
+### Option B — Local Dev (Manual)
 
-#### 1. Backend Setup
-
+#### Backend
 ```bash
 cd backend
 
-# Create and activate virtual environment
+# Create virtual environment
 python -m venv .venv
-source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+.venv\Scripts\activate        # Windows
+# source .venv/bin/activate   # macOS/Linux
 
 # Install dependencies
 pip install -r requirements.txt
 
-# Run database migrations
+# Run DB migrations
 alembic upgrade head
 
-# Start FastAPI server
+# Start server (runs on port 8080)
 python main.py
 ```
-The backend server runs on `http://localhost:8080` (or host/port defined in `backend/.env`).
 
-#### 2. Frontend Setup
-
+#### Frontend
 ```bash
 cd frontend
 
-# Install Node.js dependencies
 npm install
-
-# Start development server
-npm run dev
+npm run dev   # Starts on http://localhost:3000
 ```
-The frontend dev server will start at `http://localhost:3000`.
 
 ---
 
-## ⚙️ Environment Configuration
-
-### Key Backend Variables (`backend/.env`):
-| Variable | Description | Default |
-| :--- | :--- | :--- |
-| `APP_NAME` | Application Title | `AI Software Engineer` |
-| `PORT` | FastAPI Service Port | `8080` |
-| `DEFAULT_LLM` | Primary LLM Provider (`ollama`, `openai`, `anthropic`, `gemini`) | `ollama` |
-| `OPENAI_API_KEY` | OpenAI API Key | `""` |
-| `ANTHROPIC_API_KEY` | Anthropic API Key | `""` |
-| `GEMINI_API_KEY` | Google Gemini API Key | `""` |
-| `OLLAMA_HOST` | Ollama service endpoint | `http://localhost:11434` |
-| `DATABASE_URL` | PostgreSQL connection string | `postgresql+psycopg2://...` |
-| `REDIS_URL` | Redis endpoint | `redis://localhost:6379/0` |
-| `LANGCHAIN_TRACING_V2` | Enable LangSmith Tracing | `true` |
-| `LANGCHAIN_API_KEY` | LangSmith Observability API Key | `""` |
-
-### Key Frontend Variables (`frontend/.env.local`):
-| Variable | Description | Default |
-| :--- | :--- | :--- |
-| `NEXT_PUBLIC_API_URL` | Backend REST API endpoint | `http://localhost:8080/api/v1` |
-| `NEXT_PUBLIC_WS_URL` | WebSocket terminal endpoint | `ws://localhost:8080` |
-
----
-
-## ☸️ Kubernetes & Cloud Deployment
-
-Apply Kubernetes manifests from `deployment/kubernetes/`:
+### Option C — Kubernetes (Local Docker Desktop)
 
 ```bash
-# Deploy Redis, Backend, and Frontend workloads
+# Apply all manifests in order
+kubectl apply -f deployment/kubernetes/namespace.yaml
+kubectl apply -f deployment/kubernetes/secrets.yaml
+kubectl apply -f deployment/kubernetes/configmap.yaml
+kubectl apply -f deployment/kubernetes/postgres.yaml
 kubectl apply -f deployment/kubernetes/redis.yaml
+kubectl apply -f deployment/kubernetes/qdrant.yaml
 kubectl apply -f deployment/kubernetes/backend-deployment.yaml
 kubectl apply -f deployment/kubernetes/frontend-deployment.yaml
+kubectl apply -f deployment/kubernetes/ingress.yaml
+kubectl apply -f deployment/kubernetes/hpa.yaml
+
+# Verify all pods are running
+kubectl get pods -n ai-platform
 ```
+
+---
+
+## ⚙️ Environment Variables
+
+### Backend (`backend/.env`)
+
+| Variable | Description | Example |
+|---|---|---|
+| `DEFAULT_LLM` | Primary LLM model | `gemini-3.6-flash` |
+| `GEMINI_API_KEY` | Google Gemini API key | `AQ...` |
+| `MISTRAL_API_KEY` | Mistral API key | `l4n...` |
+| `OPENAI_API_KEY` | OpenAI API key | `sk-...` |
+| `ANTHROPIC_API_KEY` | Anthropic API key | `sk-ant-...` |
+| `TAVILY_API_KEY` | Tavily web search key | `tvly-...` |
+| `OLLAMA_HOST` | Ollama local endpoint | `http://localhost:11434` |
+| `OLLAMA_MODEL` | Ollama model name | `qwen2.5-coder:1.5b` |
+| `DATABASE_URL` | PostgreSQL connection string | `postgresql+psycopg2://...` |
+| `REDIS_URL` | Redis connection string | `redis://localhost:6379/0` |
+| `PORT` | FastAPI server port | `8080` |
+
+### Frontend (`frontend/.env.local`)
+
+| Variable | Description | Default |
+|---|---|---|
+| `NEXT_PUBLIC_API_URL` | Backend REST API URL | `http://localhost:8080/api/v1` |
+| `NEXT_PUBLIC_WS_URL` | WebSocket endpoint | `ws://localhost:8080` |
+
+---
+
+## ☸️ Kubernetes Deployment Guide
+
+### Kubernetes Manifests Overview
+
+| File | Purpose |
+|---|---|
+| `namespace.yaml` | `ai-platform` namespace + resource quotas |
+| `secrets.yaml` | API keys, DB credentials, JWT secrets |
+| `configmap.yaml` | App config, Celery, Redis, Nginx settings |
+| `backend-deployment.yaml` | FastAPI + RBAC + HPA + PDB |
+| `frontend-deployment.yaml` | Next.js + service |
+| `postgres.yaml` | PostgreSQL StatefulSet + PVC |
+| `redis.yaml` | Redis StatefulSet + persistence |
+| `qdrant.yaml` | Qdrant vector DB StatefulSet |
+| `ingress.yaml` | Nginx Ingress + TLS (cert-manager) |
+| `hpa.yaml` | Horizontal Pod Autoscaler |
+| `uploads-pvc.yaml` | Persistent volume for file uploads |
+
+### Update Secrets Before Deploying
+
+Edit `deployment/kubernetes/secrets.yaml` with your real API keys, then:
+
+```bash
+kubectl apply -f deployment/kubernetes/secrets.yaml
+kubectl apply -f deployment/kubernetes/configmap.yaml
+kubectl rollout restart deployment/backend -n ai-platform
+```
+
+### Recommended Free Hosting
+
+| Platform | Cost | Notes |
+|---|---|---|
+| **Oracle Cloud OKE** | $0/forever | 4 ARM cores, 24GB RAM — best free option |
+| **k3s on Hetzner VPS** | ~€5/month | Lightweight K8s, same manifests work |
+| **Docker Desktop K8s** | $0 | Local development only |
+
+---
+
+## 🔄 CI/CD — GitHub Actions
+
+| Workflow | Trigger | Purpose |
+|---|---|---|
+| `ci.yml` | PR / push | Lint, test, type check |
+| `docker.yml` | Push to main | Build + push Docker images |
+| `deploy.yml` | After build | Deploy to target environment |
+| `backend.yml` | Backend changes | Backend-specific CI |
+| `frontend.yml` | Frontend changes | Next.js build + test |
+| `security.yml` | Schedule / PR | Security scanning |
+| `release.yml` | Tag push | Versioned releases |
 
 ---
 

@@ -1,11 +1,12 @@
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import StreamingResponse
-from typing import List, Optional
+from typing import Any, List, Optional
 from pydantic import BaseModel
 from pathlib import Path
 import json
 import re
 import os
+import difflib
 
 from app.bootstrap.container import container
 from app.llm.provider import ChatMessage, MessageRole, ChatRequest
@@ -23,6 +24,8 @@ from app.coding.config.settings import settings as _app_settings
 router = APIRouter()
 storage = StorageManager()
 file_writer = FileWriter()
+MAX_AGENT_FILES = 20
+MAX_AGENT_FILE_BYTES = 1_000_000
 
 CODING_SYSTEM_PROMPT = """You are an expert AI coding assistant embedded in a developer workspace.
 
@@ -65,22 +68,65 @@ class ChatRequestPayload(BaseModel):
     approve_file_changes: bool = False
 
 
-def _extract_json_from_text(text: str) -> Optional[dict]:
-    """Try to parse a JSON object from LLM output, even if surrounded by markdown fences."""
-    text = text.strip()
-    # Strip markdown code fences if present
-    text = re.sub(r"^```(?:json)?\s*", "", text)
-    text = re.sub(r"\s*```$", "", text)
-    try:
-        return json.loads(text)
-    except Exception:
-        # Try to find a JSON object or array within the text
-        match = re.search(r'(\{.*\}|\[.*\])', text, re.DOTALL)
-        if match:
-            try:
-                return json.loads(match.group(1))
-            except Exception:
-                pass
+class ApplyFilesPayload(BaseModel):
+    files: List[dict]
+
+
+class UndoFilesPayload(BaseModel):
+    paths: List[str]
+
+
+def _pending_file_details(project_id: str, files: list) -> list[dict]:
+    """Attach the current content and diff statistics to proposed files."""
+    repo_path = storage.repository_path(project_id).resolve()
+    details = []
+    for file_def in files:
+        if not isinstance(file_def, dict) or not isinstance(file_def.get("content"), str):
+            continue
+        path = str(file_def.get("path", "")).strip().lstrip("/")
+        target = (repo_path / path).resolve()
+        try:
+            target.relative_to(repo_path)
+        except ValueError:
+            continue
+        original = target.read_text(encoding="utf-8", errors="replace") if target.is_file() else ""
+        added = removed = 0
+        for tag, start, end, new_start, new_end in difflib.SequenceMatcher(
+            a=original.splitlines(), b=file_def["content"].splitlines()
+        ).get_opcodes():
+            if tag in ("replace", "insert"):
+                added += new_end - new_start
+            if tag in ("replace", "delete"):
+                removed += end - start
+        details.append({
+            "path": path,
+            "content": file_def["content"],
+            "original_content": original,
+            "added_lines": added,
+            "removed_lines": removed,
+        })
+    return details
+
+
+def _extract_json_from_text(text: str) -> Any | None:
+    """Extract the first valid JSON object or array from an LLM response."""
+    candidates = [text.strip()]
+    candidates.extend(re.findall(r"```(?:json)?\s*([\s\S]*?)\s*```", text, re.IGNORECASE))
+    for candidate in candidates:
+        try:
+            return json.loads(candidate)
+        except json.JSONDecodeError:
+            pass
+
+    decoder = json.JSONDecoder()
+    for index, character in enumerate(text):
+        if character not in "[{":
+            continue
+        try:
+            value, _ = decoder.raw_decode(text[index:])
+            return value
+        except json.JSONDecodeError:
+            continue
     return None
 
 
@@ -143,12 +189,14 @@ def _request_allows_deletions(messages: list) -> bool:
     return bool(re.search(r"\b(remove|delete|drop|eliminate)\b", user_text))
 
 
-def _patch_removes_content(patch) -> bool:
-    """Return True when any hunk removes lines instead of only replacing them."""
+def _patch_removes_content(original_content: str, modified_content: str) -> bool:
+    """Return True when a diff contains a deletion opcode."""
     return any(
-        len(hunk.replacement_content.splitlines())
-        < len(hunk.target_content.splitlines())
-        for hunk in patch.hunks
+        tag == "delete"
+        for tag, *_ in difflib.SequenceMatcher(
+            a=original_content.splitlines(),
+            b=modified_content.splitlines(),
+        ).get_opcodes()
     )
 
 
@@ -234,19 +282,33 @@ def _write_project_files(
     files: list,
     *,
     allow_deletions: bool = False,
-) -> List[str]:
-    """Write files to the project repository and return their relative paths."""
+) -> dict[str, list]:
+    """Write approved files and return both successful and rejected paths."""
     repo_path = storage.repository_path(project_id)
     written = []
+    rejected = []
+    if len(files) > MAX_AGENT_FILES:
+        return {
+            "written": [],
+            "rejected": [{"path": "", "reason": f"Agent proposed {len(files)} files; the limit is {MAX_AGENT_FILES}."}],
+        }
     for file_def in files:
-        rel_path = file_def.get("path", "").strip().lstrip("/")
-        content = file_def.get("content", "")
-        if not rel_path or not content:
+        if not isinstance(file_def, dict):
+            rejected.append({"path": "", "reason": "Invalid file entry."})
+            continue
+        rel_path = str(file_def.get("path", "")).strip().lstrip("/")
+        content = file_def.get("content")
+        if not rel_path or not isinstance(content, str):
+            rejected.append({"path": rel_path, "reason": "A relative path and string content are required."})
+            continue
+        if len(content.encode("utf-8")) > MAX_AGENT_FILE_BYTES:
+            rejected.append({"path": rel_path, "reason": "File exceeds the 1 MB agent change limit."})
             continue
         target = (repo_path / rel_path).resolve()
         try:
             target.relative_to(repo_path.resolve())
         except ValueError:
+            rejected.append({"path": rel_path, "reason": "Path is outside the project repository."})
             continue
 
         if target.exists():
@@ -259,17 +321,22 @@ def _write_project_files(
                     rel_path,
                     explanation="Validated chat edit",
                 )
-                if not allow_deletions and _patch_removes_content(patch):
+                if not allow_deletions and _patch_removes_content(existing_content, content):
+                    rejected.append({"path": rel_path, "reason": "This edit removes existing content."})
                     continue
                 content = LineDiffEngine.apply_patch(existing_content, patch)
                 backup = target.with_suffix(target.suffix + ".bak")
                 backup.write_text(existing_content, encoding="utf-8")
-            except Exception:
+            except Exception as exc:
+                rejected.append({"path": rel_path, "reason": f"Could not apply edit: {exc}"})
                 continue
 
-        file_writer.write(target, content)
-        written.append(rel_path)
-    return written
+        try:
+            file_writer.write(target, content)
+            written.append(rel_path)
+        except Exception as exc:
+            rejected.append({"path": rel_path, "reason": f"Could not write file: {exc}"})
+    return {"written": written, "rejected": rejected}
 
 
 def _load_project_api_keys(project_id: str) -> dict:
@@ -379,17 +446,21 @@ async def chat_endpoint(payload: ChatRequestPayload):
 
         # Write files to disk if a project_id is provided
         modified_files: List[str] = []
+        rejected_files: list[dict] = []
         if payload.project_id and files_to_write and payload.approve_file_changes:
-            modified_files = _write_project_files(
+            write_result = _write_project_files(
                 payload.project_id,
                 files_to_write,
                 allow_deletions=_request_allows_deletions(payload.messages),
             )
+            modified_files = write_result["written"]
+            rejected_files = write_result["rejected"]
 
         return {
             "success": True,
             "message": message,
             "modified_files": modified_files,
+            "rejected_files": rejected_files,
             "changes_pending_approval": bool(
                 payload.project_id and files_to_write and not payload.approve_file_changes
             ),
@@ -397,6 +468,44 @@ async def chat_endpoint(payload: ChatRequestPayload):
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/apply")
+async def apply_chat_files(project_id: str, payload: ApplyFilesPayload):
+    """Apply file changes after explicit user approval in the workspace UI."""
+    result = _write_project_files(project_id, payload.files)
+    return {
+        "success": True,
+        "modified_files": result["written"],
+        "rejected_files": result["rejected"],
+        "undo_available": bool(result["written"]),
+    }
+
+
+@router.post("/undo")
+async def undo_chat_files(project_id: str, payload: UndoFilesPayload):
+    """Restore the backups created by the most recent approved agent edit."""
+    repo_path = storage.repository_path(project_id).resolve()
+    restored = []
+    rejected = []
+    for raw_path in payload.paths:
+        path = str(raw_path).strip().lstrip("/")
+        target = (repo_path / path).resolve()
+        try:
+            target.relative_to(repo_path)
+        except ValueError:
+            rejected.append({"path": path, "reason": "Path is outside the project repository."})
+            continue
+        backup = target.with_suffix(target.suffix + ".bak")
+        if not backup.is_file():
+            rejected.append({"path": path, "reason": "No backup is available for this file."})
+            continue
+        try:
+            target.write_text(backup.read_text(encoding="utf-8", errors="replace"), encoding="utf-8")
+            restored.append(path)
+        except Exception as exc:
+            rejected.append({"path": path, "reason": f"Could not restore file: {exc}"})
+    return {"success": True, "restored_files": restored, "rejected_files": rejected}
 
 
 @router.post("/stream")
@@ -706,6 +815,7 @@ async def chat_stream_endpoint(payload: ChatRequestPayload):
 
         # Write any code files from the response if project is provided
         modified_files: List[str] = []
+        rejected_files: list[dict] = []
         if project_id and full_response:
             parsed = _extract_json_from_text(full_response)
             if parsed:
@@ -717,15 +827,20 @@ async def chat_stream_endpoint(payload: ChatRequestPayload):
                     files_to_write = []
                     
                 if files_to_write and payload.approve_file_changes:
-                    modified_files = _write_project_files(
+                    write_result = _write_project_files(
                         project_id,
                         files_to_write,
                         allow_deletions=_request_allows_deletions(payload.messages),
                     )
+                    modified_files = write_result["written"]
+                    rejected_files = write_result["rejected"]
 
         yield _sse({
             "type": "done",
             "modified_files": modified_files,
+            "rejected_files": rejected_files,
+            "pending_files": _pending_file_details(project_id, files_to_write)
+            if project_id and not payload.approve_file_changes else [],
             "changes_pending_approval": bool(files_to_write and not payload.approve_file_changes),
             "phase": "execute",
         })

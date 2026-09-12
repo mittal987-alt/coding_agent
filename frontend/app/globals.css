@@ -140,6 +140,11 @@ code, pre, .font-mono {
   100% { background-position:  200% center; }
 }
 
+@keyframes spotlight-fade {
+  from { opacity: 0; transform: translate(-50%, -44%) scale(0.9); }
+  to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
 @keyframes slide-in-right {
   from { transform: translateX(110%); opacity: 0; }
   to   { transform: translateX(0);    opacity: 1; }

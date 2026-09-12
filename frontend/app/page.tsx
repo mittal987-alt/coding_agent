@@ -12,6 +12,8 @@ import {
   ShieldCheck,
   CheckCircle2,
 } from "lucide-react";
+import { ShimmerButton } from "@/components/ui/ShimmerButton";
+import { Spotlight } from "@/components/ui/Spotlight";
 
 export default function Home() {
   return (
@@ -135,7 +137,9 @@ export default function Home() {
             HERO
         ======================================================= */}
 
-        <section className="mx-auto flex max-w-6xl flex-col items-center px-6 pb-16 pt-20 text-center sm:px-10 sm:pt-28">
+        <section className="relative mx-auto flex max-w-6xl flex-col items-center overflow-hidden px-6 pb-16 pt-20 text-center sm:px-10 sm:pt-28">
+
+          <Spotlight className="left-1/2 top-0" fill="#818cf8" />
 
           {/* Badge */}
 
@@ -178,10 +182,7 @@ export default function Home() {
 
           <div className="mt-9 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row">
 
-            <Link
-              href="/projects"
-              className="group flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-7 py-3.5 text-sm font-semibold text-white shadow-xl shadow-indigo-500/20 transition hover:-translate-y-0.5 hover:bg-indigo-700 sm:w-auto"
-            >
+            <ShimmerButton href="/projects" className="w-full sm:w-auto">
 
               Start Building
 
@@ -190,7 +191,7 @@ export default function Home() {
                 className="transition-transform group-hover:translate-x-1"
               />
 
-            </Link>
+            </ShimmerButton>
 
             <a
               href="https://github.com"

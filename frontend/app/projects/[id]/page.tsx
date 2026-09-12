@@ -411,6 +411,7 @@ export default function WorkspacePage() {
 
   const [messages, setMessages] = useState<Message[]>([]);
   const [hasLoadedMessages, setHasLoadedMessages] = useState(false);
+  const [pendingSelection, setPendingSelection] = useState<Record<string, boolean>>({});
 
   // Load chat history
   useEffect(() => {
@@ -871,7 +872,6 @@ export default function WorkspacePage() {
           model: project?.llm_model || "gemini-3.6-flash",
           temperature: 0.2,
           project_id: projectId,
-          approve_file_changes: true,
         }),
       });
 
@@ -906,9 +906,20 @@ export default function WorkspacePage() {
               } else if (parsed.type === "done") {
                 setCurrentAgentLabel(null);
                 setMessages((prev) => prev.map((m) => {
-                  if (m.id === aiMsgId) return { ...m, modifiedFiles: parsed.modified_files, activities: [] };
+                  if (m.id === aiMsgId) return {
+                    ...m,
+                    modifiedFiles: parsed.modified_files,
+                    pendingFiles: parsed.pending_files || [],
+                    activities: [],
+                  };
                   return m;
                 }));
+                if (parsed.pending_files?.length) {
+                  setPendingSelection((previous) => ({
+                    ...previous,
+                    ...Object.fromEntries(parsed.pending_files.map((file: { path: string }) => [`${aiMsgId}:${file.path}`, true])),
+                  }));
+                }
                 if (parsed.modified_files && parsed.modified_files.length > 0) {
                   // Invalidate cached models so they reload fresh from disk
                   for (const f of parsed.modified_files) {
@@ -1060,6 +1071,78 @@ export default function WorkspacePage() {
       const content = `// Error loading file: ${path}`;
       setFileContents((prev) => ({ ...prev, [path]: content }));
       openTab(path);
+    }
+  };
+
+  const applyPendingFiles = async (messageId: string, files: Array<{ path: string; content: string }>) => {
+    const selectedFiles = files.filter((file) => pendingSelection[`${messageId}:${file.path}`] !== false);
+    if (selectedFiles.length === 0) {
+      error("Select at least one file change to apply.");
+      return;
+    }
+    try {
+      const res = await fetch(`${apiBaseUrl}/projects/${projectId}/chat/apply`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ files: selectedFiles }),
+      });
+      const result = await res.json();
+      if (!res.ok || !result.success) throw new Error(result.detail || "Could not apply files");
+
+      setMessages((prev) => prev.map((message) => message.id === messageId
+        ? {
+            ...message,
+            pendingFiles: (message.pendingFiles || []).filter((file) => !selectedFiles.some((selected) => selected.path === file.path)),
+            modifiedFiles: result.modified_files,
+            rejectedFiles: result.rejected_files,
+          }
+        : message
+      ));
+      refreshFileTree();
+      if (result.modified_files?.length) handleFileClick(result.modified_files[0], true);
+      if (result.modified_files?.length) {
+        info("Changes applied. Running project validation…");
+        try {
+          const validation = await fetch(`${apiBaseUrl}/projects/${projectId}/run-tests`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ auto_fix: false }),
+          });
+          const validationResult = await validation.json();
+          setTestRunResult({
+            passed: validationResult.passed ?? false,
+            summary: validationResult.summary ?? "Validation complete.",
+          });
+        } catch {
+          setTestRunResult({ passed: false, summary: "Could not run project validation." });
+        }
+      }
+      if (result.rejected_files?.length) {
+        error(`${result.rejected_files.length} file change${result.rejected_files.length > 1 ? "s" : ""} rejected.`);
+      } else {
+        success(`${result.modified_files.length} file${result.modified_files.length > 1 ? "s" : ""} applied.`);
+      }
+    } catch (err) {
+      console.error("Failed to apply pending files", err);
+      error("Could not apply the proposed file changes.");
+    }
+  };
+
+  const undoAppliedFiles = async (paths: string[]) => {
+    try {
+      const res = await fetch(`${apiBaseUrl}/projects/${projectId}/chat/undo`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ paths }),
+      });
+      const result = await res.json();
+      if (!res.ok || !result.success) throw new Error(result.detail || "Undo failed");
+      refreshFileTree();
+      if (result.restored_files?.length) handleFileClick(result.restored_files[0], true);
+      success(`${result.restored_files.length} file${result.restored_files.length > 1 ? "s" : ""} restored.`);
+    } catch (err) {
+      console.error("Failed to undo agent changes", err);
+      error("Could not undo the applied changes.");
     }
   };
 
@@ -1662,6 +1745,48 @@ Provide actionable, specific suggestions for each issue you find.`;
                         {msg.activities && msg.activities.length > 0 && (
                           <AgentActivityLog activities={msg.activities} />
                         )}
+                        {msg.pendingFiles && msg.pendingFiles.length > 0 && (
+                          <div className="mt-2 pt-2 border-t border-amber-500/30">
+                            <p className="text-[10px] text-amber-300 font-semibold mb-1.5">
+                              {msg.pendingFiles.length} file change{msg.pendingFiles.length > 1 ? "s" : ""} waiting for approval
+                            </p>
+                            <div className="space-y-1.5 mb-2 max-h-64 overflow-y-auto">
+                              {msg.pendingFiles.map((file) => (
+                                <details key={file.path} className="rounded border border-border-subtle bg-surface-2/50">
+                                  <summary className="flex items-center gap-2 px-2 py-1.5 cursor-pointer text-[10px] font-mono">
+                                    <input
+                                      type="checkbox"
+                                      checked={pendingSelection[`${msg.id}:${file.path}`] !== false}
+                                      onChange={(event) => setPendingSelection((previous) => ({ ...previous, [`${msg.id}:${file.path}`]: event.target.checked }))}
+                                      onClick={(event) => event.stopPropagation()}
+                                    />
+                                    <span className="truncate flex-1">{file.path}</span>
+                                    <span className="text-emerald-400">+{file.added_lines ?? 0}</span>
+                                    <span className="text-red-400">-{file.removed_lines ?? 0}</span>
+                                  </summary>
+                                  <div className="grid grid-cols-2 gap-1 p-1 border-t border-border-subtle">
+                                    <pre className="max-h-32 overflow-auto p-2 text-[9px] leading-4 text-red-300 bg-red-950/20 whitespace-pre-wrap">{file.original_content || "(new file)"}</pre>
+                                    <pre className="max-h-32 overflow-auto p-2 text-[9px] leading-4 text-emerald-300 bg-emerald-950/20 whitespace-pre-wrap">{file.content}</pre>
+                                  </div>
+                                </details>
+                              ))}
+                            </div>
+                            <div className="flex flex-wrap gap-1.5">
+                              <button
+                                onClick={() => applyPendingFiles(msg.id, msg.pendingFiles || [])}
+                                className="px-2 py-1 rounded bg-emerald-600/80 text-[10px] font-semibold text-white hover:bg-emerald-500"
+                              >
+                                Apply changes
+                              </button>
+                              <button
+                                onClick={() => setMessages((prev) => prev.map((message) => message.id === msg.id ? { ...message, pendingFiles: [] } : message))}
+                                className="px-2 py-1 rounded border border-border-subtle text-[10px] text-text-muted hover:text-text-primary hover:bg-surface-hover"
+                              >
+                                Discard
+                              </button>
+                            </div>
+                          </div>
+                        )}
                         {msg.modifiedFiles && msg.modifiedFiles.length > 0 && (
                           <div className="mt-2 pt-2 border-t border-border-subtle">
                             <p className="text-[10px] text-emerald-400 font-semibold mb-1.5 flex items-center gap-1">
@@ -1687,6 +1812,12 @@ Provide actionable, specific suggestions for each issue you find.`;
                                 </div>
                               ))}
                             </div>
+                            <button
+                              onClick={() => undoAppliedFiles(msg.modifiedFiles || [])}
+                              className="mt-2 px-2 py-1 rounded border border-amber-500/40 text-[10px] text-amber-300 hover:bg-amber-500/10"
+                            >
+                              Undo applied changes
+                            </button>
                           </div>
                         )}
                       </div>
@@ -2033,7 +2164,7 @@ Provide actionable, specific suggestions for each issue you find.`;
                             strings: false,
                           },
                           lightbulb: {
-                            enabled: "off",
+                            enabled: "off" as Monaco.editor.ShowLightbulbIconMode,
                           },
                         }}
                         onMount={(editor, monaco) => {
