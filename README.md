@@ -293,6 +293,95 @@ kubectl rollout restart deployment/backend -n ai-platform
 
 ---
 
+## 📖 API Reference & Usage Examples
+
+### 🔌 Key Endpoints
+
+| Category | Method | Endpoint | Description |
+|---|---|---|---|
+| **Health** | `GET` | `/api/v1/health` | Check service health & dependency readiness |
+| **Projects** | `GET` | `/api/v1/projects` | List all registered projects |
+| **Projects** | `POST` | `/api/v1/projects` | Create a new project workspace |
+| **Projects** | `GET` | `/api/v1/projects/{id}/files` | Fetch directory tree structure |
+| **Projects** | `GET` | `/api/v1/projects/{id}/files/content` | Read content of a specific file |
+| **Projects** | `PUT` | `/api/v1/projects/{id}/files/content` | Save content to a specific file |
+| **AI Agent** | `POST` | `/api/v1/projects/{id}/chat/` | Send prompt to LangGraph agent loop |
+| **AI Stream** | `GET` | `/api/v1/stream/project/{id}` | SSE stream for real-time AI thoughts & patch generation |
+| **Patches** | `POST` | `/api/v1/patches/apply` | Apply AI line-diff patch to codebase |
+| **Git** | `GET` | `/api/v1/projects/{id}/git/status` | Get workspace Git status |
+| **Git** | `POST` | `/api/v1/projects/{id}/git/commit` | Create Git commit with generated message |
+| **Terminal** | `WS` | `/api/v1/terminal/ws/{session_id}` | Interactive WebSocket terminal connection |
+
+---
+
+### 💡 Usage Examples
+
+#### 1. Create a Project (`cURL`)
+
+```bash
+curl -X POST "http://localhost:8080/api/v1/projects" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "my-express-app",
+    "path": "/workspace/my-express-app",
+    "description": "Node.js Express microservice"
+  }'
+```
+
+#### 2. Chat with AI Agent (`cURL`)
+
+```bash
+curl -X POST "http://localhost:8080/api/v1/projects/proj-123/chat/" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "message": "Add JWT authentication middleware to app.js",
+    "model": "gemini-3.6-flash",
+    "active_file": "app.js"
+  }'
+```
+
+#### 3. Stream AI Agent Output (`JavaScript / EventSource`)
+
+```javascript
+const project_id = "proj-123";
+const eventSource = new EventSource(`http://localhost:8080/api/v1/stream/project/${project_id}`);
+
+eventSource.onmessage = (event) => {
+  const data = JSON.parse(event.data);
+  console.log("Agent Step:", data.step, "Output:", data.content);
+};
+
+eventSource.onerror = (err) => {
+  console.error("SSE stream error:", err);
+  eventSource.close();
+};
+```
+
+#### 4. Python SDK / Client Example
+
+```python
+import requests
+
+BASE_URL = "http://localhost:8080/api/v1"
+
+# 1. Check health
+health = requests.get(f"{BASE_URL}/health").json()
+print("System Health:", health)
+
+# 2. Trigger AI agent request
+response = requests.post(
+    f"{BASE_URL}/projects/proj-123/chat/",
+    json={
+        "message": "Refactor database models to use SQLAlchemy 2.0 async syntax",
+        "model": "gemini-3.6-flash"
+    }
+)
+print("Agent Response:", response.json())
+```
+
+---
+
 ## 📄 License
 
 This project is licensed under the [MIT License](LICENSE).
+
