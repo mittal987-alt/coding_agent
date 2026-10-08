@@ -8,6 +8,8 @@ class EmbeddingRecord:
 
     file: str
 
+
+
     vector: list[float]
 
 
