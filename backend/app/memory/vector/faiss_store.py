@@ -47,3 +47,7 @@ class BaseVectorStore(ABC):
     @abstractmethod
     async def load(self) -> None:
         ...
+
+
+class FAISSVectorStore(BaseVectorStore):
+    """Unimplemented FAISS-backed vector store."""

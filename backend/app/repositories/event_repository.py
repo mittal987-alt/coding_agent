@@ -6,7 +6,7 @@ from typing import Sequence
 from sqlalchemy import and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.event import Event
+from app.models.events import Event
 from app.repositories.base import BaseRepository
 class EventRepository(BaseRepository[Event]):
     """

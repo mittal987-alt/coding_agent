@@ -3,8 +3,8 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from app.agents.terminal_agent import TerminalAgent
-from app.core.event_bus import Event, EventBus
+from app.sandbox.agents.terminal_agents import TerminalAgent
+from app.sandbox.core.event_bus import Event, EventBus
 from app.sandbox.exceptions.base import SandboxException
 from langgraph.graph import StateGraph
 logger = logging.getLogger(__name__)

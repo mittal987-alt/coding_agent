@@ -6,7 +6,7 @@ from typing import Any
 from jose import JWTError, jwt
 from passlib.context import CryptContext
 
-from app.config.settings import Settings
+from app.core.config import Settings
 from app.services.base import BaseService
 from app.core.exceptions import (
     AuthenticationError,

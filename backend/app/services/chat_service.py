@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any, AsyncGenerator
 
-from app.config.settings import Settings
+from app.core.config import Settings
 from app.services.base import BaseService
 from app.core.exceptions import (
     ValidationError,

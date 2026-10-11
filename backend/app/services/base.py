@@ -3,7 +3,7 @@ from __future__ import annotations
 from abc import ABC
 from typing import Any
 
-from app.config.settings import Settings
+from app.core.config import Settings
 class BaseService(ABC):
     """
     Base class for all application services.

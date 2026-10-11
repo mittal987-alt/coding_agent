@@ -7,7 +7,6 @@ from typing import Any, Literal
 from pydantic import Field, field_validator
 
 from app.api.schemas.base_schema import BaseSchema
-from app.models.workspace import ProjectVisibility
 
 
 class RepositoryInfo(BaseSchema):
@@ -60,7 +59,7 @@ class ProjectCreateRequest(BaseSchema):
         max_length=500,
     )
 
-    visibility: ProjectVisibility = ProjectVisibility.PRIVATE
+    visibility: Literal["private", "public"] = "private"
 
 from app.api.schemas.common import TimestampSchema
 class ProjectCreateRequest(BaseSchema):

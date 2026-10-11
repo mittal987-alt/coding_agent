@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 
-from .graph import DependencyGraph
+from .engine import DependencyGraph
 from .models import TaskGraph, TaskPriority
 
 

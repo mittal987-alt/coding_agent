@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.config.settings import Settings
+from app.core.config import Settings
 from app.core.exceptions import (
     NotFoundError,
     PermissionDeniedError,

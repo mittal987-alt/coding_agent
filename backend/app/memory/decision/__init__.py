@@ -16,7 +16,7 @@ Responsibilities:
 - Decision retrieval
 """
 
-from .manager import DecisionMemoryManager
+from .manager import InMemoryDecisionStorage
 from .models import (
     DecisionMemory,
     DecisionType,
@@ -25,7 +25,7 @@ from .models import (
 )
 
 __all__ = [
-    "DecisionMemoryManager",
+    "InMemoryDecisionStorage",
     "DecisionMemory",
     "DecisionType",
     "DecisionStatus",

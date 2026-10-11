@@ -4,7 +4,7 @@ import asyncio
 from collections import defaultdict
 from typing import Any, Awaitable, Callable
 
-from app.config.settings import Settings
+from app.core.config import Settings
 from app.services.base import BaseService
 EventHandler = Callable[[dict], Awaitable[None]]
 class EventService(BaseService):

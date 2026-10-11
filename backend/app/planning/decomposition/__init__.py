@@ -13,7 +13,6 @@ Responsibilities:
 - Complexity estimation
 """
 
-from .engine import TaskDecompositionEngine
 from .models import (
     Goal,
     TaskNode,
@@ -23,7 +22,6 @@ from .models import (
 )
 
 __all__ = [
-    "TaskDecompositionEngine",
     "Goal",
     "TaskNode",
     "TaskGraph",

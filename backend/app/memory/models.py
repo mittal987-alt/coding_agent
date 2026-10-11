@@ -73,6 +73,13 @@ class MemoryDocument(BaseModel):
     status: MemoryStatus = MemoryStatus.ACTIVE
 
 
+class MemoryEntry(BaseModel):
+    id: str
+    memory_type: MemoryType
+    content: str
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+
 class MemoryQuery(BaseModel):
     """
     Search request.

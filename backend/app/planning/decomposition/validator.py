@@ -4,7 +4,7 @@ from __future__ import annotations
 from collections import Counter
 from typing import Iterable
 
-from .graph import DependencyGraph
+from .engine import DependencyGraph
 from .models import TaskGraph
 
 

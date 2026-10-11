@@ -2,9 +2,9 @@ from pathlib import Path
 
 import app.parser.python
 
-from app.parser.parser_manager import ParserManager
+from app.parser.python.parser import PythonParser
 
-manager = ParserManager()
+manager = PythonParser()
 
 symbols = manager.parse(
 

@@ -4,7 +4,7 @@ import logging
 from typing import Any
 
 from app.agents.base import BaseAgent
-from app.tools.terminal_tool import TerminalTool
+from app.sandbox.tools.terminal_tool import TerminalTool
 
 logger = logging.getLogger(__name__)
 

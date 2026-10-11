@@ -8,7 +8,7 @@ from .client import GitHubClient
 from .repository import RepositoryService
 from .pull_requests import PullRequestService
 from .issues import IssueService
-from .workflows import WorkflowService
+from .workflow import WorkflowService
 
 
 class GitHubTool(BaseTool):

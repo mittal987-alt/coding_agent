@@ -32,3 +32,27 @@ class AuthenticationResult(BaseModel):
     headers: dict[str, str] = {}
 
     authenticated: bool
+
+
+class AuthenticationProvider:
+    async def authenticate(
+        self,
+        credentials: Credentials,
+    ) -> AuthenticationResult:
+        raise NotImplementedError("TODO: implement MCP authentication provider")
+
+
+class APIKeyProvider(AuthenticationProvider):
+    pass
+
+
+class BearerProvider(AuthenticationProvider):
+    pass
+
+
+class OAuthProvider(AuthenticationProvider):
+    pass
+
+
+class BasicProvider(AuthenticationProvider):
+    pass

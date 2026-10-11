@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Any
 
-from app.config.settings import Settings
+from app.core.config import Settings
 from app.services.base import BaseService
 class AuditService(BaseService):
     """

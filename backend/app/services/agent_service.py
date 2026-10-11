@@ -5,7 +5,7 @@ import uuid
 from datetime import UTC, datetime
 from typing import Any
 
-from app.config.settings import Settings
+from app.core.config import Settings
 from app.services.base import BaseService
 from app.core.exceptions import (
     AgentExecutionError,

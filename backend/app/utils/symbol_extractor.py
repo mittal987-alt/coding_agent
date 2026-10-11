@@ -1,6 +1,6 @@
 from tree_sitter import Node
 
-from app.schemas.parser import (
+from app.schema.parser import (
     FunctionSymbol,
     ClassSymbol,
 )

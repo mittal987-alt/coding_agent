@@ -5,7 +5,7 @@ from app.tools.base import (
 
 from .manager import BrowserManager
 from .page import PageActions
-from .screenshots import ScreenshotService
+from .screenshot import ScreenshotService
 from .models import BrowserRequest
 
 
