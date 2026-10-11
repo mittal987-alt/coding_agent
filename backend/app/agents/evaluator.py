@@ -6,7 +6,6 @@ to feed back into the Coder Agent for iterative self-correction loops.
 
 from __future__ import annotations
 
-import json
 from typing import Dict, Any, Optional
 from pydantic import BaseModel, Field
 
@@ -74,33 +73,14 @@ Execution / Test Logs:
 {test_output}
 """
         try:
-            response = await self.invoke_llm(EVALUATOR_SYSTEM_PROMPT, eval_prompt)
-            raw_text = response.strip()
-            if raw_text.startswith("```"):
-                lines = raw_text.splitlines()
-                if lines[0].startswith("```"):
-                    lines = lines[1:]
-                if lines and lines[-1].strip() == "```":
-                    lines = lines[:-1]
-                raw_text = "\n".join(lines).strip()
-
-            try:
-                data = json.loads(raw_text)
-            except json.JSONDecodeError:
-                start = raw_text.find("{")
-                end = raw_text.rfind("}")
-                if start != -1 and end != -1 and end > start:
-                    data = json.loads(raw_text[start : end + 1])
-                else:
-                    raise
+            evaluation = await self.invoke_llm_json(
+                EVALUATOR_SYSTEM_PROMPT,
+                eval_prompt,
+                EvaluationSummary,
+            )
             
-            evaluation = EvaluationSummary(
-                passed=data.get("passed", False),
-                should_retry=data.get("should_retry", True) and (current_retries < self.max_retries),
-                retry_count=current_retries + 1,
-                failure_reason=data.get("failure_reason", "Test failure"),
-                extracted_traceback=data.get("extracted_traceback", ""),
-                feedback_for_coder=data.get("feedback_for_coder", "Fix the failing tests based on traceback.")
+            evaluation.should_retry = evaluation.should_retry and (
+                current_retries < self.max_retries
             )
 
             # Update state attributes

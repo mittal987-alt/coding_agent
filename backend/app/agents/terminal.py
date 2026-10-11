@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import json
-
 from app.agents.base import BaseAgent
 from app.graph.state import AgentState
 
@@ -41,17 +39,16 @@ Modified Files:
 Determine the next command to execute.
 """
 
-        response = await self.invoke_llm(
+        command = await self.invoke_llm_json(
 
             TERMINAL_SYSTEM_PROMPT,
 
             prompt,
 
+            TerminalCommand,
         )
 
-        command = TerminalCommand.model_validate_json(
-            response
-        )
+        command.working_directory = state.repository.metadata.workspace_path
 
         result = await self.executor.execute(
             command

@@ -19,9 +19,11 @@ import logging
 from typing import Any
 
 from langchain_core.language_models.chat_models import BaseChatModel
+from pydantic import BaseModel
 
 from app.graph.state import AgentState
 from app.core.observability import traced_llm_call
+from app.agents.json_utils import parse_json_response
 
 logger = logging.getLogger(__name__)
 
@@ -68,6 +70,30 @@ class BaseAgent(ABC):
             system_prompt=system_prompt,
             user_prompt=user_prompt,
         )
+
+    async def invoke_llm_json(
+        self,
+        system: str,
+        user: str,
+        model: type[BaseModel] | None = None,
+        retries: int = 2,
+    ):
+        parse_feedback = ""
+        for attempt in range(retries + 1):
+            response = await self.invoke_llm(
+                system,
+                user + parse_feedback,
+            )
+            try:
+                return parse_json_response(response, model)
+            except ValueError as exc:
+                if attempt == retries:
+                    raise
+                parse_feedback = (
+                    "\n\nYour previous response was not valid JSON: "
+                    f"{exc}. Return only a corrected JSON object."
+                )
+        raise RuntimeError("JSON response retry loop ended unexpectedly.")
 
     def log(
         self,
