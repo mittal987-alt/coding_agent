@@ -16,6 +16,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 import logging
+import time
 from typing import Any
 
 from langchain_core.language_models.chat_models import BaseChatModel
@@ -127,21 +128,53 @@ class BaseAgent(ABC):
         state: AgentState,
     ) -> AgentState:
 
+        started = time.perf_counter()
+        state_data = state.model_dump(exclude={"repository"})
+        input_keys = sorted(
+            key
+            for key, value in state_data.items()
+            if value is not None and value != [] and value != {} and value != ""
+        )
+        outcomes = {
+            "Supervisor": "next_agent",
+            "Planner": "plan",
+            "Repository": "repository_summary",
+            "Retriever": "retrieval_prompt",
+            "Coder": "generated_code",
+            "Reviewer": "review_passed",
+            "Terminal": "terminal_success",
+            "Tester": "tests_passed",
+            "Evaluator": "should_retry",
+            "Git": "commit_hash",
+            "Memory": "memory_count",
+            "Responder": "response",
+        }
+        logger.info("[%s] input_keys=%s", self.name, input_keys)
         try:
-
-            self.log("Starting execution")
 
             result = await self.run(
                 state
             )
 
-            self.log("Execution completed")
+            value = getattr(result, outcomes.get(self.name, ""), "success")
+            outcome = str(value).replace("\n", " ")[:120]
+            logger.info(
+                "[%s] duration=%.3fs outcome=%s",
+                self.name,
+                time.perf_counter() - started,
+                outcome,
+            )
 
             return result
 
         except Exception as exc:
 
-            logger.exception(exc)
+            logger.exception(
+                "[%s] duration=%.3fs outcome=error: %s",
+                self.name,
+                time.perf_counter() - started,
+                exc,
+            )
 
             state.response = str(exc)
             state.failed_agents.append(self.name)
