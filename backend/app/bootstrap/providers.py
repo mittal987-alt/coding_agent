@@ -109,6 +109,15 @@ def initialize_providers(container: ApplicationContainer) -> None:
         tokenizer=tokenizer,
         prompt_builder=container.prompt_builder,
     )
+    from app.llm.langchain_adapter import LLMManagerChatModel
+
+    container.register(
+        "llm_chat",
+        LLMManagerChatModel(
+            container.llm_manager,
+            model_name=default_llm or "gpt-4o-mini",
+        ),
+    )
 
 
 # ================================================================
@@ -222,6 +231,12 @@ def register_llm(
     container.register("llm_registry", registry)
     container.register("llm_router", router)
     container.register("llm_manager", manager)
+    from app.llm.langchain_adapter import LLMManagerChatModel
+
+    container.register(
+        "llm_chat",
+        LLMManagerChatModel(manager, model_name=settings.DEFAULT_LLM),
+    )
     container.register("llm_cache", cache)
     container.register("tokenizer", tokenizer)
     container.register("prompt_builder", prompts)

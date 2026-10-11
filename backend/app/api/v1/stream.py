@@ -308,7 +308,7 @@ async def _run_workflow_background(
         from app.bootstrap.container import container
 
         # Resolve workflow dependencies from DI container
-        llm = container.resolve("llm")
+        llm = container.resolve("llm_chat")
         repository = container.resolve("repository_manager")
         retriever = container.resolve("vector_retriever")
         memory_manager = container.resolve("memory_manager")

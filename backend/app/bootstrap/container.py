@@ -37,6 +37,19 @@ class ApplicationContainer:
         
         # Placeholders for initialization in providers
         self.llm_manager = None
+        self._services: dict[str, Any] = {}
+
+    def register(self, name: str, service: Any) -> None:
+        self._services[name] = service
+
+    def resolve(self, name: str) -> Any:
+        if name in self._services:
+            return self._services[name]
+        if name == "llm":
+            if self.llm_manager is None:
+                raise RuntimeError("LLM manager has not been initialized.")
+            return self.llm_manager
+        raise KeyError(f"Unknown service '{name}'.")
 
 container = ApplicationContainer()
 
