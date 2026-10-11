@@ -57,6 +57,11 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Parse and Import Checks
+        run: |
+          python -m compileall -q app main.py
+          python ../scripts/check_imports.py
+
       - name: Lint
         run: |
           ruff check .
