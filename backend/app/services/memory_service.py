@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.config.settings import Settings
+from app.core.config import Settings
 from app.core.exceptions import (
     NotFoundError,
     ValidationError,
@@ -27,7 +27,7 @@ class MemoryService(BaseService):
             settings=settings,
             container=container,
         )
-            @property
+    @property
     def manager(self):
         return self.resolve("memory_manager")
 
@@ -40,7 +40,7 @@ class MemoryService(BaseService):
     @property
     def llm(self):
         return self.resolve("llm_manager")
-        async def create_session(
+    async def create_session(
         self,
         session_id: str,
     ):
@@ -48,7 +48,7 @@ class MemoryService(BaseService):
         return await self.manager.create_session(
             session_id,
         )
-        async def load(
+    async def load(
         self,
         session_id: str,
     ):
@@ -63,7 +63,7 @@ class MemoryService(BaseService):
             )
 
         return history
-        async def append(
+    async def append(
         self,
         *,
         session_id: str,
@@ -79,7 +79,7 @@ class MemoryService(BaseService):
 
             assistant_message=assistant_message,
         )
-        async def store(
+    async def store(
         self,
         *,
         session_id: str,

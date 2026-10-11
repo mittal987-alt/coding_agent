@@ -1,4 +1,5 @@
-from backend.app.events.logger import console_logger
+from app.events.dispatcher import EventDispatcher
+from app.events.logger import console_logger
 class WebSocketManager:
 
     def __init__(self):
@@ -31,16 +32,8 @@ class WebSocketManager:
 
             )
 
-        dispatcher = EventDispatcher()
 
-         dispatcher.subscribe(
-
-         console_logger,
-
-        )
-
-         dispatcher.subscribe(
-
-          websocket_manager.broadcast,
-
-         )
+websocket_manager = WebSocketManager()
+dispatcher = EventDispatcher()
+dispatcher.subscribe(console_logger)
+dispatcher.subscribe(websocket_manager.broadcast)

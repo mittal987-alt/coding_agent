@@ -11,24 +11,24 @@ class CallExtractor:
         )
 
     def extract(
-    self,
-    root,
-    source,
-):
+        self,
+        root,
+        source,
+    ):
 
-    calls = []
+        calls = []
 
-    captures = self.query.captures(root)
+        captures = self.query.captures(root)
 
-    for node, capture in captures:
+        for node, capture in captures:
 
-        calls.append(
+            calls.append(
 
-            source[
-                node.start_byte:
-                node.end_byte
-            ].decode()
+                source[
+                    node.start_byte:
+                    node.end_byte
+                ].decode()
 
-        )
+            )
 
-    return calls
+        return calls

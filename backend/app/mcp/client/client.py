@@ -90,36 +90,34 @@ class MCPClient:
 
         return response.result["tools"]
 
-        async def call_tool(
+    async def call_tool(
 
-    self,
+        self,
 
-    server_id,
+        server_id,
 
-    tool,
+        tool,
 
-    arguments,
+        arguments,
 
-):
+    ):
 
-    session, transport = self.sessions[
-        server_id
-    ]
+        session, transport = self.sessions[server_id]
 
-    return await transport.send(
+        return await transport.send(
 
-        MCPRequest(
+            MCPRequest(
 
-            method="tools/call",
+                method="tools/call",
 
-            params={
+                params={
 
-                "name": tool,
+                    "name": tool,
 
-                "arguments": arguments,
+                    "arguments": arguments,
 
-            },
+                },
+
+            )
 
         )
-
-    )

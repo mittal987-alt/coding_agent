@@ -7,8 +7,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 # pyrefly: ignore [missing-import]
 from app.models.user import User
-from app.repositories.base import Base
-class UserRepository(Base[User]):
+from app.repositories.base import BaseRepository
+class UserRepository(BaseRepository[User]):
     """
     Repository for User persistence.
     """
@@ -209,7 +209,7 @@ class UserRepository(BaseRepository[User]):
         )
 
         await self.session.commit()
-            async def search(
+    async def search(
         self,
         query: str,
         limit: int = 20,

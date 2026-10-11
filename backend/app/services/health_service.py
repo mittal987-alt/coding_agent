@@ -3,8 +3,11 @@ from __future__ import annotations
 import asyncio
 from typing import Any
 
-from app.config.settings import Settings
-from app.services.base import BaseServiceclass HealthService(BaseService):
+from app.core.config import Settings
+from app.services.base import BaseService
+
+
+class HealthService(BaseService):
     """
     Aggregates health information from
     all application components.

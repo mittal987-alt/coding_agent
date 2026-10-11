@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.config.settings import Settings
+from app.core.config import Settings
 from app.core.exceptions import (
     NotFoundError,
     ValidationError,
@@ -25,7 +25,7 @@ class ModelService(BaseService):
             settings=settings,
             container=container,
         )
-        @property
+    @property
     def router(self):
         return self.resolve("llm_router")
 

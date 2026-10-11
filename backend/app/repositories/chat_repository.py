@@ -254,7 +254,7 @@ class ChatRepository(BaseRepository[Chat]):
         result = await self.session.execute(stmt)
 
         return result.scalars().all()
-        async def active(self):
+    async def active(self):
 
         stmt = select(Chat).where(
             Chat.archived.is_(False)

@@ -27,91 +27,91 @@ class PythonExtractor:
 
 
     def extract_functions(
-    self,
-    root,
-    source,
-    file,
-):
+        self,
+        root,
+        source,
+        file,
+    ):
 
-    symbols = []
+        symbols = []
 
-    captures = self.function_query.captures(root)
+        captures = self.function_query.captures(root)
 
-    for node, capture in captures:
+        for node, capture in captures:
 
-        if capture != "function.name":
-            continue
+            if capture != "function.name":
+                continue
 
-        name = source[
-            node.start_byte:
-            node.end_byte
-        ].decode()
+            name = source[
+                node.start_byte:
+                node.end_byte
+            ].decode()
 
-        symbols.append(
+            symbols.append(
 
-            Symbol(
+                Symbol(
 
-                id=f"{file}:{name}",
+                    id=f"{file}:{name}",
 
-                name=name,
+                    name=name,
 
-                kind=SymbolKind.FUNCTION,
+                    kind=SymbolKind.FUNCTION,
 
-                language="python",
+                    language="python",
 
-                file=file,
+                    file=file,
 
-                start_line=node.start_point[0] + 1,
+                    start_line=node.start_point[0] + 1,
 
-                end_line=node.end_point[0] + 1,
+                    end_line=node.end_point[0] + 1,
+                )
             )
-        )
 
-    return symbols
+        return symbols
 
 
     def extract_classes(
-    self,
-    root,
-    source,
-    file,
-):
+        self,
+        root,
+        source,
+        file,
+    ):
 
-    classes = []
+        classes = []
 
-    captures = self.class_query.captures(root)
+        captures = self.class_query.captures(root)
 
-    for node, capture in captures:
+        for node, capture in captures:
 
-        if capture != "class.name":
-            continue
+            if capture != "class.name":
+                continue
 
-        name = source[
-            node.start_byte:
-            node.end_byte
-        ].decode()
+            name = source[
+                node.start_byte:
+                node.end_byte
+            ].decode()
 
-        classes.append(
+            classes.append(
 
-            Symbol(
+                Symbol(
 
-                id=f"{file}:{name}",
+                    id=f"{file}:{name}",
 
-                name=name,
+                    name=name,
 
-                kind=SymbolKind.CLASS,
+                    kind=SymbolKind.CLASS,
 
-                language="python",
+                    language="python",
 
-                file=file,
+                    file=file,
 
-                start_line=node.start_point[0] + 1,
+                    start_line=node.start_point[0] + 1,
 
-                end_line=node.end_point[0] + 1,
+                    end_line=node.end_point[0] + 1,
+                )
             )
-        )
 
-    return classes
+        return classes
 
 
     def extract(self, tree, source, file):

@@ -26,7 +26,7 @@ class AgentName(str, Enum):
     RESPONDER = "responder"
 
 
-    class WorkflowStatus(str, Enum):
+class WorkflowStatus(str, Enum):
 
     CREATED = "created"
 
@@ -196,7 +196,7 @@ class EventName(str, Enum):
     CHECKPOINT = "checkpoint"
 
 
-    WORKFLOW_NODES = [
+WORKFLOW_NODES = [
 
     AgentName.SUPERVISOR,
 

@@ -26,7 +26,7 @@ class AuditRepository(BaseRepository[AuditLog]):
 
 
 
-async def by_action(
+    async def by_action(
         self,
         action: str,
     ) -> Sequence[AuditLog]:
