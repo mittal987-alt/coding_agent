@@ -323,6 +323,20 @@ async def _run_workflow_background(
             # HITL is gated below so the same logic works for initial and resumed runs.
             enable_hitl=False,
         )
+        if initial_state is not None and initial_state.workspace_path:
+            workspace_path = initial_state.workspace_path
+        else:
+            from app.utils.storage_manager import StorageManager
+
+            workspace_path = str(
+                StorageManager().repository_path(workspace_id)
+            )
+        approved_node_id = (
+            initial_state.hitl_node_id
+            if initial_state is not None and initial_state.hitl_approved is True
+            else None
+        )
+        approval_consumed = False
 
         # Stream node-level updates
         async for node_name, updated_state in workflow.stream(
@@ -330,15 +344,29 @@ async def _run_workflow_background(
             workspace_id=workspace_id,
             conversation_id=conversation_id,
             initial_state=initial_state,
+            workflow_id=workflow_id,
+            workspace_path=workspace_path,
         ):
+            if isinstance(updated_state, dict):
+                updated_state = AgentState.model_validate(updated_state)
+
             meta = NODE_META.get(node_name, {"name": node_name, "role": ""})
 
             if isinstance(updated_state, AgentState):
-                # An approved node has completed; clear approval before the next risk gate.
-                if updated_state.hitl_approved is True and node_name == updated_state.hitl_node_id:
+                if approval_consumed:
                     updated_state.hitl_approved = None
                     updated_state.hitl_node_id = None
                     updated_state.hitl_action = {}
+                # An approved node has completed; clear approval before the next risk gate.
+                if (
+                    updated_state.hitl_approved is True
+                    and node_name == approved_node_id
+                ):
+                    updated_state.hitl_approved = None
+                    updated_state.hitl_node_id = None
+                    updated_state.hitl_action = {}
+                    approved_node_id = None
+                    approval_consumed = True
 
                 next_node = WorkflowRouter().route(updated_state)
                 if enable_hitl and next_node in {"terminal", "git"} and updated_state.hitl_approved is not True:
