@@ -33,6 +33,7 @@ logger = logging.getLogger(__name__)
 
 # Maximum TDD correction iterations before routing to responder
 MAX_RETRIES: int = 3
+MAX_REVIEW_RETRIES: int = 2
 
 
 class WorkflowRouter:
@@ -65,7 +66,10 @@ class WorkflowRouter:
         # ------------------------------------------------------------------
         # 2. Planning phase
         # ------------------------------------------------------------------
-        if not state.plan:
+        if state.failed_agents:
+            return "responder"
+
+        if state.plan is None:
             return "planner"
 
         # ------------------------------------------------------------------
@@ -77,19 +81,19 @@ class WorkflowRouter:
         # ------------------------------------------------------------------
         # 4. RAG retrieval
         # ------------------------------------------------------------------
-        if not state.retrieval_prompt:
+        if state.retrieval_prompt is None:
             return "retriever"
 
         # ------------------------------------------------------------------
         # 5. Code generation
         # ------------------------------------------------------------------
-        if not state.code_edits:
+        if state.edit_errors or not state.code_edits:
             return "coder"
 
         # ------------------------------------------------------------------
         # 6. Code review
         # ------------------------------------------------------------------
-        if not state.review:
+        if state.review is None:
             return "reviewer"
 
         # ------------------------------------------------------------------
@@ -97,18 +101,25 @@ class WorkflowRouter:
         # ------------------------------------------------------------------
         if not state.review_passed:
             logger.debug("Router: review failed, re-routing to coder")
+            return (
+                "coder"
+                if state.review_retry_count <= MAX_REVIEW_RETRIES
+                else "responder"
+            )
+
+        if state.should_retry:
             return "coder"
 
         # ------------------------------------------------------------------
         # 8. Terminal execution
         # ------------------------------------------------------------------
-        if not state.terminal_output:
+        if not state.terminal_done:
             return "terminal"
 
         # ------------------------------------------------------------------
         # 9. Test execution
         # ------------------------------------------------------------------
-        if not state.test_output:
+        if not state.tests_done:
             return "tester"
 
         # ------------------------------------------------------------------
@@ -129,17 +140,6 @@ class WorkflowRouter:
                 )
                 return "responder"
 
-        # EvaluatorAgent has set should_retry=True: coder must fix the code
-        if state.should_retry:
-            logger.debug(
-                "Router: evaluator flagged should_retry → coder (retry %d)",
-                state.retry_count,
-            )
-            # Reset test output so tester runs again after coder
-            state.test_output = None
-            state.tests_passed = False
-            return "coder"
-
         # ------------------------------------------------------------------
         # 12. Git commit
         # ------------------------------------------------------------------
@@ -149,13 +149,13 @@ class WorkflowRouter:
         # ------------------------------------------------------------------
         # 13. Memory persistence
         # ------------------------------------------------------------------
-        if state.memory_count == 0:
+        if not state.memory_saved:
             return "memory"
 
         # ------------------------------------------------------------------
         # 14. Final response
         # ------------------------------------------------------------------
-        if not state.response:
+        if state.response is None:
             return "responder"
 
         # ------------------------------------------------------------------

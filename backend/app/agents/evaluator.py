@@ -88,6 +88,12 @@ Execution / Test Logs:
             state.should_retry = evaluation.should_retry
             state.evaluator_feedback = evaluation.feedback_for_coder
             state.last_error_traceback = evaluation.extracted_traceback
+            if state.should_retry:
+                state.terminal_output = None
+                state.terminal_done = False
+                state.test_output = None
+                state.tests_done = False
+                state.tests_passed = False
 
         except Exception as e:
             # Fallback if evaluation parsing fails
@@ -95,5 +101,11 @@ Execution / Test Logs:
             state.should_retry = (current_retries + 1) < self.max_retries
             state.evaluator_feedback = f"Execution failed: {test_output[:500]}"
             state.last_error_traceback = str(e)
+            if state.should_retry:
+                state.terminal_output = None
+                state.terminal_done = False
+                state.test_output = None
+                state.tests_done = False
+                state.tests_passed = False
 
         return state

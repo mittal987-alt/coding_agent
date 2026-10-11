@@ -30,7 +30,10 @@ class GitAgent(BaseAgent):
 
     ) -> AgentState:
 
-        await self.git.add()
+        workspace = state.repository.metadata.workspace_path
+        add_result = await self.git.add(working_directory=workspace)
+        if add_result.exit_code != 0:
+            raise RuntimeError(f"git add failed: {add_result.stderr}")
 
         prompt = f"""
 User Request
@@ -56,9 +59,12 @@ Summary
 
         result = await self.git.commit(
 
-            commit_message.strip()
+            commit_message.strip(),
+            working_directory=workspace,
 
         )
+        if result.exit_code != 0:
+            raise RuntimeError(f"git commit failed: {result.stderr}")
 
         state.commit_hash = result.stdout
 

@@ -144,5 +144,6 @@ class BaseAgent(ABC):
             logger.exception(exc)
 
             state.response = str(exc)
+            state.failed_agents.append(self.name)
 
             return state

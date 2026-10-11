@@ -60,6 +60,8 @@ class ReviewerAgent(BaseAgent):
         state.review = review.summary
 
         state.review_passed = review.approved
+        if not review.approved:
+            state.review_retry_count += 1
 
         state.review_issues = review.issues
 

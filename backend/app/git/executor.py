@@ -10,40 +10,42 @@ class GitExecutor:
 
         self.executor = TerminalExecutor()
 
-    async def status(self):
+    async def status(self, working_directory: str = "."):
 
         return await self.executor.execute(
 
-            TerminalCommand(command="git status --short")
+            TerminalCommand(command="git status --short", working_directory=working_directory)
 
         )
 
-    async def diff(self):
+    async def diff(self, working_directory: str = "."):
 
         return await self.executor.execute(
 
-            TerminalCommand(command="git diff")
+            TerminalCommand(command="git diff", working_directory=working_directory)
 
         )
 
-    async def add(self):
+    async def add(self, working_directory: str = "."):
 
         return await self.executor.execute(
 
-            TerminalCommand(command="git add .")
+            TerminalCommand(command="git add .", working_directory=working_directory)
 
         )
 
     async def commit(
         self,
         message: str,
+        working_directory: str = ".",
     ):
 
         return await self.executor.execute(
 
             TerminalCommand(
 
-                command=f'git commit -m "{message}"'
+                command=f'git commit -m "{message}"',
+                working_directory=working_directory,
 
             )
 
