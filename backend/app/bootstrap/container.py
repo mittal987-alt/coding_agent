@@ -51,6 +51,9 @@ class ApplicationContainer:
             return self.llm_manager
         raise KeyError(f"Unknown service '{name}'.")
 
+    def exists(self, name: str) -> bool:
+        return name in self._services or (name == "llm" and self.llm_manager is not None)
+
 container = ApplicationContainer()
 
 

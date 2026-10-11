@@ -13,7 +13,7 @@ from app.graph.state import AgentState
 
 class RepositoryAgent(BaseAgent):
 
-    def __init__(self, llm):
+    def __init__(self, llm, repository_manager):
 
         super().__init__(
 
@@ -22,12 +22,26 @@ class RepositoryAgent(BaseAgent):
             name="Repository",
 
         )
+        self.repository_manager = repository_manager
 
     async def run(
         self,
         state: AgentState,
     ) -> AgentState:
 
+        if state.repository is None:
+            if state.workspace_path:
+                workspace_path = state.workspace_path
+            else:
+                from app.utils.storage_manager import StorageManager
+
+                workspace_path = str(
+                    StorageManager().repository_path(state.workspace_id)
+                )
+            state.repository = self.repository_manager.build(
+                workspace_path,
+                workspace_id=state.workspace_id,
+            )
         repository = state.repository
 
         state.repository_summary = {

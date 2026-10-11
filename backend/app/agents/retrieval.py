@@ -17,7 +17,7 @@ class RetrieverAgent(BaseAgent):
     def __init__(
         self,
         llm,
-        retriever: HybridRetriever,
+        retriever,
     ):
 
         super().__init__(
@@ -34,7 +34,12 @@ class RetrieverAgent(BaseAgent):
 
         query = self.build_query(state)
 
-        prompt = self.retriever.retrieve(query)
+        retriever = self.retriever
+        if hasattr(retriever, "for_repository"):
+            retriever = retriever.for_repository(state.repository)
+        if not isinstance(retriever, HybridRetriever):
+            retriever = HybridRetriever(state.repository, retriever)
+        prompt = retriever.retrieve(query)
 
         state.retrieval_prompt = prompt
 

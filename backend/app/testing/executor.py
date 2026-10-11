@@ -8,37 +8,40 @@ class TestExecutor:
 
         self.executor = TerminalExecutor()
 
-    async def run_pytest(self):
+    async def run_pytest(self, workspace: str = "."):
 
         return await self.executor.execute(
 
             TerminalCommand(
 
-                command="pytest"
+                command="pytest",
+                working_directory=workspace,
 
             )
 
         )
 
-    async def run_jest(self):
+    async def run_jest(self, workspace: str = "."):
 
         return await self.executor.execute(
 
             TerminalCommand(
 
-                command="npm test"
+                command="npm test",
+                working_directory=workspace,
 
             )
 
         )
 
-    async def run_flutter(self):
+    async def run_flutter(self, workspace: str = "."):
 
         return await self.executor.execute(
 
             TerminalCommand(
 
-                command="flutter test"
+                command="flutter test",
+                working_directory=workspace,
 
             )
 

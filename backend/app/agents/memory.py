@@ -1,15 +1,11 @@
 from __future__ import annotations
 
 import json
-import uuid
-from datetime import datetime
-
 from app.agents.base import BaseAgent
 from app.graph.state import AgentState
 
 from app.memory.manager import MemoryManager
 from app.memory.models import (
-    MemoryEntry,
     MemoryType,
 )
 
@@ -70,26 +66,21 @@ Tests
 
         data = json.loads(response)
 
-        for item in data["memories"]:
-
-            memory = MemoryEntry(
-
-                id=str(uuid.uuid4()),
-
-                memory_type=MemoryType(
-                    item["type"]
-                ),
-
+        memories = data.get("memories", [])
+        for item in memories:
+            try:
+                memory_type = MemoryType(item.get("type", MemoryType.EPISODIC.value))
+            except ValueError:
+                memory_type = MemoryType.EPISODIC
+            await self.manager.remember(
+                title=item.get("title", item["content"][:80]),
                 content=item["content"],
-
-                created_at=datetime.utcnow(),
-
+                memory_type=memory_type,
+                project_id=str(state.workspace_id),
+                conversation_id=state.conversation_id,
             )
 
-            self.manager.add(memory)
-
-        state.memory_count = len(
-            self.manager.entries
-        )
+        state.memory_count += len(memories)
+        state.memory_saved = True
 
         return state

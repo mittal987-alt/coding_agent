@@ -120,52 +120,59 @@ class AIWorkflow:
 
         self.builder.add_node(
             "supervisor",
-            lambda state: supervisor_node(state, self.supervisor),
+            self._agent_node(supervisor_node, self.supervisor),
         )
         self.builder.add_node(
             "planner",
-            lambda state: planner_node(state, self.planner),
+            self._agent_node(planner_node, self.planner),
         )
         self.builder.add_node(
             "repository",
-            lambda state: repository_node(state, self.repository_agent),
+            self._agent_node(repository_node, self.repository_agent),
         )
         self.builder.add_node(
             "retriever",
-            lambda state: retriever_node(state, self.retriever_agent),
+            self._agent_node(retriever_node, self.retriever_agent),
         )
         self.builder.add_node(
             "coder",
-            lambda state: coder_node(state, self.coder),
+            self._agent_node(coder_node, self.coder),
         )
         self.builder.add_node(
             "reviewer",
-            lambda state: reviewer_node(state, self.reviewer),
+            self._agent_node(reviewer_node, self.reviewer),
         )
         self.builder.add_node(
             "terminal",
-            lambda state: terminal_node(state, self.terminal),
+            self._agent_node(terminal_node, self.terminal),
         )
         self.builder.add_node(
             "tester",
-            lambda state: tester_node(state, self.tester),
+            self._agent_node(tester_node, self.tester),
         )
         self.builder.add_node(
             "evaluator",
-            lambda state: evaluator_node(state, self.evaluator),
+            self._agent_node(evaluator_node, self.evaluator),
         )
         self.builder.add_node(
             "git",
-            lambda state: git_node(state, self.git),
+            self._agent_node(git_node, self.git),
         )
         self.builder.add_node(
             "memory",
-            lambda state: memory_node(state, self.memory),
+            self._agent_node(memory_node, self.memory),
         )
         self.builder.add_node(
             "responder",
-            lambda state: responder_node(state, self.responder),
+            self._agent_node(responder_node, self.responder),
         )
+
+    @staticmethod
+    def _agent_node(node, agent):
+        async def invoke(state: AgentState) -> AgentState:
+            return await node(state, agent)
+
+        return invoke
 
     # ------------------------------------------------------------------
     # Graph compilation
@@ -193,6 +200,7 @@ class AIWorkflow:
         user_request: str,
         workspace_id: int,
         conversation_id: str | None = None,
+        workspace_path: str | None = None,
     ) -> AgentState:
         """
         Execute the full autonomous coding pipeline for a user request.
@@ -209,6 +217,7 @@ class AIWorkflow:
             user_request=user_request,
             workspace_id=workspace_id,
             conversation_id=conversation_id,
+            workspace_path=workspace_path,
         )
 
         result = await self.graph.ainvoke(initial_state)
@@ -221,6 +230,7 @@ class AIWorkflow:
         conversation_id: str | None = None,
         workflow_id: str | None = None,
         initial_state: AgentState | None = None,
+        workspace_path: str | None = None,
     ):
         """
         Stream AgentState updates as each node completes.
@@ -244,6 +254,7 @@ class AIWorkflow:
                 user_request=user_request,
                 workspace_id=workspace_id,
                 conversation_id=conversation_id,
+                workspace_path=workspace_path,
             )
 
         prev_node: str | None = None
@@ -266,4 +277,3 @@ class AIWorkflow:
                     prev_node = node_name
 
                 yield node_name, state_update
-

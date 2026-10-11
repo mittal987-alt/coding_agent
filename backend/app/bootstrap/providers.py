@@ -10,6 +10,9 @@ from app.llm.prompts import PromptBuilder, PromptRegistry
 from app.llm.registry import LLMRegistry
 from app.llm.router import LLMRouter
 from app.llm.tokenizer import Tokenizer, ModelInfo
+from app.indexers.index_builder import IndexBuilder
+from app.retrieval.vector_retriever import KeywordVectorRetriever
+from app.memory.manager import MemoryManager
 from app.llm.providers import (
     AnthropicProvider,
     GeminiProvider,
@@ -20,6 +23,71 @@ from app.llm.providers import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+class _InMemoryMemoryStore:
+    def __init__(self):
+        self.documents = {}
+
+    async def create(self, document):
+        self.documents[document.id] = document
+
+    async def update(self, document):
+        self.documents[document.id] = document
+
+    async def delete(self, memory_id):
+        self.documents.pop(memory_id, None)
+
+    async def get(self, memory_id):
+        return self.documents.get(memory_id)
+
+    async def exists(self, memory_id):
+        return memory_id in self.documents
+
+
+class _InMemoryVectorStore:
+    async def upsert(self, document, embedding):
+        return None
+
+    async def delete(self, memory_id):
+        return None
+
+
+class _HashEmbeddingProvider:
+    name = "local-hash"
+    dimension = 8
+
+    async def embed(self, text):
+        import hashlib
+
+        digest = hashlib.sha256(text.encode("utf-8")).digest()
+        return [value / 255 for value in digest[: self.dimension]]
+
+
+class _EmptyMemoryRetriever:
+    async def search(self, query):
+        return []
+
+
+def build_memory_manager() -> MemoryManager:
+    from app.memory.embeddings import EmbeddingService
+
+    return MemoryManager(
+        store=_InMemoryMemoryStore(),
+        vector_store=_InMemoryVectorStore(),
+        embeddings=EmbeddingService(_HashEmbeddingProvider()),
+        retriever=_EmptyMemoryRetriever(),
+    )
+
+
+def register_pipeline_services(container) -> None:
+    for name, service in (
+        ("repository_manager", IndexBuilder()),
+        ("vector_retriever", KeywordVectorRetriever()),
+        ("memory_manager", build_memory_manager()),
+    ):
+        if not (hasattr(container, "exists") and container.exists(name)):
+            container.register(name, service)
 
 
 def _cloud_default_model(settings) -> str:
@@ -118,6 +186,7 @@ def initialize_providers(container: ApplicationContainer) -> None:
             model_name=default_llm or "gpt-4o-mini",
         ),
     )
+    register_pipeline_services(container)
 
 
 # ================================================================
@@ -137,6 +206,7 @@ def register_services(
     register_workspace(container)
     register_tools(container)
     register_agents(container)
+    register_pipeline_services(container)
 
 
 def register_settings(
@@ -245,15 +315,13 @@ def register_llm(
 def register_memory(
     container: ServiceContainer,
 ) -> None:
-    # TODO: Initialize memory system
-    pass
+    container.register("memory_manager", build_memory_manager())
 
 
 def register_workspace(
     container: ServiceContainer,
 ) -> None:
-    # TODO: Initialize workspace manager
-    pass
+    return None
 
 
 def register_tools(

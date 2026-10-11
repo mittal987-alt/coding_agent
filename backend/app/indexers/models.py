@@ -28,6 +28,8 @@ class RepositoryMetadata(BaseModel):
 
     repository_name: str
 
+    workspace_path: str = ""
+
     indexed_at: datetime
 
     last_scan: datetime

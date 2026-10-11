@@ -19,3 +19,17 @@ class FileIndex(BaseModel):
 
     def get(self, path: str) -> IndexedFile | None:
         return self.files.get(path)
+
+    def count(self) -> int:
+        return len(self.files)
+
+    def search(self, keyword: str) -> list[IndexedFile]:
+        needle = keyword.casefold()
+        return [
+            file
+            for path, file in self.files.items()
+            if needle in path.casefold()
+        ]
+
+    def neighbor_chunks(self, file: str, line: int) -> list:
+        return []

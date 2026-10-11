@@ -121,7 +121,13 @@ Modified Files:
 
         # Derive workspace path from workspace_id
         # In production this should resolve via WorkspaceRepository
-        workspace_path = f"storage/workspaces/{state.workspace_id}"
+        workspace_path = state.workspace_path
+        if workspace_path is None:
+            from app.utils.storage_manager import StorageManager
+
+            workspace_path = str(
+                StorageManager().repository_path(state.workspace_id)
+            )
 
         try:
             return SpecParser.discover_and_parse(workspace_path)

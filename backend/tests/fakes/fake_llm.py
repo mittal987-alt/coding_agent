@@ -29,6 +29,7 @@ DEFAULT_RESPONSES = {
         '"extracted_traceback":"","feedback_for_coder":""}'
     ),
     "memory": '{"memories":[]}',
+    "git": "fix(sample): correct addition behavior",
     "responder": (
         '{"summary":"Fixed addition and verified the tests.",'
         '"completed_tasks":["Corrected add."],"modified_files":["calculator.py"],'
@@ -46,9 +47,10 @@ def _agent_for_prompt(prompt: str) -> str:
         "coder": ("senior software engineer",),
         "reviewer": ("staff software engineer",),
         "terminal": ("terminal agent",),
-        "tester": ("test agent", "test results"),
+        "tester": ("test agent", "test output"),
         "evaluator": ("expert evaluator",),
         "memory": ("memory agent",),
+        "git": ("git agent",),
         "responder": ("final ai software engineer",),
     }
     for agent, needles in markers.items():

@@ -32,7 +32,7 @@ Create an execution plan.
 
 Return JSON in this format:
 
-{
+{{
     "summary": "...",
     "tasks": [
         "...",
@@ -51,5 +51,5 @@ Return JSON in this format:
         "...",
         "..."
     ]
-}
+}}
 """
