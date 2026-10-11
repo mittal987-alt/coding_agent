@@ -1,0 +1,1698 @@
+app/tests/test_agent_file_changes.py::test_extracts_json_with_surrounding_markdown
+app/tests/test_agent_file_changes.py::test_deletion_detection_uses_diff_opcodes
+app/tests/test_agent_file_changes.py::test_writer_rejects_paths_outside_repository
+app/tests/test_agent_file_changes.py::test_writer_reports_deletion_without_explicit_permission
+app/tests/test_enterprise_features.py::TestAgentState::test_no_duplicate_fields
+app/tests/test_enterprise_features.py::TestAgentState::test_required_fields_present
+app/tests/test_enterprise_features.py::TestAgentState::test_defaults
+app/tests/test_enterprise_features.py::TestCheckpointManager::test_save_and_load
+app/tests/test_enterprise_features.py::TestCheckpointManager::test_load_nonexistent_returns_none
+app/tests/test_enterprise_features.py::TestCheckpointManager::test_delete
+app/tests/test_enterprise_features.py::TestCheckpointManager::test_list_pending
+app/tests/test_enterprise_features.py::TestWorkflowRouter::test_routes_to_planner_when_no_plan
+app/tests/test_enterprise_features.py::TestWorkflowRouter::test_routes_to_retriever_after_plan
+app/tests/test_enterprise_features.py::TestWorkflowRouter::test_routes_to_coder_after_retrieval
+app/tests/test_enterprise_features.py::TestWorkflowRouter::test_routes_to_evaluator_on_test_failure
+app/tests/test_enterprise_features.py::TestWorkflowRouter::test_routes_to_responder_after_max_retries
+app/tests/test_enterprise_features.py::TestWorkflowRouter::test_routes_to_git_after_tests_pass
+app/tests/test_enterprise_features.py::TestWorkflowRouter::test_hitl_pending_blocks_routing
+app/tests/test_enterprise_features.py::TestHybridRanker::test_returns_sorted_by_rrf
+app/tests/test_enterprise_features.py::TestHybridRanker::test_bm25_scores_relevant_chunk_higher
+app/tests/test_enterprise_features.py::TestHybridRanker::test_empty_results_returns_empty
+app/tests/test_enterprise_features.py::TestLineDiffEngine::test_apply_modify_patch
+app/tests/test_enterprise_features.py::TestLineDiffEngine::test_apply_create_patch
+app/tests/test_enterprise_features.py::TestLineDiffEngine::test_generate_unified_diff
+app/tests/test_enterprise_features.py::TestSpecParser::test_discovers_agents_md
+app/tests/test_enterprise_features.py::TestSpecParser::test_returns_empty_spec_when_no_file
+app/tests/test_enterprise_features.py::TestMCPModels::test_http_server_info
+app/tests/test_enterprise_features.py::TestMCPModels::test_stdio_server_info
+app/tests/test_enterprise_features.py::TestMCPModels::test_tool_registration
+app/tests/test_enterprise_features.py::TestMCPModels::test_mcp_response_success
+app/tests/test_enterprise_features.py::TestMCPModels::test_mcp_response_failure
+app/tests/test_enterprise_features.py::TestMCPClientManager::test_register_server
+app/tests/test_enterprise_features.py::TestMCPClientManager::test_register_tool_and_list
+app/tests/test_enterprise_features.py::TestMCPClientManager::test_execute_unregistered_tool_returns_error
+tests/ec2/test_api_gateway.py::test_gateway_health
+tests/ec2/test_api_gateway.py::test_route_registration
+tests/ec2/test_api_gateway.py::test_reverse_proxy
+tests/ec2/test_api_gateway.py::test_jwt_authentication
+tests/ec2/test_api_gateway.py::test_invalid_jwt
+tests/ec2/test_api_gateway.py::test_api_key_authentication
+tests/ec2/test_api_gateway.py::test_rate_limiting
+tests/ec2/test_api_gateway.py::test_request_validation
+tests/ec2/test_api_gateway.py::test_response_transformation
+tests/ec2/test_api_gateway.py::test_request_logging
+tests/ec2/test_api_gateway.py::test_cors_headers
+tests/ec2/test_api_gateway.py::test_load_balancer_status
+tests/ec2/test_api_gateway.py::test_service_discovery
+tests/ec2/test_api_gateway.py::test_gateway_metrics
+tests/ec2/test_api_gateway.py::test_gateway_report
+tests/ec2/test_backup_restore.py::test_create_full_backup
+tests/ec2/test_backup_restore.py::test_create_incremental_backup
+tests/ec2/test_backup_restore.py::test_schedule_backup
+tests/ec2/test_backup_restore.py::test_list_backups
+tests/ec2/test_backup_restore.py::test_backup_metadata
+tests/ec2/test_backup_restore.py::test_backup_integrity
+tests/ec2/test_backup_restore.py::test_backup_encryption
+tests/ec2/test_backup_restore.py::test_restore_entire_system
+tests/ec2/test_backup_restore.py::test_restore_single_project
+tests/ec2/test_backup_restore.py::test_restore_workspace
+tests/ec2/test_backup_restore.py::test_retention_policy
+tests/ec2/test_backup_restore.py::test_cleanup_expired_backups
+tests/ec2/test_backup_restore.py::test_backup_catalog
+tests/ec2/test_backup_restore.py::test_delete_backup
+tests/ec2/test_backup_restore.py::test_backup_report
+tests/ec2/test_chaos_engineering.py::test_random_service_failure
+tests/ec2/test_chaos_engineering.py::test_network_latency_injection
+tests/ec2/test_chaos_engineering.py::test_packet_loss_simulation
+tests/ec2/test_chaos_engineering.py::test_database_failover
+tests/ec2/test_chaos_engineering.py::test_redis_failure
+tests/ec2/test_chaos_engineering.py::test_vector_database_failure
+tests/ec2/test_chaos_engineering.py::test_llm_provider_failure
+tests/ec2/test_chaos_engineering.py::test_agent_worker_crash
+tests/ec2/test_chaos_engineering.py::test_kubernetes_pod_eviction
+tests/ec2/test_chaos_engineering.py::test_disk_pressure
+tests/ec2/test_chaos_engineering.py::test_cpu_throttling
+tests/ec2/test_chaos_engineering.py::test_memory_pressure
+tests/ec2/test_chaos_engineering.py::test_recovery_verification
+tests/ec2/test_chaos_engineering.py::test_system_stability_report
+tests/ec2/test_complete_ai_workflow.py::test_complete_ai_workflow
+tests/ec2/test_disaster_recovery.py::test_full_system_backup
+tests/ec2/test_disaster_recovery.py::test_database_backup
+tests/ec2/test_disaster_recovery.py::test_object_storage_backup
+tests/ec2/test_disaster_recovery.py::test_vector_database_backup
+tests/ec2/test_disaster_recovery.py::test_workspace_snapshot_restore
+tests/ec2/test_disaster_recovery.py::test_database_point_in_time_restore
+tests/ec2/test_disaster_recovery.py::test_vector_restore
+tests/ec2/test_disaster_recovery.py::test_object_storage_restore
+tests/ec2/test_disaster_recovery.py::test_cross_region_failover
+tests/ec2/test_disaster_recovery.py::test_service_recovery
+tests/ec2/test_disaster_recovery.py::test_rto_validation
+tests/ec2/test_disaster_recovery.py::test_rpo_validation
+tests/ec2/test_disaster_recovery.py::test_system_health_after_recovery
+tests/ec2/test_disaster_recovery.py::test_disaster_recovery_report
+tests/ec2/test_distributed_agents.py::test_distributed_agent_workflow
+tests/ec2/test_distributed_agents.py::test_agent_state_synchronization
+tests/ec2/test_distributed_agents.py::test_inter_agent_messages
+tests/ec2/test_distributed_agents.py::test_shared_memory
+tests/ec2/test_distributed_agents.py::test_scheduler_status
+tests/ec2/test_distributed_agents.py::test_worker_failover
+tests/ec2/test_distributed_agents.py::test_agent_reassignment
+tests/ec2/test_distributed_agents.py::test_parallel_execution
+tests/ec2/test_distributed_agents.py::test_distributed_metrics
+tests/ec2/test_distributed_agents.py::test_workflow_completion
+tests/ec2/test_failure_recovery.py::test_failure_recovery_workflow
+tests/ec2/test_git_workflow.py::test_complete_git_workflow
+tests/ec2/test_high_availability.py::test_cluster_health
+tests/ec2/test_high_availability.py::test_multi_region_status
+tests/ec2/test_high_availability.py::test_primary_region_failover
+tests/ec2/test_high_availability.py::test_leader_election
+tests/ec2/test_high_availability.py::test_replica_synchronization
+tests/ec2/test_high_availability.py::test_database_replication
+tests/ec2/test_high_availability.py::test_zero_downtime_deployment
+tests/ec2/test_high_availability.py::test_node_recovery
+tests/ec2/test_high_availability.py::test_request_routing
+tests/ec2/test_high_availability.py::test_service_restart
+tests/ec2/test_high_availability.py::test_health_checks
+tests/ec2/test_high_availability.py::test_high_availability_report
+tests/ec2/test_large_repository.py::test_large_repository_workflow
+tests/ec2/test_load_balancing.py::test_concurrent_api_requests
+tests/ec2/test_load_balancing.py::test_multiple_api_instances
+tests/ec2/test_load_balancing.py::test_session_affinity
+tests/ec2/test_load_balancing.py::test_background_job_distribution
+tests/ec2/test_load_balancing.py::test_worker_queue_status
+tests/ec2/test_load_balancing.py::test_llm_request_distribution
+tests/ec2/test_load_balancing.py::test_vector_database_distribution
+tests/ec2/test_load_balancing.py::test_agent_distribution
+tests/ec2/test_load_balancing.py::test_parallel_chat_requests
+tests/ec2/test_load_balancing.py::test_autoscaling_metrics
+tests/ec2/test_load_balancing.py::test_request_queue_metrics
+tests/ec2/test_load_balancing.py::test_cluster_health
+tests/ec2/test_load_balancing.py::test_load_balancer_health
+tests/ec2/test_monitoring.py::test_prometheus_targets
+tests/ec2/test_monitoring.py::test_prometheus_metrics
+tests/ec2/test_monitoring.py::test_grafana_dashboards
+tests/ec2/test_monitoring.py::test_alertmanager_status
+tests/ec2/test_monitoring.py::test_application_metrics
+tests/ec2/test_monitoring.py::test_database_monitoring
+tests/ec2/test_monitoring.py::test_redis_monitoring
+tests/ec2/test_monitoring.py::test_vector_database_monitoring
+tests/ec2/test_monitoring.py::test_llm_provider_monitoring
+tests/ec2/test_monitoring.py::test_agent_monitoring
+tests/ec2/test_monitoring.py::test_kubernetes_monitoring
+tests/ec2/test_monitoring.py::test_sli_slo_status
+tests/ec2/test_monitoring.py::test_alert_rules
+tests/ec2/test_monitoring.py::test_incident_reporting
+tests/ec2/test_monitoring.py::test_monitoring_health
+tests/ec2/test_multi_agent_workflow.py::test_multi_agent_workflow
+tests/ec2/test_multi_tenant.py::test_create_tenant
+tests/ec2/test_multi_tenant.py::test_create_organization
+tests/ec2/test_multi_tenant.py::test_invite_user
+tests/ec2/test_multi_tenant.py::test_role_assignment
+tests/ec2/test_multi_tenant.py::test_project_isolation
+tests/ec2/test_multi_tenant.py::test_workspace_isolation
+tests/ec2/test_multi_tenant.py::test_memory_isolation
+tests/ec2/test_multi_tenant.py::test_vector_database_isolation
+tests/ec2/test_multi_tenant.py::test_billing_isolation
+tests/ec2/test_multi_tenant.py::test_cross_tenant_access_denied
+tests/ec2/test_multi_tenant.py::test_api_key_isolation
+tests/ec2/test_multi_tenant.py::test_usage_metrics_are_isolated
+tests/ec2/test_multi_tenant.py::test_audit_logs_are_isolated
+tests/ec2/test_multi_tenant.py::test_delete_tenant
+tests/ec2/test_multi_tenant.py::test_tenant_cleanup_report
+tests/ec2/test_observability.py::test_health_endpoint
+tests/ec2/test_observability.py::test_readiness_probe
+tests/ec2/test_observability.py::test_liveness_probe
+tests/ec2/test_observability.py::test_prometheus_metrics
+tests/ec2/test_observability.py::test_open_telemetry_traces
+tests/ec2/test_observability.py::test_request_trace
+tests/ec2/test_observability.py::test_structured_logs
+tests/ec2/test_observability.py::test_log_correlation
+tests/ec2/test_observability.py::test_error_aggregation
+tests/ec2/test_observability.py::test_service_dependency_graph
+tests/ec2/test_observability.py::test_alert_generation
+tests/ec2/test_observability.py::test_dashboard_metrics
+tests/ec2/test_observability.py::test_trace_exporters
+tests/ec2/test_observability.py::test_metrics_summary
+tests/ec2/test_rag_pipeline.py::test_complete_rag_pipeline
+tests/ec2/test_resilience.py::test_retry_mechanism
+tests/ec2/test_resilience.py::test_circuit_breaker
+tests/ec2/test_resilience.py::test_bulkhead_isolation
+tests/ec2/test_resilience.py::test_request_timeout
+tests/ec2/test_resilience.py::test_exponential_backoff
+tests/ec2/test_resilience.py::test_graceful_degradation
+tests/ec2/test_resilience.py::test_idempotent_requests
+tests/ec2/test_resilience.py::test_queue_durability
+tests/ec2/test_resilience.py::test_dead_letter_queue
+tests/ec2/test_resilience.py::test_self_healing
+tests/ec2/test_resilience.py::test_failover_recovery
+tests/ec2/test_resilience.py::test_resilience_score
+tests/ec2/test_resilience.py::test_resilience_report
+tests/ec2/test_scalability.py::test_concurrent_user_logins
+tests/ec2/test_scalability.py::test_high_volume_chat_requests
+tests/ec2/test_scalability.py::test_repository_index_scaling
+tests/ec2/test_scalability.py::test_distributed_agent_scaling
+tests/ec2/test_scalability.py::test_queue_scaling
+tests/ec2/test_scalability.py::test_database_pool_scaling
+tests/ec2/test_scalability.py::test_vector_database_scaling
+tests/ec2/test_scalability.py::test_cache_scaling
+tests/ec2/test_scalability.py::test_autoscaling_status
+tests/ec2/test_scalability.py::test_system_throughput
+tests/ec2/test_scalability.py::test_resource_utilization
+tests/ec2/test_scalability.py::test_scalability_report
+tests/ec2/test_security.py::test_jwt_authentication
+tests/ec2/test_security.py::test_invalid_jwt
+tests/ec2/test_security.py::test_refresh_token_rotation
+tests/ec2/test_security.py::test_rbac_permissions
+tests/ec2/test_security.py::test_api_key_authentication
+tests/ec2/test_security.py::test_sql_injection
+tests/ec2/test_security.py::test_nosql_injection
+tests/ec2/test_security.py::test_prompt_injection
+tests/ec2/test_security.py::test_path_traversal
+tests/ec2/test_security.py::test_xss_payload
+tests/ec2/test_security.py::test_csrf_protection
+tests/ec2/test_security.py::test_rate_limiting
+tests/ec2/test_security.py::test_secret_detection
+tests/ec2/test_security.py::test_sandbox_escape
+tests/ec2/test_security.py::test_audit_log
+tests/ec2/test_security.py::test_permission_isolation
+tests/ec2/test_security.py::test_secure_file_upload
+tests/ec2/test_streaming_chat.py::test_streaming_chat_response
+tests/ec2/test_streaming_chat.py::test_streaming_chunks
+tests/ec2/test_streaming_chat.py::test_stream_cancellation
+tests/ec2/test_streaming_chat.py::test_stream_reconnect
+tests/ec2/test_streaming_chat.py::test_multi_turn_streaming
+tests/ec2/test_streaming_chat.py::test_parallel_streaming_clients
+tests/ec2/test_streaming_chat.py::test_streaming_metrics
+tests/ec2/test_streaming_chat.py::test_stream_timeout
+tests/ec2/test_streaming_chat.py::test_stream_history
+tests/ec2/test_streaming_chat.py::test_stream_requires_authentication
+tests/ec2/test_streaming_chat.py::test_invalid_stream_payload
+tests/ec2/test_streaming_chat.py::test_stream_cleanup
+tests/ec2/test_webhooks.py::test_register_webhook
+tests/ec2/test_webhooks.py::test_list_webhooks
+tests/ec2/test_webhooks.py::test_update_webhook
+tests/ec2/test_webhooks.py::test_delete_webhook
+tests/ec2/test_webhooks.py::test_signature_verification
+tests/ec2/test_webhooks.py::test_event_delivery
+tests/ec2/test_webhooks.py::test_retry_delivery
+tests/ec2/test_webhooks.py::test_duplicate_event_prevention
+tests/ec2/test_webhooks.py::test_event_ordering
+tests/ec2/test_webhooks.py::test_dead_letter_queue
+tests/ec2/test_webhooks.py::test_delivery_timeout
+tests/ec2/test_webhooks.py::test_webhook_metrics
+tests/ec2/test_webhooks.py::test_delivery_logs
+tests/ec2/test_webhooks.py::test_webhook_report
+tests/integrations/test_agent_flow.py::test_create_plan
+tests/integrations/test_agent_flow.py::test_task_decomposition
+tests/integrations/test_agent_flow.py::test_execute_agent
+tests/integrations/test_agent_flow.py::test_workflow_status
+tests/integrations/test_agent_flow.py::test_pause_workflow
+tests/integrations/test_agent_flow.py::test_resume_workflow
+tests/integrations/test_agent_flow.py::test_cancel_workflow
+tests/integrations/test_agent_flow.py::test_retry_workflow
+tests/integrations/test_agent_flow.py::test_human_approval
+tests/integrations/test_agent_flow.py::test_agent_history
+tests/integrations/test_agent_flow.py::test_agent_logs
+tests/integrations/test_agent_flow.py::test_agent_metrics
+tests/integrations/test_agent_flow.py::test_invalid_workflow
+tests/integrations/test_agent_flow.py::test_requires_authentication
+tests/integrations/test_agent_flow.py::test_invalid_payload
+tests/integrations/test_auth_flow.py::test_register_login_flow
+tests/integrations/test_auth_flow.py::test_refresh_token
+tests/integrations/test_auth_flow.py::test_logout
+tests/integrations/test_auth_flow.py::test_access_after_logout
+tests/integrations/test_auth_flow.py::test_duplicate_registration
+tests/integrations/test_auth_flow.py::test_invalid_password
+tests/integrations/test_auth_flow.py::test_invalid_refresh_token
+tests/integrations/test_auth_flow.py::test_expired_token
+tests/integrations/test_auth_flow.py::test_profile_endpoint
+tests/integrations/test_auth_flow.py::test_refresh_token_rotation
+tests/integrations/test_chat_flow.py::test_create_chat
+tests/integrations/test_chat_flow.py::test_send_message
+tests/integrations/test_chat_flow.py::test_multi_turn_conversation
+tests/integrations/test_chat_flow.py::test_rag_retrieval
+tests/integrations/test_chat_flow.py::test_tool_invocation
+tests/integrations/test_chat_flow.py::test_model_routing
+tests/integrations/test_chat_flow.py::test_streaming_response
+tests/integrations/test_chat_flow.py::test_chat_history
+tests/integrations/test_chat_flow.py::test_memory_update
+tests/integrations/test_chat_flow.py::test_token_usage
+tests/integrations/test_chat_flow.py::test_delete_chat
+tests/integrations/test_chat_flow.py::test_chat_not_found
+tests/integrations/test_chat_flow.py::test_chat_requires_authentication
+tests/integrations/test_chat_flow.py::test_invalid_chat_payload
+tests/integrations/test_chat_flow.py::test_chat_context_persistence
+tests/integrations/test_memory_flow.py::test_create_memory
+tests/integrations/test_memory_flow.py::test_get_memory
+tests/integrations/test_memory_flow.py::test_generate_embedding
+tests/integrations/test_memory_flow.py::test_semantic_search
+tests/integrations/test_memory_flow.py::test_similarity_search
+tests/integrations/test_memory_flow.py::test_context_retrieval
+tests/integrations/test_memory_flow.py::test_update_memory
+tests/integrations/test_memory_flow.py::test_pin_memory
+tests/integrations/test_memory_flow.py::test_add_tags
+tests/integrations/test_memory_flow.py::test_archive_memory
+tests/integrations/test_memory_flow.py::test_restore_memory
+tests/integrations/test_memory_flow.py::test_memory_statistics
+tests/integrations/test_memory_flow.py::test_delete_memory
+tests/integrations/test_memory_flow.py::test_memory_not_found
+tests/integrations/test_memory_flow.py::test_requires_authentication
+tests/integrations/test_memory_flow.py::test_invalid_memory_payload
+tests/integrations/test_model_flow.py::test_list_models
+tests/integrations/test_model_flow.py::test_register_model
+tests/integrations/test_model_flow.py::test_model_health
+tests/integrations/test_model_flow.py::test_model_capabilities
+tests/integrations/test_model_flow.py::test_provider_list
+tests/integrations/test_model_flow.py::test_model_routing
+tests/integrations/test_model_flow.py::test_streaming_generation
+tests/integrations/test_model_flow.py::test_token_usage
+tests/integrations/test_model_flow.py::test_cost_tracking
+tests/integrations/test_model_flow.py::test_failover
+tests/integrations/test_model_flow.py::test_disable_model
+tests/integrations/test_model_flow.py::test_delete_model
+tests/integrations/test_model_flow.py::test_model_not_found
+tests/integrations/test_model_flow.py::test_requires_authentication
+tests/integrations/test_model_flow.py::test_invalid_model_payload
+tests/integrations/test_rag_flow.py::test_upload_document
+tests/integrations/test_rag_flow.py::test_chunk_document
+tests/integrations/test_rag_flow.py::test_generate_embeddings
+tests/integrations/test_rag_flow.py::test_vector_store
+tests/integrations/test_rag_flow.py::test_semantic_search
+tests/integrations/test_rag_flow.py::test_similarity_search
+tests/integrations/test_rag_flow.py::test_reranking
+tests/integrations/test_rag_flow.py::test_context_generation
+tests/integrations/test_rag_flow.py::test_generate_answer
+tests/integrations/test_rag_flow.py::test_delete_document
+tests/integrations/test_rag_flow.py::test_document_not_found
+tests/integrations/test_rag_flow.py::test_requires_authentication
+tests/integrations/test_rag_flow.py::test_invalid_payload
+tests/integrations/test_rag_flow.py::test_embedding_status
+tests/integrations/test_rag_flow.py::test_index_statistics
+tests/integrations/test_tool_flow.py::test_list_tools
+tests/integrations/test_tool_flow.py::test_get_tool
+tests/integrations/test_tool_flow.py::test_execute_tool
+tests/integrations/test_tool_flow.py::test_execution_status
+tests/integrations/test_tool_flow.py::test_retry_execution
+tests/integrations/test_tool_flow.py::test_cancel_execution
+tests/integrations/test_tool_flow.py::test_sandbox_execution
+tests/integrations/test_tool_flow.py::test_mcp_tools
+tests/integrations/test_tool_flow.py::test_tool_permissions
+tests/integrations/test_tool_flow.py::test_tool_logs
+tests/integrations/test_tool_flow.py::test_audit_records
+tests/integrations/test_tool_flow.py::test_tool_timeout
+tests/integrations/test_tool_flow.py::test_tool_not_found
+tests/integrations/test_tool_flow.py::test_requires_authentication
+tests/integrations/test_tool_flow.py::test_invalid_tool_payload
+tests/integrations/test_workspace_flow.py::test_create_workspace
+tests/integrations/test_workspace_flow.py::test_clone_repository
+tests/integrations/test_workspace_flow.py::test_list_files
+tests/integrations/test_workspace_flow.py::test_read_file
+tests/integrations/test_workspace_flow.py::test_write_file
+tests/integrations/test_workspace_flow.py::test_create_file
+tests/integrations/test_workspace_flow.py::test_delete_file
+tests/integrations/test_workspace_flow.py::test_execute_terminal_command
+tests/integrations/test_workspace_flow.py::test_git_status
+tests/integrations/test_workspace_flow.py::test_git_commit
+tests/integrations/test_workspace_flow.py::test_git_push
+tests/integrations/test_workspace_flow.py::test_create_snapshot
+tests/integrations/test_workspace_flow.py::test_restore_snapshot
+tests/integrations/test_workspace_flow.py::test_cleanup_workspace
+tests/integrations/test_workspace_flow.py::test_delete_workspace
+tests/integrations/test_workspace_flow.py::test_workspace_not_found
+tests/integrations/test_workspace_flow.py::test_requires_authentication
+tests/integrations/test_workspace_flow.py::test_invalid_workspace_payload
+tests/performance/test_agent_performance.py::test_single_agent_execution
+tests/performance/test_agent_performance.py::test_parallel_agents
+tests/performance/test_agent_performance.py::test_agent_queue_throughput
+tests/performance/test_agent_performance.py::test_multi_agent_orchestration
+tests/performance/test_agent_performance.py::test_planner_latency
+tests/performance/test_agent_performance.py::test_tool_execution_speed
+tests/performance/test_agent_performance.py::test_agent_memory_lookup
+tests/performance/test_agent_performance.py::test_context_loading
+tests/performance/test_agent_performance.py::test_agent_checkpoint_creation
+tests/performance/test_agent_performance.py::test_agent_resume
+tests/performance/test_agent_performance.py::test_large_repository_analysis
+tests/performance/test_agent_performance.py::test_agent_resource_usage
+tests/performance/test_agent_performance.py::test_agent_metrics
+tests/performance/test_agent_performance.py::test_agent_scaling
+tests/performance/test_api_performance.py::test_api_performance
+tests/performance/test_benchmark.py::test_health_endpoint
+tests/performance/test_benchmark.py::test_chat_endpoint
+tests/performance/test_benchmark.py::test_embedding_endpoint
+tests/performance/test_benchmark.py::test_vector_search
+tests/performance/test_benchmark.py::test_cache_lookup
+tests/performance/test_benchmark.py::test_database_query
+tests/performance/test_benchmark.py::test_agent_execution
+tests/performance/test_benchmark.py::test_parallel_chat_requests
+tests/performance/test_benchmark.py::test_parallel_embeddings
+tests/performance/test_benchmark.py::test_parallel_rag_queries
+tests/performance/test_benchmark.py::test_system_resources
+tests/performance/test_benchmark.py::test_metrics_endpoint
+tests/performance/test_benchmark.py::test_export_results
+tests/performance/test_benchmark.py::test_benchmark_summary
+tests/performance/test_cache_performance.py::test_single_cache_write
+tests/performance/test_cache_performance.py::test_single_cache_read
+tests/performance/test_cache_performance.py::test_cache_hit_rate
+tests/performance/test_cache_performance.py::test_bulk_cache_write
+tests/performance/test_cache_performance.py::test_bulk_cache_read
+tests/performance/test_cache_performance.py::test_parallel_reads
+tests/performance/test_cache_performance.py::test_parallel_writes
+tests/performance/test_cache_performance.py::test_cache_eviction
+tests/performance/test_cache_performance.py::test_cache_expiration
+tests/performance/test_cache_performance.py::test_cache_statistics
+tests/performance/test_cache_performance.py::test_cache_latency_distribution
+tests/performance/test_cache_performance.py::test_cache_memory_usage
+tests/performance/test_cache_performance.py::test_cache_failover
+tests/performance/test_cache_performance.py::test_cache_cluster_health
+tests/performance/test_embedding_performance.py::test_single_embedding_latency
+tests/performance/test_embedding_performance.py::test_batch_embedding_generation
+tests/performance/test_embedding_performance.py::test_parallel_embedding_requests
+tests/performance/test_embedding_performance.py::test_large_document_embedding
+tests/performance/test_embedding_performance.py::test_embedding_cache_latency
+tests/performance/test_embedding_performance.py::test_embedding_dimension
+tests/performance/test_embedding_performance.py::test_similarity_computation
+tests/performance/test_embedding_performance.py::test_embedding_storage
+tests/performance/test_embedding_performance.py::test_bulk_similarity
+tests/performance/test_embedding_performance.py::test_embedding_latency_distribution
+tests/performance/test_embedding_performance.py::test_embedding_metrics
+tests/performance/test_embedding_performance.py::test_embedding_health
+tests/performance/test_embedding_performance.py::test_embedding_resource_usage
+tests/performance/test_embedding_performance.py::test_embedding_cleanup
+tests/performance/test_git_performance.py::test_repository_initialization
+tests/performance/test_git_performance.py::test_large_commit
+tests/performance/test_git_performance.py::test_clone_repository
+tests/performance/test_git_performance.py::test_fetch_performance
+tests/performance/test_git_performance.py::test_pull_performance
+tests/performance/test_git_performance.py::test_push_performance
+tests/performance/test_git_performance.py::test_branch_creation
+tests/performance/test_git_performance.py::test_parallel_commits
+tests/performance/test_git_performance.py::test_repository_status
+tests/performance/test_git_performance.py::test_diff_generation
+tests/performance/test_git_performance.py::test_log_history
+tests/performance/test_git_performance.py::test_repository_search
+tests/performance/test_git_performance.py::test_git_metrics
+tests/performance/test_git_performance.py::test_git_health
+tests/performance/test_llm_performance.py::test_single_completion_latency
+tests/performance/test_llm_performance.py::test_streaming_latency
+tests/performance/test_llm_performance.py::test_concurrent_requests
+tests/performance/test_llm_performance.py::test_tokens_per_second
+tests/performance/test_llm_performance.py::test_context_window
+tests/performance/test_llm_performance.py::test_memory_usage
+tests/performance/test_llm_performance.py::test_provider_switch_latency
+tests/performance/test_llm_performance.py::test_embeddings_latency
+tests/performance/test_llm_performance.py::test_model_cache
+tests/performance/test_llm_performance.py::test_long_conversation
+tests/performance/test_llm_performance.py::test_failover_between_models
+tests/performance/test_llm_performance.py::test_llm_metrics
+tests/performance/test_llm_performance.py::test_provider_health
+tests/performance/test_queue_performance.py::test_enqueue_latency
+tests/performance/test_queue_performance.py::test_dequeue_latency
+tests/performance/test_queue_performance.py::test_bulk_enqueue
+tests/performance/test_queue_performance.py::test_parallel_enqueue
+tests/performance/test_queue_performance.py::test_parallel_workers
+tests/performance/test_queue_performance.py::test_queue_throughput
+tests/performance/test_queue_performance.py::test_priority_queue
+tests/performance/test_queue_performance.py::test_delayed_jobs
+tests/performance/test_queue_performance.py::test_retry_queue
+tests/performance/test_queue_performance.py::test_dead_letter_queue
+tests/performance/test_queue_performance.py::test_queue_metrics
+tests/performance/test_queue_performance.py::test_queue_latency_distribution
+tests/performance/test_queue_performance.py::test_queue_health
+tests/performance/test_queue_performance.py::test_queue_resource_usage
+tests/performance/test_rag_performance.py::test_document_ingestion
+tests/performance/test_rag_performance.py::test_query_latency
+tests/performance/test_rag_performance.py::test_parallel_queries
+tests/performance/test_rag_performance.py::test_large_context_retrieval
+tests/performance/test_rag_performance.py::test_chunking_speed
+tests/performance/test_rag_performance.py::test_reranking_speed
+tests/performance/test_rag_performance.py::test_hybrid_search
+tests/performance/test_rag_performance.py::test_metadata_filtering
+tests/performance/test_rag_performance.py::test_embedding_cache
+tests/performance/test_rag_performance.py::test_vector_lookup_distribution
+tests/performance/test_rag_performance.py::test_bulk_delete
+tests/performance/test_rag_performance.py::test_rag_metrics
+tests/performance/test_rag_performance.py::test_rag_health
+tests/performance/test_rag_performance.py::test_resource_usage
+tests/performance/test_soak.py::test_one_hour_soak
+tests/performance/test_soak.py::test_memory_stability
+tests/performance/test_soak.py::test_cpu_stability
+tests/performance/test_soak.py::test_api_availability
+tests/performance/test_soak.py::test_database_connections
+tests/performance/test_soak.py::test_queue_processing
+tests/performance/test_soak.py::test_cache_health
+tests/performance/test_soak.py::test_vector_database_health
+tests/performance/test_soak.py::test_llm_provider_health
+tests/performance/test_soak.py::test_agent_health
+tests/performance/test_soak.py::test_resource_cleanup
+tests/performance/test_soak.py::test_service_health_after_soak
+tests/performance/test_soak.py::test_metrics_snapshot
+tests/performance/test_soak.py::test_soak_summary
+tests/performance/test_stress.py::test_extreme_concurrent_requests
+tests/performance/test_stress.py::test_api_request_flood
+tests/performance/test_stress.py::test_database_stress
+tests/performance/test_stress.py::test_cache_stress
+tests/performance/test_stress.py::test_vector_database_stress
+tests/performance/test_stress.py::test_llm_request_storm
+tests/performance/test_stress.py::test_workspace_stress
+tests/performance/test_stress.py::test_websocket_stress
+tests/performance/test_stress.py::test_queue_stress
+tests/performance/test_stress.py::test_memory_pressure
+tests/performance/test_stress.py::test_cpu_pressure
+tests/performance/test_stress.py::test_disk_pressure
+tests/performance/test_stress.py::test_service_survival
+tests/performance/test_stress.py::test_recovery_after_stress
+tests/performance/test_vector_search_performance.py::test_single_document_indexing
+tests/performance/test_vector_search_performance.py::test_bulk_indexing
+tests/performance/test_vector_search_performance.py::test_similarity_search_latency
+tests/performance/test_vector_search_performance.py::test_large_top_k
+tests/performance/test_vector_search_performance.py::test_concurrent_searches
+tests/performance/test_vector_search_performance.py::test_concurrent_indexing
+tests/performance/test_vector_search_performance.py::test_filter_search
+tests/performance/test_vector_search_performance.py::test_namespace_search
+tests/performance/test_vector_search_performance.py::test_delete_vectors
+tests/performance/test_vector_search_performance.py::test_reindex_performance
+tests/performance/test_vector_search_performance.py::test_memory_consumption
+tests/performance/test_vector_search_performance.py::test_vector_database_health
+tests/performance/test_websocket_performance.py::test_connection_latency
+tests/performance/test_websocket_performance.py::test_send_receive_latency
+tests/performance/test_websocket_performance.py::test_large_message
+tests/performance/test_websocket_performance.py::test_stream_messages
+tests/performance/test_websocket_performance.py::test_parallel_connections
+tests/performance/test_websocket_performance.py::test_broadcast_performance
+tests/performance/test_websocket_performance.py::test_ping_pong
+tests/performance/test_websocket_performance.py::test_connection_recovery
+tests/performance/test_websocket_performance.py::test_concurrent_rooms
+tests/performance/test_websocket_performance.py::test_message_ordering
+tests/performance/test_websocket_performance.py::test_binary_messages
+tests/performance/test_websocket_performance.py::test_disconnect_handling
+tests/performance/test_websocket_performance.py::test_websocket_metrics
+tests/performance/test_websocket_performance.py::test_websocket_health
+tests/performance/test_workspace_performance.py::test_workspace_creation_latency
+tests/performance/test_workspace_performance.py::test_large_workspace_creation
+tests/performance/test_workspace_performance.py::test_workspace_loading
+tests/performance/test_workspace_performance.py::test_file_listing
+tests/performance/test_workspace_performance.py::test_search_large_workspace
+tests/performance/test_workspace_performance.py::test_bulk_file_upload
+tests/performance/test_workspace_performance.py::test_parallel_workspace_access
+tests/performance/test_workspace_performance.py::test_workspace_snapshot
+tests/performance/test_workspace_performance.py::test_workspace_restore
+tests/performance/test_workspace_performance.py::test_workspace_sync
+tests/performance/test_workspace_performance.py::test_workspace_statistics
+tests/performance/test_workspace_performance.py::test_memory_usage
+tests/performance/test_workspace_performance.py::test_workspace_cache
+tests/performance/test_workspace_performance.py::test_workspace_cleanup
+tests/unit/api/test_agents.py::test_execute_agent
+tests/unit/api/test_agents.py::test_create_plan
+tests/unit/api/test_agents.py::test_task_decomposition
+tests/unit/api/test_agents.py::test_workflow_execution
+tests/unit/api/test_agents.py::test_agent_status
+tests/unit/api/test_agents.py::test_cancel_execution
+tests/unit/api/test_agents.py::test_human_approval
+tests/unit/api/test_agents.py::test_agent_history
+tests/unit/api/test_agents.py::test_agent_requires_auth
+tests/unit/api/test_agents.py::test_invalid_workflow
+tests/unit/api/test_agents.py::test_invalid_goal
+tests/unit/api/test_auth.py::test_register_user
+tests/unit/api/test_auth.py::test_register_duplicate_email
+tests/unit/api/test_auth.py::test_login_success
+tests/unit/api/test_auth.py::test_login_invalid_password
+tests/unit/api/test_auth.py::test_login_unknown_user
+tests/unit/api/test_auth.py::test_refresh_token
+tests/unit/api/test_auth.py::test_logout
+tests/unit/api/test_auth.py::test_me_endpoint
+tests/unit/api/test_auth.py::test_protected_without_token
+tests/unit/api/test_auth.py::test_invalid_token
+tests/unit/api/test_auth.py::test_expired_token
+tests/unit/api/test_auth.py::test_password_reset_request
+tests/unit/api/test_auth.py::test_password_reset
+tests/unit/api/test_auth.py::test_role_access[admin]
+tests/unit/api/test_auth.py::test_role_access[developer]
+tests/unit/api/test_auth.py::test_role_access[viewer]
+tests/unit/api/test_auth.py::test_jwt_format
+tests/unit/api/test_chat.py::test_create_chat
+tests/unit/api/test_chat.py::test_get_chat
+tests/unit/api/test_chat.py::test_send_message
+tests/unit/api/test_chat.py::test_streaming_chat
+tests/unit/api/test_chat.py::test_chat_history
+tests/unit/api/test_chat.py::test_delete_chat
+tests/unit/api/test_chat.py::test_rag_context
+tests/unit/api/test_chat.py::test_tool_execution
+tests/unit/api/test_chat.py::test_model_selection
+tests/unit/api/test_chat.py::test_token_usage
+tests/unit/api/test_chat.py::test_chat_requires_auth
+tests/unit/api/test_chat.py::test_chat_not_found
+tests/unit/api/test_chat.py::test_empty_message
+tests/unit/api/test_health.py::test_health_endpoint
+tests/unit/api/test_health.py::test_ready_endpoint
+tests/unit/api/test_health.py::test_live_endpoint
+tests/unit/api/test_health.py::test_openapi_schema
+tests/unit/api/test_health.py::test_docs_endpoint
+tests/unit/api/test_health.py::test_redoc_endpoint
+tests/unit/api/test_health.py::test_health_response_time
+tests/unit/api/test_health.py::test_health_content_type
+tests/unit/api/test_health.py::test_invalid_methods[post]
+tests/unit/api/test_health.py::test_invalid_methods[put]
+tests/unit/api/test_health.py::test_invalid_methods[delete]
+tests/unit/api/test_health.py::test_invalid_methods[patch]
+tests/unit/api/test_health.py::test_health_schema
+tests/unit/api/test_memory.py::test_create_memory
+tests/unit/api/test_memory.py::test_get_memory
+tests/unit/api/test_memory.py::test_list_memories
+tests/unit/api/test_memory.py::test_update_memory
+tests/unit/api/test_memory.py::test_delete_memory
+tests/unit/api/test_memory.py::test_semantic_search
+tests/unit/api/test_memory.py::test_similarity_search
+tests/unit/api/test_memory.py::test_generate_embedding
+tests/unit/api/test_memory.py::test_pin_memory
+tests/unit/api/test_memory.py::test_archive_memory
+tests/unit/api/test_memory.py::test_tag_memory
+tests/unit/api/test_memory.py::test_context_retrieval
+tests/unit/api/test_memory.py::test_memory_requires_auth
+tests/unit/api/test_memory.py::test_memory_not_found
+tests/unit/api/test_memory.py::test_invalid_memory_payload
+tests/unit/api/test_models.py::test_list_models
+tests/unit/api/test_models.py::test_get_model
+tests/unit/api/test_models.py::test_register_model
+tests/unit/api/test_models.py::test_update_model
+tests/unit/api/test_models.py::test_delete_model
+tests/unit/api/test_models.py::test_model_health
+tests/unit/api/test_models.py::test_provider_list
+tests/unit/api/test_models.py::test_model_router
+tests/unit/api/test_models.py::test_model_capabilities
+tests/unit/api/test_models.py::test_model_pricing
+tests/unit/api/test_models.py::test_model_failover
+tests/unit/api/test_models.py::test_invalid_model
+tests/unit/api/test_models.py::test_model_auth_required
+tests/unit/api/test_models.py::test_invalid_model_payload
+tests/unit/api/test_projects.py::test_list_projects
+tests/unit/api/test_projects.py::test_create_project
+tests/unit/api/test_projects.py::test_create_project_validation[invalid_payload0]
+tests/unit/api/test_projects.py::test_create_project_validation[invalid_payload1]
+tests/unit/api/test_projects.py::test_get_project
+tests/unit/api/test_projects.py::test_update_project
+tests/unit/api/test_projects.py::test_delete_project
+tests/unit/api/test_projects.py::test_project_without_token
+tests/unit/api/test_projects.py::test_project_with_invalid_token
+tests/unit/api/test_projects.py::test_project_with_expired_token
+tests/unit/api/test_projects.py::test_project_owner_relationship
+tests/unit/api/test_projects.py::test_project_cascade_delete
+tests/unit/api/test_projects.py::test_list_projects_no_auth
+tests/unit/api/test_projects.py::test_project_pagination
+tests/unit/api/test_projects.py::test_search_projects
+tests/unit/api/test_projects.py::test_filter_language
+tests/unit/api/test_projects.py::test_import_repository
+tests/unit/api/test_projects.py::test_git_sync
+tests/unit/api/test_projects.py::test_archive_project
+tests/unit/api/test_projects.py::test_restore_project
+tests/unit/api/test_projects.py::test_project_without_auth
+tests/unit/api/test_projects.py::test_project_not_found
+tests/unit/api/test_projects.py::test_invalid_project
+tests/unit/api/test_tools.py::test_list_tools
+tests/unit/api/test_tools.py::test_get_tool
+tests/unit/api/test_tools.py::test_execute_tool
+tests/unit/api/test_tools.py::test_invalid_tool
+tests/unit/api/test_tools.py::test_invalid_parameters
+tests/unit/api/test_tools.py::test_permission_denied
+tests/unit/api/test_tools.py::test_sandbox_execution
+tests/unit/api/test_tools.py::test_tool_timeout
+tests/unit/api/test_tools.py::test_tool_retry
+tests/unit/api/test_tools.py::test_mcp_discovery
+tests/unit/api/test_tools.py::test_execution_history
+tests/unit/api/test_tools.py::test_execution_logs
+tests/unit/api/test_tools.py::test_requires_authentication
+tests/unit/test_gemini_provider.py::test_gemini_chat_uses_sdk_config_and_parses_response
+tests/unit/test_gemini_provider.py::test_gemini_embeddings_use_mocked_sdk_response
+
+=================================== ERRORS ====================================
+_ ERROR collecting storage/projects/8f1b1ddf-21e3-4245-bcfc-d2c670f3fa19/repository/backend/tests _
+C:\Users\Aayush\AppData\Local\Programs\Python\Python312\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1331: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+.venv\Lib\site-packages\_pytest\assertion\rewrite.py:188: in exec_module
+    exec(co, module.__dict__)
+storage\projects\8f1b1ddf-21e3-4245-bcfc-d2c670f3fa19\repository\backend\tests\conftest.py:10: in <module>
+    from app.main import app
+E   ModuleNotFoundError: No module named 'app.main'
+_ ERROR collecting storage/projects/a8003846-d90e-4fca-b456-92e779d5a5b5/repository/test_db.py _
+import file mismatch:
+imported module 'test_db' has this __file__ attribute:
+  C:\projects\coding_assistaant\backend\storage\projects\61356723-884b-47a4-8ff8-d2465e819227\repository\test_db.py
+which is not the same as the test file we want to collect:
+  C:\projects\coding_assistaant\backend\storage\projects\a8003846-d90e-4fca-b456-92e779d5a5b5\repository\test_db.py
+HINT: remove __pycache__ / .pyc files and/or use a unique basename for your test file modules
+_ ERROR collecting storage/projects/c0e87803-df9a-42f9-8d54-66357b228c8f/repository/backend/tests _
+C:\Users\Aayush\AppData\Local\Programs\Python\Python312\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1331: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+.venv\Lib\site-packages\_pytest\assertion\rewrite.py:188: in exec_module
+    exec(co, module.__dict__)
+storage\projects\c0e87803-df9a-42f9-8d54-66357b228c8f\repository\backend\tests\conftest.py:10: in <module>
+    from app.main import app
+E   ModuleNotFoundError: No module named 'app.main'
+_ ERROR collecting storage/projects/eeeff0ae-d981-4ce8-984d-2adfd7b0fea9/repository/test_db.py _
+import file mismatch:
+imported module 'test_db' has this __file__ attribute:
+  C:\projects\coding_assistaant\backend\storage\projects\61356723-884b-47a4-8ff8-d2465e819227\repository\test_db.py
+which is not the same as the test file we want to collect:
+  C:\projects\coding_assistaant\backend\storage\projects\eeeff0ae-d981-4ce8-984d-2adfd7b0fea9\repository\test_db.py
+HINT: remove __pycache__ / .pyc files and/or use a unique basename for your test file modules
+__________ ERROR collecting tests/integrations/test_project_flow.py ___________
+.venv\Lib\site-packages\_pytest\python.py:508: in importtestmodule
+    mod = import_path(
+.venv\Lib\site-packages\_pytest\pathlib.py:596: in import_path
+    importlib.import_module(module_name)
+C:\Users\Aayush\AppData\Local\Programs\Python\Python312\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1331: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+.venv\Lib\site-packages\_pytest\assertion\rewrite.py:179: in exec_module
+    source_stat, co = _rewrite_test(fn, self.config)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\assertion\rewrite.py:348: in _rewrite_test
+    tree = ast.parse(source, filename=strfn)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\Aayush\AppData\Local\Programs\Python\Python312\Lib\ast.py:52: in parse
+    return compile(source, filename, mode, flags,
+E     File "C:\projects\coding_assistaant\backend\tests\integrations\test_project_flow.py", line 34
+E       response = client.get(
+E       ^^^^^^^^
+E   IndentationError: expected an indented block after function definition on line 29
+_______ ERROR collecting tests/performance/test_database_performance.py _______
+.venv\Lib\site-packages\_pytest\python.py:508: in importtestmodule
+    mod = import_path(
+.venv\Lib\site-packages\_pytest\pathlib.py:596: in import_path
+    importlib.import_module(module_name)
+C:\Users\Aayush\AppData\Local\Programs\Python\Python312\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1331: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+.venv\Lib\site-packages\_pytest\assertion\rewrite.py:179: in exec_module
+    source_stat, co = _rewrite_test(fn, self.config)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\assertion\rewrite.py:348: in _rewrite_test
+    tree = ast.parse(source, filename=strfn)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\Aayush\AppData\Local\Programs\Python\Python312\Lib\ast.py:52: in parse
+    return compile(source, filename, mode, flags,
+E     File "C:\projects\coding_assistaant\backend\tests\performance\test_database_performance.py", line 190
+E       """
+E       ^
+E   SyntaxError: unterminated triple-quoted string literal (detected at line 191)
+________ ERROR collecting tests/performance/test_memory_performance.py ________
+ImportError while importing test module 'C:\projects\coding_assistaant\backend\tests\performance\test_memory_performance.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\Aayush\AppData\Local\Programs\Python\Python312\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\performance\test_memory_performance.py:11: in <module>
+    import psutil
+E   ModuleNotFoundError: No module named 'psutil'
+___________ ERROR collecting tests/performance/test_scalability.py ____________
+import file mismatch:
+imported module 'test_scalability' has this __file__ attribute:
+  C:\projects\coding_assistaant\backend\tests\ec2\test_scalability.py
+which is not the same as the test file we want to collect:
+  C:\projects\coding_assistaant\backend\tests\performance\test_scalability.py
+HINT: remove __pycache__ / .pyc files and/or use a unique basename for your test file modules
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\projects\coding_assistaant\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+app\schema\project.py:29
+  C:\projects\coding_assistaant\backend\app\schema\project.py:29: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    class ProjectResponse(BaseModel):
+
+tests\performance\test_agent_performance.py:28
+  C:\projects\coding_assistaant\backend\tests\performance\test_agent_performance.py:28: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_agent_performance.py:45
+  C:\projects\coding_assistaant\backend\tests\performance\test_agent_performance.py:45: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_agent_performance.py:72
+  C:\projects\coding_assistaant\backend\tests\performance\test_agent_performance.py:72: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_agent_performance.py:100
+  C:\projects\coding_assistaant\backend\tests\performance\test_agent_performance.py:100: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_agent_performance.py:124
+  C:\projects\coding_assistaant\backend\tests\performance\test_agent_performance.py:124: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_agent_performance.py:150
+  C:\projects\coding_assistaant\backend\tests\performance\test_agent_performance.py:150: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_agent_performance.py:166
+  C:\projects\coding_assistaant\backend\tests\performance\test_agent_performance.py:166: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_agent_performance.py:182
+  C:\projects\coding_assistaant\backend\tests\performance\test_agent_performance.py:182: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_agent_performance.py:198
+  C:\projects\coding_assistaant\backend\tests\performance\test_agent_performance.py:198: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_agent_performance.py:212
+  C:\projects\coding_assistaant\backend\tests\performance\test_agent_performance.py:212: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_agent_performance.py:223
+  C:\projects\coding_assistaant\backend\tests\performance\test_agent_performance.py:223: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_agent_performance.py:242
+  C:\projects\coding_assistaant\backend\tests\performance\test_agent_performance.py:242: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_agent_performance.py:256
+  C:\projects\coding_assistaant\backend\tests\performance\test_agent_performance.py:256: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_agent_performance.py:273
+  C:\projects\coding_assistaant\backend\tests\performance\test_agent_performance.py:273: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_api_performance.py:3
+  C:\projects\coding_assistaant\backend\tests\performance\test_api_performance.py:3: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_benchmark.py:108
+  C:\projects\coding_assistaant\backend\tests\performance\test_benchmark.py:108: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_benchmark.py:109
+  C:\projects\coding_assistaant\backend\tests\performance\test_benchmark.py:109: PytestUnknownMarkWarning: Unknown pytest.mark.benchmark - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.benchmark
+
+tests\performance\test_benchmark.py:124
+  C:\projects\coding_assistaant\backend\tests\performance\test_benchmark.py:124: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_benchmark.py:125
+  C:\projects\coding_assistaant\backend\tests\performance\test_benchmark.py:125: PytestUnknownMarkWarning: Unknown pytest.mark.benchmark - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.benchmark
+
+tests\performance\test_benchmark.py:143
+  C:\projects\coding_assistaant\backend\tests\performance\test_benchmark.py:143: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_benchmark.py:144
+  C:\projects\coding_assistaant\backend\tests\performance\test_benchmark.py:144: PytestUnknownMarkWarning: Unknown pytest.mark.benchmark - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.benchmark
+
+tests\performance\test_benchmark.py:162
+  C:\projects\coding_assistaant\backend\tests\performance\test_benchmark.py:162: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_benchmark.py:163
+  C:\projects\coding_assistaant\backend\tests\performance\test_benchmark.py:163: PytestUnknownMarkWarning: Unknown pytest.mark.benchmark - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.benchmark
+
+tests\performance\test_benchmark.py:181
+  C:\projects\coding_assistaant\backend\tests\performance\test_benchmark.py:181: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_benchmark.py:182
+  C:\projects\coding_assistaant\backend\tests\performance\test_benchmark.py:182: PytestUnknownMarkWarning: Unknown pytest.mark.benchmark - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.benchmark
+
+tests\performance\test_benchmark.py:207
+  C:\projects\coding_assistaant\backend\tests\performance\test_benchmark.py:207: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_benchmark.py:208
+  C:\projects\coding_assistaant\backend\tests\performance\test_benchmark.py:208: PytestUnknownMarkWarning: Unknown pytest.mark.benchmark - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.benchmark
+
+tests\performance\test_benchmark.py:223
+  C:\projects\coding_assistaant\backend\tests\performance\test_benchmark.py:223: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_benchmark.py:224
+  C:\projects\coding_assistaant\backend\tests\performance\test_benchmark.py:224: PytestUnknownMarkWarning: Unknown pytest.mark.benchmark - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.benchmark
+
+tests\performance\test_benchmark.py:242
+  C:\projects\coding_assistaant\backend\tests\performance\test_benchmark.py:242: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_benchmark.py:243
+  C:\projects\coding_assistaant\backend\tests\performance\test_benchmark.py:243: PytestUnknownMarkWarning: Unknown pytest.mark.benchmark - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.benchmark
+
+tests\performance\test_benchmark.py:271
+  C:\projects\coding_assistaant\backend\tests\performance\test_benchmark.py:271: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_benchmark.py:272
+  C:\projects\coding_assistaant\backend\tests\performance\test_benchmark.py:272: PytestUnknownMarkWarning: Unknown pytest.mark.benchmark - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.benchmark
+
+tests\performance\test_benchmark.py:300
+  C:\projects\coding_assistaant\backend\tests\performance\test_benchmark.py:300: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_benchmark.py:301
+  C:\projects\coding_assistaant\backend\tests\performance\test_benchmark.py:301: PytestUnknownMarkWarning: Unknown pytest.mark.benchmark - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.benchmark
+
+tests\performance\test_benchmark.py:329
+  C:\projects\coding_assistaant\backend\tests\performance\test_benchmark.py:329: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_benchmark.py:330
+  C:\projects\coding_assistaant\backend\tests\performance\test_benchmark.py:330: PytestUnknownMarkWarning: Unknown pytest.mark.benchmark - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.benchmark
+
+tests\performance\test_benchmark.py:345
+  C:\projects\coding_assistaant\backend\tests\performance\test_benchmark.py:345: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_benchmark.py:346
+  C:\projects\coding_assistaant\backend\tests\performance\test_benchmark.py:346: PytestUnknownMarkWarning: Unknown pytest.mark.benchmark - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.benchmark
+
+tests\performance\test_benchmark.py:361
+  C:\projects\coding_assistaant\backend\tests\performance\test_benchmark.py:361: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_benchmark.py:362
+  C:\projects\coding_assistaant\backend\tests\performance\test_benchmark.py:362: PytestUnknownMarkWarning: Unknown pytest.mark.benchmark - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.benchmark
+
+tests\performance\test_benchmark.py:371
+  C:\projects\coding_assistaant\backend\tests\performance\test_benchmark.py:371: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_benchmark.py:372
+  C:\projects\coding_assistaant\backend\tests\performance\test_benchmark.py:372: PytestUnknownMarkWarning: Unknown pytest.mark.benchmark - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.benchmark
+
+tests\performance\test_cache_performance.py:40
+  C:\projects\coding_assistaant\backend\tests\performance\test_cache_performance.py:40: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_cache_performance.py:60
+  C:\projects\coding_assistaant\backend\tests\performance\test_cache_performance.py:60: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_cache_performance.py:86
+  C:\projects\coding_assistaant\backend\tests\performance\test_cache_performance.py:86: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_cache_performance.py:114
+  C:\projects\coding_assistaant\backend\tests\performance\test_cache_performance.py:114: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_cache_performance.py:139
+  C:\projects\coding_assistaant\backend\tests\performance\test_cache_performance.py:139: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_cache_performance.py:161
+  C:\projects\coding_assistaant\backend\tests\performance\test_cache_performance.py:161: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_cache_performance.py:185
+  C:\projects\coding_assistaant\backend\tests\performance\test_cache_performance.py:185: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_cache_performance.py:213
+  C:\projects\coding_assistaant\backend\tests\performance\test_cache_performance.py:213: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_cache_performance.py:227
+  C:\projects\coding_assistaant\backend\tests\performance\test_cache_performance.py:227: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_cache_performance.py:251
+  C:\projects\coding_assistaant\backend\tests\performance\test_cache_performance.py:251: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_cache_performance.py:268
+  C:\projects\coding_assistaant\backend\tests\performance\test_cache_performance.py:268: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_cache_performance.py:290
+  C:\projects\coding_assistaant\backend\tests\performance\test_cache_performance.py:290: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_cache_performance.py:303
+  C:\projects\coding_assistaant\backend\tests\performance\test_cache_performance.py:303: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_cache_performance.py:317
+  C:\projects\coding_assistaant\backend\tests\performance\test_cache_performance.py:317: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_embedding_performance.py:32
+  C:\projects\coding_assistaant\backend\tests\performance\test_embedding_performance.py:32: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_embedding_performance.py:51
+  C:\projects\coding_assistaant\backend\tests\performance\test_embedding_performance.py:51: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_embedding_performance.py:75
+  C:\projects\coding_assistaant\backend\tests\performance\test_embedding_performance.py:75: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_embedding_performance.py:104
+  C:\projects\coding_assistaant\backend\tests\performance\test_embedding_performance.py:104: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_embedding_performance.py:121
+  C:\projects\coding_assistaant\backend\tests\performance\test_embedding_performance.py:121: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_embedding_performance.py:149
+  C:\projects\coding_assistaant\backend\tests\performance\test_embedding_performance.py:149: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_embedding_performance.py:165
+  C:\projects\coding_assistaant\backend\tests\performance\test_embedding_performance.py:165: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_embedding_performance.py:184
+  C:\projects\coding_assistaant\backend\tests\performance\test_embedding_performance.py:184: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_embedding_performance.py:202
+  C:\projects\coding_assistaant\backend\tests\performance\test_embedding_performance.py:202: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_embedding_performance.py:217
+  C:\projects\coding_assistaant\backend\tests\performance\test_embedding_performance.py:217: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_embedding_performance.py:243
+  C:\projects\coding_assistaant\backend\tests\performance\test_embedding_performance.py:243: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_embedding_performance.py:260
+  C:\projects\coding_assistaant\backend\tests\performance\test_embedding_performance.py:260: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_embedding_performance.py:273
+  C:\projects\coding_assistaant\backend\tests\performance\test_embedding_performance.py:273: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_embedding_performance.py:287
+  C:\projects\coding_assistaant\backend\tests\performance\test_embedding_performance.py:287: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_git_performance.py:32
+  C:\projects\coding_assistaant\backend\tests\performance\test_git_performance.py:32: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_git_performance.py:51
+  C:\projects\coding_assistaant\backend\tests\performance\test_git_performance.py:51: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_git_performance.py:79
+  C:\projects\coding_assistaant\backend\tests\performance\test_git_performance.py:79: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_git_performance.py:98
+  C:\projects\coding_assistaant\backend\tests\performance\test_git_performance.py:98: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_git_performance.py:114
+  C:\projects\coding_assistaant\backend\tests\performance\test_git_performance.py:114: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_git_performance.py:130
+  C:\projects\coding_assistaant\backend\tests\performance\test_git_performance.py:130: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_git_performance.py:146
+  C:\projects\coding_assistaant\backend\tests\performance\test_git_performance.py:146: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_git_performance.py:165
+  C:\projects\coding_assistaant\backend\tests\performance\test_git_performance.py:165: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_git_performance.py:200
+  C:\projects\coding_assistaant\backend\tests\performance\test_git_performance.py:200: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_git_performance.py:216
+  C:\projects\coding_assistaant\backend\tests\performance\test_git_performance.py:216: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_git_performance.py:232
+  C:\projects\coding_assistaant\backend\tests\performance\test_git_performance.py:232: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_git_performance.py:248
+  C:\projects\coding_assistaant\backend\tests\performance\test_git_performance.py:248: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_git_performance.py:267
+  C:\projects\coding_assistaant\backend\tests\performance\test_git_performance.py:267: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_git_performance.py:284
+  C:\projects\coding_assistaant\backend\tests\performance\test_git_performance.py:284: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_llm_performance.py:25
+  C:\projects\coding_assistaant\backend\tests\performance\test_llm_performance.py:25: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_llm_performance.py:44
+  C:\projects\coding_assistaant\backend\tests\performance\test_llm_performance.py:44: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_llm_performance.py:66
+  C:\projects\coding_assistaant\backend\tests\performance\test_llm_performance.py:66: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_llm_performance.py:95
+  C:\projects\coding_assistaant\backend\tests\performance\test_llm_performance.py:95: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_llm_performance.py:111
+  C:\projects\coding_assistaant\backend\tests\performance\test_llm_performance.py:111: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_llm_performance.py:130
+  C:\projects\coding_assistaant\backend\tests\performance\test_llm_performance.py:130: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_llm_performance.py:143
+  C:\projects\coding_assistaant\backend\tests\performance\test_llm_performance.py:143: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_llm_performance.py:180
+  C:\projects\coding_assistaant\backend\tests\performance\test_llm_performance.py:180: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_llm_performance.py:199
+  C:\projects\coding_assistaant\backend\tests\performance\test_llm_performance.py:199: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_llm_performance.py:226
+  C:\projects\coding_assistaant\backend\tests\performance\test_llm_performance.py:226: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_llm_performance.py:251
+  C:\projects\coding_assistaant\backend\tests\performance\test_llm_performance.py:251: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_llm_performance.py:270
+  C:\projects\coding_assistaant\backend\tests\performance\test_llm_performance.py:270: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_llm_performance.py:285
+  C:\projects\coding_assistaant\backend\tests\performance\test_llm_performance.py:285: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_queue_performance.py:32
+  C:\projects\coding_assistaant\backend\tests\performance\test_queue_performance.py:32: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_queue_performance.py:49
+  C:\projects\coding_assistaant\backend\tests\performance\test_queue_performance.py:49: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_queue_performance.py:70
+  C:\projects\coding_assistaant\backend\tests\performance\test_queue_performance.py:70: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_queue_performance.py:92
+  C:\projects\coding_assistaant\backend\tests\performance\test_queue_performance.py:92: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_queue_performance.py:119
+  C:\projects\coding_assistaant\backend\tests\performance\test_queue_performance.py:119: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_queue_performance.py:148
+  C:\projects\coding_assistaant\backend\tests\performance\test_queue_performance.py:148: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_queue_performance.py:173
+  C:\projects\coding_assistaant\backend\tests\performance\test_queue_performance.py:173: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_queue_performance.py:188
+  C:\projects\coding_assistaant\backend\tests\performance\test_queue_performance.py:188: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_queue_performance.py:203
+  C:\projects\coding_assistaant\backend\tests\performance\test_queue_performance.py:203: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_queue_performance.py:220
+  C:\projects\coding_assistaant\backend\tests\performance\test_queue_performance.py:220: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_queue_performance.py:235
+  C:\projects\coding_assistaant\backend\tests\performance\test_queue_performance.py:235: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_queue_performance.py:252
+  C:\projects\coding_assistaant\backend\tests\performance\test_queue_performance.py:252: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_queue_performance.py:277
+  C:\projects\coding_assistaant\backend\tests\performance\test_queue_performance.py:277: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_queue_performance.py:290
+  C:\projects\coding_assistaant\backend\tests\performance\test_queue_performance.py:290: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_rag_performance.py:32
+  C:\projects\coding_assistaant\backend\tests\performance\test_rag_performance.py:32: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_rag_performance.py:59
+  C:\projects\coding_assistaant\backend\tests\performance\test_rag_performance.py:59: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_rag_performance.py:78
+  C:\projects\coding_assistaant\backend\tests\performance\test_rag_performance.py:78: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_rag_performance.py:107
+  C:\projects\coding_assistaant\backend\tests\performance\test_rag_performance.py:107: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_rag_performance.py:126
+  C:\projects\coding_assistaant\backend\tests\performance\test_rag_performance.py:126: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_rag_performance.py:145
+  C:\projects\coding_assistaant\backend\tests\performance\test_rag_performance.py:145: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_rag_performance.py:160
+  C:\projects\coding_assistaant\backend\tests\performance\test_rag_performance.py:160: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_rag_performance.py:174
+  C:\projects\coding_assistaant\backend\tests\performance\test_rag_performance.py:174: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_rag_performance.py:191
+  C:\projects\coding_assistaant\backend\tests\performance\test_rag_performance.py:191: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_rag_performance.py:202
+  C:\projects\coding_assistaant\backend\tests\performance\test_rag_performance.py:202: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_rag_performance.py:228
+  C:\projects\coding_assistaant\backend\tests\performance\test_rag_performance.py:228: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_rag_performance.py:243
+  C:\projects\coding_assistaant\backend\tests\performance\test_rag_performance.py:243: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_rag_performance.py:260
+  C:\projects\coding_assistaant\backend\tests\performance\test_rag_performance.py:260: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_rag_performance.py:273
+  C:\projects\coding_assistaant\backend\tests\performance\test_rag_performance.py:273: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_soak.py:70
+  C:\projects\coding_assistaant\backend\tests\performance\test_soak.py:70: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_soak.py:71
+  C:\projects\coding_assistaant\backend\tests\performance\test_soak.py:71: PytestUnknownMarkWarning: Unknown pytest.mark.soak - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.soak
+
+tests\performance\test_soak.py:88
+  C:\projects\coding_assistaant\backend\tests\performance\test_soak.py:88: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_soak.py:89
+  C:\projects\coding_assistaant\backend\tests\performance\test_soak.py:89: PytestUnknownMarkWarning: Unknown pytest.mark.soak - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.soak
+
+tests\performance\test_soak.py:116
+  C:\projects\coding_assistaant\backend\tests\performance\test_soak.py:116: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_soak.py:117
+  C:\projects\coding_assistaant\backend\tests\performance\test_soak.py:117: PytestUnknownMarkWarning: Unknown pytest.mark.soak - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.soak
+
+tests\performance\test_soak.py:142
+  C:\projects\coding_assistaant\backend\tests\performance\test_soak.py:142: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_soak.py:143
+  C:\projects\coding_assistaant\backend\tests\performance\test_soak.py:143: PytestUnknownMarkWarning: Unknown pytest.mark.soak - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.soak
+
+tests\performance\test_soak.py:163
+  C:\projects\coding_assistaant\backend\tests\performance\test_soak.py:163: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_soak.py:164
+  C:\projects\coding_assistaant\backend\tests\performance\test_soak.py:164: PytestUnknownMarkWarning: Unknown pytest.mark.soak - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.soak
+
+tests\performance\test_soak.py:185
+  C:\projects\coding_assistaant\backend\tests\performance\test_soak.py:185: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_soak.py:186
+  C:\projects\coding_assistaant\backend\tests\performance\test_soak.py:186: PytestUnknownMarkWarning: Unknown pytest.mark.soak - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.soak
+
+tests\performance\test_soak.py:209
+  C:\projects\coding_assistaant\backend\tests\performance\test_soak.py:209: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_soak.py:210
+  C:\projects\coding_assistaant\backend\tests\performance\test_soak.py:210: PytestUnknownMarkWarning: Unknown pytest.mark.soak - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.soak
+
+tests\performance\test_soak.py:227
+  C:\projects\coding_assistaant\backend\tests\performance\test_soak.py:227: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_soak.py:228
+  C:\projects\coding_assistaant\backend\tests\performance\test_soak.py:228: PytestUnknownMarkWarning: Unknown pytest.mark.soak - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.soak
+
+tests\performance\test_soak.py:245
+  C:\projects\coding_assistaant\backend\tests\performance\test_soak.py:245: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_soak.py:246
+  C:\projects\coding_assistaant\backend\tests\performance\test_soak.py:246: PytestUnknownMarkWarning: Unknown pytest.mark.soak - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.soak
+
+tests\performance\test_soak.py:263
+  C:\projects\coding_assistaant\backend\tests\performance\test_soak.py:263: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_soak.py:264
+  C:\projects\coding_assistaant\backend\tests\performance\test_soak.py:264: PytestUnknownMarkWarning: Unknown pytest.mark.soak - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.soak
+
+tests\performance\test_soak.py:281
+  C:\projects\coding_assistaant\backend\tests\performance\test_soak.py:281: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_soak.py:282
+  C:\projects\coding_assistaant\backend\tests\performance\test_soak.py:282: PytestUnknownMarkWarning: Unknown pytest.mark.soak - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.soak
+
+tests\performance\test_soak.py:296
+  C:\projects\coding_assistaant\backend\tests\performance\test_soak.py:296: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_soak.py:297
+  C:\projects\coding_assistaant\backend\tests\performance\test_soak.py:297: PytestUnknownMarkWarning: Unknown pytest.mark.soak - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.soak
+
+tests\performance\test_soak.py:306
+  C:\projects\coding_assistaant\backend\tests\performance\test_soak.py:306: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_soak.py:307
+  C:\projects\coding_assistaant\backend\tests\performance\test_soak.py:307: PytestUnknownMarkWarning: Unknown pytest.mark.soak - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.soak
+
+tests\performance\test_soak.py:324
+  C:\projects\coding_assistaant\backend\tests\performance\test_soak.py:324: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_soak.py:325
+  C:\projects\coding_assistaant\backend\tests\performance\test_soak.py:325: PytestUnknownMarkWarning: Unknown pytest.mark.soak - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.soak
+
+tests\performance\test_stress.py:43
+  C:\projects\coding_assistaant\backend\tests\performance\test_stress.py:43: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_stress.py:44
+  C:\projects\coding_assistaant\backend\tests\performance\test_stress.py:44: PytestUnknownMarkWarning: Unknown pytest.mark.stress - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.stress
+
+tests\performance\test_stress.py:68
+  C:\projects\coding_assistaant\backend\tests\performance\test_stress.py:68: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_stress.py:69
+  C:\projects\coding_assistaant\backend\tests\performance\test_stress.py:69: PytestUnknownMarkWarning: Unknown pytest.mark.stress - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.stress
+
+tests\performance\test_stress.py:95
+  C:\projects\coding_assistaant\backend\tests\performance\test_stress.py:95: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_stress.py:96
+  C:\projects\coding_assistaant\backend\tests\performance\test_stress.py:96: PytestUnknownMarkWarning: Unknown pytest.mark.stress - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.stress
+
+tests\performance\test_stress.py:120
+  C:\projects\coding_assistaant\backend\tests\performance\test_stress.py:120: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_stress.py:121
+  C:\projects\coding_assistaant\backend\tests\performance\test_stress.py:121: PytestUnknownMarkWarning: Unknown pytest.mark.stress - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.stress
+
+tests\performance\test_stress.py:143
+  C:\projects\coding_assistaant\backend\tests\performance\test_stress.py:143: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_stress.py:144
+  C:\projects\coding_assistaant\backend\tests\performance\test_stress.py:144: PytestUnknownMarkWarning: Unknown pytest.mark.stress - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.stress
+
+tests\performance\test_stress.py:170
+  C:\projects\coding_assistaant\backend\tests\performance\test_stress.py:170: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_stress.py:171
+  C:\projects\coding_assistaant\backend\tests\performance\test_stress.py:171: PytestUnknownMarkWarning: Unknown pytest.mark.stress - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.stress
+
+tests\performance\test_stress.py:198
+  C:\projects\coding_assistaant\backend\tests\performance\test_stress.py:198: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_stress.py:199
+  C:\projects\coding_assistaant\backend\tests\performance\test_stress.py:199: PytestUnknownMarkWarning: Unknown pytest.mark.stress - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.stress
+
+tests\performance\test_stress.py:225
+  C:\projects\coding_assistaant\backend\tests\performance\test_stress.py:225: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_stress.py:226
+  C:\projects\coding_assistaant\backend\tests\performance\test_stress.py:226: PytestUnknownMarkWarning: Unknown pytest.mark.stress - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.stress
+
+tests\performance\test_stress.py:237
+  C:\projects\coding_assistaant\backend\tests\performance\test_stress.py:237: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_stress.py:238
+  C:\projects\coding_assistaant\backend\tests\performance\test_stress.py:238: PytestUnknownMarkWarning: Unknown pytest.mark.stress - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.stress
+
+tests\performance\test_stress.py:262
+  C:\projects\coding_assistaant\backend\tests\performance\test_stress.py:262: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_stress.py:263
+  C:\projects\coding_assistaant\backend\tests\performance\test_stress.py:263: PytestUnknownMarkWarning: Unknown pytest.mark.stress - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.stress
+
+tests\performance\test_stress.py:276
+  C:\projects\coding_assistaant\backend\tests\performance\test_stress.py:276: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_stress.py:277
+  C:\projects\coding_assistaant\backend\tests\performance\test_stress.py:277: PytestUnknownMarkWarning: Unknown pytest.mark.stress - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.stress
+
+tests\performance\test_stress.py:290
+  C:\projects\coding_assistaant\backend\tests\performance\test_stress.py:290: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_stress.py:291
+  C:\projects\coding_assistaant\backend\tests\performance\test_stress.py:291: PytestUnknownMarkWarning: Unknown pytest.mark.stress - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.stress
+
+tests\performance\test_stress.py:306
+  C:\projects\coding_assistaant\backend\tests\performance\test_stress.py:306: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_stress.py:307
+  C:\projects\coding_assistaant\backend\tests\performance\test_stress.py:307: PytestUnknownMarkWarning: Unknown pytest.mark.stress - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.stress
+
+tests\performance\test_stress.py:318
+  C:\projects\coding_assistaant\backend\tests\performance\test_stress.py:318: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_stress.py:319
+  C:\projects\coding_assistaant\backend\tests\performance\test_stress.py:319: PytestUnknownMarkWarning: Unknown pytest.mark.stress - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.stress
+
+tests\performance\test_vector_search_performance.py:31
+  C:\projects\coding_assistaant\backend\tests\performance\test_vector_search_performance.py:31: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_vector_search_performance.py:53
+  C:\projects\coding_assistaant\backend\tests\performance\test_vector_search_performance.py:53: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_vector_search_performance.py:78
+  C:\projects\coding_assistaant\backend\tests\performance\test_vector_search_performance.py:78: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_vector_search_performance.py:98
+  C:\projects\coding_assistaant\backend\tests\performance\test_vector_search_performance.py:98: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_vector_search_performance.py:113
+  C:\projects\coding_assistaant\backend\tests\performance\test_vector_search_performance.py:113: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_vector_search_performance.py:138
+  C:\projects\coding_assistaant\backend\tests\performance\test_vector_search_performance.py:138: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_vector_search_performance.py:162
+  C:\projects\coding_assistaant\backend\tests\performance\test_vector_search_performance.py:162: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_vector_search_performance.py:180
+  C:\projects\coding_assistaant\backend\tests\performance\test_vector_search_performance.py:180: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_vector_search_performance.py:195
+  C:\projects\coding_assistaant\backend\tests\performance\test_vector_search_performance.py:195: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_vector_search_performance.py:209
+  C:\projects\coding_assistaant\backend\tests\performance\test_vector_search_performance.py:209: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_vector_search_performance.py:229
+  C:\projects\coding_assistaant\backend\tests\performance\test_vector_search_performance.py:229: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_vector_search_performance.py:242
+  C:\projects\coding_assistaant\backend\tests\performance\test_vector_search_performance.py:242: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_websocket_performance.py:23
+  C:\projects\coding_assistaant\backend\tests\performance\test_websocket_performance.py:23: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_websocket_performance.py:37
+  C:\projects\coding_assistaant\backend\tests\performance\test_websocket_performance.py:37: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_websocket_performance.py:57
+  C:\projects\coding_assistaant\backend\tests\performance\test_websocket_performance.py:57: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_websocket_performance.py:76
+  C:\projects\coding_assistaant\backend\tests\performance\test_websocket_performance.py:76: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_websocket_performance.py:99
+  C:\projects\coding_assistaant\backend\tests\performance\test_websocket_performance.py:99: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_websocket_performance.py:131
+  C:\projects\coding_assistaant\backend\tests\performance\test_websocket_performance.py:131: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_websocket_performance.py:153
+  C:\projects\coding_assistaant\backend\tests\performance\test_websocket_performance.py:153: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_websocket_performance.py:174
+  C:\projects\coding_assistaant\backend\tests\performance\test_websocket_performance.py:174: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_websocket_performance.py:192
+  C:\projects\coding_assistaant\backend\tests\performance\test_websocket_performance.py:192: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_websocket_performance.py:218
+  C:\projects\coding_assistaant\backend\tests\performance\test_websocket_performance.py:218: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_websocket_performance.py:239
+  C:\projects\coding_assistaant\backend\tests\performance\test_websocket_performance.py:239: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_websocket_performance.py:252
+  C:\projects\coding_assistaant\backend\tests\performance\test_websocket_performance.py:252: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_websocket_performance.py:261
+  C:\projects\coding_assistaant\backend\tests\performance\test_websocket_performance.py:261: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_websocket_performance.py:283
+  C:\projects\coding_assistaant\backend\tests\performance\test_websocket_performance.py:283: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_workspace_performance.py:32
+  C:\projects\coding_assistaant\backend\tests\performance\test_workspace_performance.py:32: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_workspace_performance.py:51
+  C:\projects\coding_assistaant\backend\tests\performance\test_workspace_performance.py:51: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_workspace_performance.py:79
+  C:\projects\coding_assistaant\backend\tests\performance\test_workspace_performance.py:79: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_workspace_performance.py:95
+  C:\projects\coding_assistaant\backend\tests\performance\test_workspace_performance.py:95: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_workspace_performance.py:111
+  C:\projects\coding_assistaant\backend\tests\performance\test_workspace_performance.py:111: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_workspace_performance.py:131
+  C:\projects\coding_assistaant\backend\tests\performance\test_workspace_performance.py:131: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_workspace_performance.py:158
+  C:\projects\coding_assistaant\backend\tests\performance\test_workspace_performance.py:158: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_workspace_performance.py:182
+  C:\projects\coding_assistaant\backend\tests\performance\test_workspace_performance.py:182: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_workspace_performance.py:198
+  C:\projects\coding_assistaant\backend\tests\performance\test_workspace_performance.py:198: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_workspace_performance.py:217
+  C:\projects\coding_assistaant\backend\tests\performance\test_workspace_performance.py:217: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_workspace_performance.py:233
+  C:\projects\coding_assistaant\backend\tests\performance\test_workspace_performance.py:233: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_workspace_performance.py:249
+  C:\projects\coding_assistaant\backend\tests\performance\test_workspace_performance.py:249: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_workspace_performance.py:262
+  C:\projects\coding_assistaant\backend\tests\performance\test_workspace_performance.py:262: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+tests\performance\test_workspace_performance.py:287
+  C:\projects\coding_assistaant\backend\tests\performance\test_workspace_performance.py:287: PytestUnknownMarkWarning: Unknown pytest.mark.performance - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.performance
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+ERROR storage/projects/8f1b1ddf-21e3-4245-bcfc-d2c670f3fa19/repository/backend/tests
+ERROR storage/projects/a8003846-d90e-4fca-b456-92e779d5a5b5/repository/test_db.py
+ERROR storage/projects/c0e87803-df9a-42f9-8d54-66357b228c8f/repository/backend/tests
+ERROR storage/projects/eeeff0ae-d981-4ce8-984d-2adfd7b0fea9/repository/test_db.py
+ERROR tests/integrations/test_project_flow.py
+ERROR tests/performance/test_database_performance.py
+ERROR tests/performance/test_memory_performance.py
+ERROR tests/performance/test_scalability.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 8 errors during collection !!!!!!!!!!!!!!!!!!!
+665 tests collected, 8 errors in 14.45s
+Exit code: 2
