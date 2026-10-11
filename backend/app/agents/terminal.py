@@ -65,5 +65,6 @@ Determine the next command to execute.
         )
 
         state.last_command = result.command
+        state.terminal_done = True
 
         return state

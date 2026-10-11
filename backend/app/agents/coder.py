@@ -24,6 +24,7 @@ from app.prompts.coder import (
 )
 
 from app.coding.models import CodingResult
+from app.coding.edit_applier import apply_edits
 
 logger = logging.getLogger(__name__)
 
@@ -34,6 +35,14 @@ class CoderAgent(BaseAgent):
         super().__init__(llm=llm, name="Coder")
 
     async def run(self, state: AgentState) -> AgentState:
+        previous_edit_errors = state.edit_errors
+        if previous_edit_errors:
+            state.evaluator_feedback = (
+                "The previous edits could not be applied:\n"
+                + "\n".join(previous_edit_errors)
+            )
+        state.edit_errors = []
+        state.should_retry = False
 
         # ------------------------------------------------------------------
         # Build augmented system prompt with project spec constraints
@@ -57,6 +66,18 @@ class CoderAgent(BaseAgent):
         state.generated_code = result.summary
         state.code_edits = result.edits
         state.modified_files = [edit.path for edit in result.edits]
+        state.review = None
+        state.review_passed = False
+        state.edit_errors = apply_edits(
+            state.repository.metadata.workspace_path,
+            result.edits,
+        )
+        if state.edit_errors:
+            state.evaluator_feedback = (
+                "The previous edits could not be applied:\n"
+                + "\n".join(state.edit_errors)
+            )
+            state.code_edits = []
 
         logger.info(
             "Coder: generated %d file edits (retry=%d)",

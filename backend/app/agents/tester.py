@@ -87,6 +87,7 @@ Test Output
         state.test_output = f"{result.stdout}{result.stderr}".strip()
         state.tests_passed = result.exit_code == 0
         state.tests_done = True
+        state.test_warning = False
         state.test_recommendations = analysis.recommendations
         state.test_summary = analysis.summary
 

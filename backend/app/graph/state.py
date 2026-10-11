@@ -43,6 +43,9 @@ class AgentState(BaseModel):
     workspace_id: int
     """ID of the active workspace / repository."""
 
+    workspace_path: Optional[str] = None
+    """Explicit repository root; API runs resolve workspace_id through StorageManager."""
+
     # -------------------------
     # Repository Index
     # -------------------------
@@ -90,6 +93,9 @@ class AgentState(BaseModel):
     code_edits: list[FileEdit] = Field(default_factory=list)
     """Structured list of FileEdit patch objects (StructuredPatch hunks)."""
 
+    edit_errors: list[str] = Field(default_factory=list)
+    """Safe edit-application errors to feed back into code generation."""
+
     modified_files: list[str] = Field(default_factory=list)
     """Relative paths of all files touched by code_edits."""
 
@@ -116,6 +122,9 @@ class AgentState(BaseModel):
     terminal_success: bool = False
     """True when the terminal command exited with code 0."""
 
+    terminal_done: bool = False
+    """Whether the terminal node has run, independent of its output."""
+
     last_command: Optional[str] = None
     """The last shell command dispatched to the terminal."""
 
@@ -128,6 +137,14 @@ class AgentState(BaseModel):
 
     tests_passed: bool = False
     """True when the test runner reports zero failures."""
+
+    tests_done: bool = False
+    """Whether the test node has run, independent of its output."""
+
+    test_warning: bool = False
+    """True when automated testing was skipped because no framework was detected."""
+
+    test_summary: Optional[str] = None
 
     test_suite: Optional[str] = None
     """Generated test suite code produced by TesterAgent."""
@@ -186,6 +203,12 @@ class AgentState(BaseModel):
 
     memory_count: int = 0
     """Number of memories stored in this session (used by router to skip duplicate memory writes)."""
+
+    memory_saved: bool = False
+    """Whether the memory node has run, including when it stored no memories."""
+
+    review_retry_count: int = 0
+    """Number of rejected code reviews in this workflow."""
 
     # -------------------------
     # Workflow Routing
