@@ -4,6 +4,14 @@
 
 ---
 
+## Status
+
+| Feature | Status (Working / Partial / Planned) | Notes |
+|---|---|---|
+| MCP | Partial | Backend client and transports exist, but MCP is not integrated into the active API workflow. |
+| Qdrant hybrid search | Partial | Hybrid retrieval and FAISS vector search exist; a Qdrant-backed search path is not wired. |
+| React Flow graph | Planned | The frontend has no React Flow dependency or graph UI implementation. |
+
 ## ✨ Features
 
 | | Feature | Description |
