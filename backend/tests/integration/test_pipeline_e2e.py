@@ -256,3 +256,41 @@ async def test_stream_start_publishes_node_and_completion_events(tmp_path, monke
     assert "node_started" in event_types
     assert "node_completed" in event_types
     assert event_types[-1] == "workflow_done"
+
+
+def test_stream_start_http_endpoint_emits_sse_events(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from app.bootstrap.container import container
+    from app.utils.storage_manager import StorageManager
+    from app.bootstrap import startup
+    from main import app
+
+    repo = _prepare_repo(tmp_path)
+    monkeypatch.setitem(container._services, "llm_chat", FakeChatModel())
+    monkeypatch.setitem(container._services, "repository_manager", IndexBuilder())
+    monkeypatch.setitem(container._services, "vector_retriever", KeywordVectorRetriever())
+    monkeypatch.setitem(container._services, "memory_manager", build_memory_manager())
+    monkeypatch.setattr(
+        StorageManager,
+        "repository_path",
+        lambda self, workspace_id: repo,
+    )
+    monkeypatch.setattr(startup, "initialize_providers", lambda app_container: None)
+
+    with TestClient(app) as client:
+        start = client.post(
+            "/api/v1/stream/start",
+            json={
+                "user_request": "fix the failing test",
+                "workspace_id": 26,
+                "enable_hitl": False,
+            },
+        )
+        assert start.status_code == 200
+
+        events = client.get(start.json()["stream_url"])
+        assert events.status_code == 200
+        assert "event: node_started" in events.text
+        assert "event: node_completed" in events.text
+        assert "event: workflow_done" in events.text
