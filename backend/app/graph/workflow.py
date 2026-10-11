@@ -38,7 +38,7 @@ from app.graph.edges import register_edges
 
 from app.agents.planner import PlannerAgent
 from app.agents.repository import RepositoryAgent
-from app.agents.retrival import RetrieverAgent
+from app.agents.retrieval import RetrieverAgent
 from app.agents.coder import CoderAgent
 from app.agents.reviewer import ReviewerAgent
 from app.agents.terminal import TerminalAgent
