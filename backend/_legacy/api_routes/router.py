@@ -3,15 +3,15 @@ from __future__ import annotations
 from app.bootstrap import application
 from fastapi import APIRouter
 from app.terminal.routes import router as terminal_router
-from app.api.routes.agent import router as agent_router
-from app.api.routes.auth import router as auth_router
-from app.api.routes.chat import router as chat_router
-from app.api.routes.health import router as health_router
-from app.api.routes.memory import router as memory_router
-from app.api.routes.models import router as models_router
-from app.api.routes.projects import router as projects_router
-from app.api.routes.tools import router as tools_router
-from app.api.routes.workspace import router as workspace_router
+from .agent import router as agent_router
+from .auth import router as auth_router
+from .chat import router as chat_router
+from .health import router as health_router
+from .memory import router as memory_router
+from .models import router as models_router
+from .projects import router as projects_router
+from .tools import router as tools_router
+from .workspace import router as workspace_router
 from app.api.v1.hitl import router as hitl_router
 from app.api.v1.patches import router as patches_router
 from app.api.v1.stream import router as stream_router
