@@ -26,7 +26,7 @@ def test_create_project(
 
     return body["id"]
 
-    def test_get_project(
+def test_get_project(
     client,
     auth_headers,
 ):
@@ -39,7 +39,7 @@ def test_create_project(
     assert response.status_code == 200
 
     assert isinstance(response.json(), list)
-    def test_import_repository(
+def test_import_repository(
     client,
     auth_headers,
 ):
@@ -57,7 +57,7 @@ def test_create_project(
         201,
         202,
     )
-    def test_workspace_initialization(
+def test_workspace_initialization(
     client,
     auth_headers,
 ):
@@ -75,7 +75,7 @@ def test_create_project(
         202,
     )
 
-    def test_repository_indexing(
+def test_repository_indexing(
     client,
     auth_headers,
 ):
@@ -93,7 +93,7 @@ def test_create_project(
         202,
     )
 
-    def test_rag_indexing(
+def test_rag_indexing(
     client,
     auth_headers,
 ):
@@ -111,7 +111,7 @@ def test_create_project(
         202,
     )
 
-    def test_git_sync(
+def test_git_sync(
     client,
     auth_headers,
 ):
@@ -125,7 +125,7 @@ def test_create_project(
         200,
         202,
     )
-    def test_update_project(
+def test_update_project(
     client,
     auth_headers,
 ):
@@ -140,7 +140,7 @@ def test_create_project(
 
     assert response.status_code == 200
 
-    def test_archive_project(
+def test_archive_project(
     client,
     auth_headers,
 ):
@@ -151,7 +151,7 @@ def test_create_project(
     )
 
     assert response.status_code == 200
-    def test_restore_project(
+def test_restore_project(
     client,
     auth_headers,
 ):
@@ -163,7 +163,7 @@ def test_create_project(
 
     assert response.status_code == 200  
 
-    def test_delete_project(
+def test_delete_project(
     client,
     auth_headers,
 ):
@@ -178,7 +178,7 @@ def test_create_project(
         204,
     )
 
-    def test_project_removed(
+def test_project_removed(
     client,
     auth_headers,
 ):

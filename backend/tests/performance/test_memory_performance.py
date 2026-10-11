@@ -8,8 +8,12 @@ import tracemalloc
 import uuid
 
 import httpx
-import psutil
 import pytest
+
+psutil = pytest.importorskip(
+    "psutil",
+    reason="performance tests require the optional psutil dependency",
+)
 
 BASE_URL = "http://localhost:8000"
 

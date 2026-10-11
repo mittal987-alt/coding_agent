@@ -176,16 +176,3 @@ async def test_concurrent_writes(db):
     elapsed = time.perf_counter() - start
 
     assert elapsed < 15
-
-
-@pytest.mark.performance
-@pytest.mark.asyncio
-async def test_transaction_latency(db):
-
-    start = time.perf_counter()
-
-    async with db.transaction():
-
-        await db.execute(
-            """
-            INSERT INTO projects(id,name)
