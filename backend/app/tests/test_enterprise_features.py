@@ -134,9 +134,26 @@ class TestCheckpointManager:
 
 
 class TestWorkflowRouter:
+    @staticmethod
+    def _repository():
+        from app.indexers.repository_index import RepositoryIndex
+
+        return RepositoryIndex.model_construct()
+
     def _state(self, **kwargs):
         from app.graph.state import AgentState
         return AgentState(user_request="test", workspace_id=1, **kwargs)
+
+    @staticmethod
+    def _file_edit():
+        from app.coding.models import EditType, FileEdit
+
+        return FileEdit(
+            path="test.py",
+            edit_type=EditType.MODIFY,
+            content="updated",
+            explanation="test edit",
+        )
 
     def test_routes_to_planner_when_no_plan(self):
         from app.graph.router import WorkflowRouter
@@ -147,7 +164,7 @@ class TestWorkflowRouter:
     def test_routes_to_retriever_after_plan(self):
         from app.graph.router import WorkflowRouter
         router = WorkflowRouter()
-        state = self._state(plan="do the thing", repository=MagicMock())
+        state = self._state(plan="do the thing", repository=self._repository())
         assert router.route(state) == "retriever"
 
     def test_routes_to_coder_after_retrieval(self):
@@ -155,7 +172,7 @@ class TestWorkflowRouter:
         router = WorkflowRouter()
         state = self._state(
             plan="plan",
-            repository=MagicMock(),
+            repository=self._repository(),
             retrieval_prompt="context",
         )
         assert router.route(state) == "coder"
@@ -165,13 +182,15 @@ class TestWorkflowRouter:
         router = WorkflowRouter()
         state = self._state(
             plan="plan",
-            repository=MagicMock(),
+            repository=self._repository(),
             retrieval_prompt="ctx",
-            code_edits=[MagicMock()],
+            code_edits=[self._file_edit()],
             review="looks ok",
             review_passed=True,
             terminal_output="ok",
+            terminal_done=True,
             test_output="FAILED",
+            tests_done=True,
             tests_passed=False,
             retry_count=0,
         )
@@ -182,13 +201,15 @@ class TestWorkflowRouter:
         router = WorkflowRouter()
         state = self._state(
             plan="plan",
-            repository=MagicMock(),
+            repository=self._repository(),
             retrieval_prompt="ctx",
-            code_edits=[MagicMock()],
+            code_edits=[self._file_edit()],
             review="ok",
             review_passed=True,
             terminal_output="ok",
+            terminal_done=True,
             test_output="FAIL",
+            tests_done=True,
             tests_passed=False,
             retry_count=MAX_RETRIES,
         )
@@ -199,13 +220,15 @@ class TestWorkflowRouter:
         router = WorkflowRouter()
         state = self._state(
             plan="plan",
-            repository=MagicMock(),
+            repository=self._repository(),
             retrieval_prompt="ctx",
-            code_edits=[MagicMock()],
+            code_edits=[self._file_edit()],
             review="ok",
             review_passed=True,
             terminal_output="ok",
+            terminal_done=True,
             test_output="passed",
+            tests_done=True,
             tests_passed=True,
         )
         assert router.route(state) == "git"

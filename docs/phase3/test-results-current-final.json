@@ -1,0 +1,672 @@
+{
+  "command": "pytest -q (performance-marked tests excluded by project convention)",
+  "summary": {
+    "passed": 107,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 3,
+    "deselected": 200
+  },
+  "tests": [
+    {
+      "test": "tests.performance.test_memory_performance",
+      "status": "skipped",
+      "seconds": 0.0,
+      "reason": "collection skipped"
+    },
+    {
+      "test": "tests.contract.test_chat_stream_contract::test_chat_stream_contract_event_sequence_and_shape",
+      "status": "passed",
+      "seconds": 0.67,
+      "reason": null
+    },
+    {
+      "test": "tests.contract.test_chat_stream_contract::test_code_mode_runs_loop_in_temporary_workspace_and_returns_pending_files",
+      "status": "passed",
+      "seconds": 0.49,
+      "reason": null
+    },
+    {
+      "test": "tests.contract.test_chat_stream_contract::test_chat_apply_requires_explicit_deletion_approval_and_can_undo",
+      "status": "passed",
+      "seconds": 0.459,
+      "reason": null
+    },
+    {
+      "test": "tests.contract.test_chat_stream_contract::test_auto_chat_mode_distinguishes_questions_from_coding_requests",
+      "status": "passed",
+      "seconds": 0.427,
+      "reason": null
+    },
+    {
+      "test": "tests.e2e.test_chat_agent_e2e::test_chat_http_retries_after_failed_test_then_passes",
+      "status": "passed",
+      "seconds": 3.067,
+      "reason": null
+    },
+    {
+      "test": "tests.e2e.test_chat_agent_e2e::test_chat_http_question_streams_without_modifying_workspace",
+      "status": "passed",
+      "seconds": 0.429,
+      "reason": null
+    },
+    {
+      "test": "tests.e2e.test_chat_agent_e2e::test_chat_http_deletion_is_pending_until_user_approval",
+      "status": "passed",
+      "seconds": 1.876,
+      "reason": null
+    },
+    {
+      "test": "tests.e2e.test_chat_agent_e2e::test_chat_http_refuses_path_escape_attempt",
+      "status": "passed",
+      "seconds": 0.478,
+      "reason": null
+    },
+    {
+      "test": "tests.e2e.test_chat_agent_e2e::test_real_llm_bug_fix_on_sample_repo",
+      "status": "skipped",
+      "seconds": 0.427,
+      "reason": "No supported provider API key is configured."
+    },
+    {
+      "test": "tests.integration.test_pipeline_e2e::test_fake_pipeline_fixes_tests_and_commits",
+      "status": "passed",
+      "seconds": 3.87,
+      "reason": null
+    },
+    {
+      "test": "tests.integration.test_pipeline_e2e::test_fake_pipeline_retries_after_first_edit_fails",
+      "status": "passed",
+      "seconds": 6.314,
+      "reason": null
+    },
+    {
+      "test": "tests.integration.test_pipeline_e2e::test_real_llm_pipeline_fixes_sample_repo",
+      "status": "skipped",
+      "seconds": 0.001,
+      "reason": "No live LLM API key is configured."
+    },
+    {
+      "test": "tests.integration.test_pipeline_e2e::test_stream_hitl_pauses_before_terminal_and_git_then_resumes",
+      "status": "passed",
+      "seconds": 4.004,
+      "reason": null
+    },
+    {
+      "test": "tests.integration.test_pipeline_e2e::test_stream_start_publishes_node_and_completion_events",
+      "status": "passed",
+      "seconds": 3.789,
+      "reason": null
+    },
+    {
+      "test": "tests.integration.test_pipeline_e2e::test_stream_start_http_endpoint_emits_sse_events",
+      "status": "passed",
+      "seconds": 3.827,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.api.test_health::test_health_endpoint",
+      "status": "passed",
+      "seconds": 0.455,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.api.test_health::test_ready_endpoint",
+      "status": "passed",
+      "seconds": 5.491,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.api.test_health::test_live_endpoint",
+      "status": "passed",
+      "seconds": 0.383,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.api.test_health::test_openapi_schema",
+      "status": "passed",
+      "seconds": 0.511,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.api.test_health::test_docs_endpoint",
+      "status": "passed",
+      "seconds": 0.418,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.api.test_health::test_redoc_endpoint",
+      "status": "passed",
+      "seconds": 0.425,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.api.test_health::test_health_response_time",
+      "status": "passed",
+      "seconds": 0.429,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.api.test_health::test_health_content_type",
+      "status": "passed",
+      "seconds": 0.409,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.api.test_health::test_invalid_methods[post]",
+      "status": "passed",
+      "seconds": 0.474,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.api.test_health::test_invalid_methods[put]",
+      "status": "passed",
+      "seconds": 0.406,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.api.test_health::test_invalid_methods[delete]",
+      "status": "passed",
+      "seconds": 0.451,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.api.test_health::test_invalid_methods[patch]",
+      "status": "passed",
+      "seconds": 0.416,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.api.test_health::test_health_schema",
+      "status": "passed",
+      "seconds": 0.385,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.api.test_projects::test_create_project",
+      "status": "passed",
+      "seconds": 0.826,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.api.test_projects::test_list_projects",
+      "status": "passed",
+      "seconds": 0.469,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.api.test_projects::test_get_project",
+      "status": "passed",
+      "seconds": 0.461,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.api.test_projects::test_patch_project",
+      "status": "passed",
+      "seconds": 0.439,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.api.test_projects::test_delete_project",
+      "status": "passed",
+      "seconds": 0.464,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.api.test_projects::test_get_missing_project",
+      "status": "passed",
+      "seconds": 0.423,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.api.test_projects::test_create_project_requires_name",
+      "status": "passed",
+      "seconds": 0.395,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.test_agent_tools::test_workspace_paths_reject_escape_absolute_symlink_and_sibling_prefix",
+      "status": "passed",
+      "seconds": 0.402,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.test_agent_tools::test_edit_file_requires_one_exact_match_and_records_a_patch",
+      "status": "passed",
+      "seconds": 0.418,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.test_agent_tools::test_delete_requires_explicit_user_request",
+      "status": "passed",
+      "seconds": 0.422,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.test_agent_tools::test_dangerous_commands_require_approval_before_validation_or_execution",
+      "status": "passed",
+      "seconds": 0.409,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.test_agent_tools::test_large_overwrite_and_creation_require_approval",
+      "status": "passed",
+      "seconds": 0.458,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.test_agent_tools::test_read_file_supports_ranges_and_truncates_with_marker",
+      "status": "passed",
+      "seconds": 0.412,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.test_agent_tools::test_list_dir_and_create_file",
+      "status": "passed",
+      "seconds": 0.43,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.test_agent_tools::test_search_code_fallback_redacts_secret_matches",
+      "status": "passed",
+      "seconds": 0.432,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.test_agent_tools::test_safe_command_uses_validator_and_terminal_executor",
+      "status": "passed",
+      "seconds": 0.56,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.test_agent_tools::test_run_tests_reuses_detector_and_test_executor",
+      "status": "passed",
+      "seconds": 0.462,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.test_agent_tools::test_tool_definitions_expose_pydantic_schemas",
+      "status": "passed",
+      "seconds": 0.457,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.test_agent_tools::test_test_detector_finds_tests_and_does_not_treat_any_pyproject_as_pytest",
+      "status": "passed",
+      "seconds": 0.406,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.test_coder_loop::test_native_tool_calls_run_and_return_a_final_answer",
+      "status": "passed",
+      "seconds": 0.484,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.test_coder_loop::test_repeated_identical_tool_call_is_not_executed_twice",
+      "status": "passed",
+      "seconds": 0.438,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.test_coder_loop::test_step_cap_stops_a_loop_that_keeps_making_progress_calls",
+      "status": "passed",
+      "seconds": 0.476,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.test_coder_loop::test_wall_clock_timeout_stops_a_slow_model_call",
+      "status": "passed",
+      "seconds": 0.424,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.test_coder_loop::test_token_budget_stops_before_calling_the_model",
+      "status": "passed",
+      "seconds": 0.395,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.test_coder_loop::test_json_fallback_parses_actions_and_final_turns",
+      "status": "passed",
+      "seconds": 0.43,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.test_coder_loop::test_large_request_streams_plan_before_editing",
+      "status": "passed",
+      "seconds": 0.4,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.test_coder_loop::test_loop_stops_after_configured_test_fix_attempts",
+      "status": "passed",
+      "seconds": 0.356,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.test_coder_loop::test_sensitive_values_are_redacted_before_provider_calls",
+      "status": "passed",
+      "seconds": 0.219,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.test_edit_applier::test_apply_edits_writes_inside_workspace",
+      "status": "passed",
+      "seconds": 0.208,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.test_edit_applier::test_apply_edits_refuses_path_outside_workspace",
+      "status": "passed",
+      "seconds": 0.237,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.test_gemini_provider::test_gemini_chat_uses_sdk_config_and_parses_response",
+      "status": "passed",
+      "seconds": 1.506,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.test_gemini_provider::test_gemini_embeddings_use_mocked_sdk_response",
+      "status": "passed",
+      "seconds": 3.927,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.test_json_utils::test_parse_json_response_accepts_common_wrappers[{\"value\": 7}]",
+      "status": "passed",
+      "seconds": 3.729,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.test_json_utils::test_parse_json_response_accepts_common_wrappers[```json\\n{\"value\": 7}\\n```]",
+      "status": "passed",
+      "seconds": 2.263,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.test_json_utils::test_parse_json_response_accepts_common_wrappers[Here is the result: {\"value\": 7} as requested.]",
+      "status": "passed",
+      "seconds": 0.443,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.test_json_utils::test_parse_json_response_rejects_invalid_json",
+      "status": "passed",
+      "seconds": 0.266,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.test_langchain_adapter::test_adapter_translates_messages_and_returns_ai_message",
+      "status": "passed",
+      "seconds": 0.231,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.test_langchain_adapter::test_adapter_binds_tool_definitions_and_preserves_native_tool_calls",
+      "status": "passed",
+      "seconds": 0.256,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.test_llm_streaming::test_manager_stream_routes_model_and_emits_chunks_as_received",
+      "status": "passed",
+      "seconds": 0.283,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.test_llm_streaming::test_router_does_not_silently_replace_an_unknown_requested_model",
+      "status": "passed",
+      "seconds": 0.218,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.test_llm_streaming::test_project_api_key_uses_request_scoped_provider",
+      "status": "passed",
+      "seconds": 0.231,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.test_llm_streaming::test_provider_errors_redact_project_keys_and_common_secret_formats",
+      "status": "passed",
+      "seconds": 0.243,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.test_workflow_router::test_router_happy_path_ends",
+      "status": "passed",
+      "seconds": 0.221,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.test_workflow_router::test_router_routes_test_failure_to_evaluator_then_retry_exhaustion_to_responder",
+      "status": "passed",
+      "seconds": 0.21,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.test_workflow_router::test_router_uses_flags_not_empty_output_truthiness",
+      "status": "passed",
+      "seconds": 0.221,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.test_workflow_router::test_router_caps_review_failure_retries",
+      "status": "passed",
+      "seconds": 0.365,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.test_workflow_router::test_router_does_not_mutate_state_while_routing",
+      "status": "passed",
+      "seconds": 0.22,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_agent_file_changes::test_extracts_json_with_surrounding_markdown",
+      "status": "passed",
+      "seconds": 0.002,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_agent_file_changes::test_deletion_detection_uses_diff_opcodes",
+      "status": "passed",
+      "seconds": 0.001,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_agent_file_changes::test_writer_rejects_paths_outside_repository",
+      "status": "passed",
+      "seconds": 0.005,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_agent_file_changes::test_writer_reports_deletion_without_explicit_permission",
+      "status": "passed",
+      "seconds": 0.006,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestAgentState::test_no_duplicate_fields",
+      "status": "passed",
+      "seconds": 0.002,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestAgentState::test_required_fields_present",
+      "status": "passed",
+      "seconds": 0.002,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestAgentState::test_defaults",
+      "status": "passed",
+      "seconds": 0.001,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestCheckpointManager::test_save_and_load",
+      "status": "passed",
+      "seconds": 0.006,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestCheckpointManager::test_load_nonexistent_returns_none",
+      "status": "passed",
+      "seconds": 0.012,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestCheckpointManager::test_delete",
+      "status": "passed",
+      "seconds": 0.006,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestCheckpointManager::test_list_pending",
+      "status": "passed",
+      "seconds": 0.008,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestWorkflowRouter::test_routes_to_planner_when_no_plan",
+      "status": "passed",
+      "seconds": 0.002,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestWorkflowRouter::test_routes_to_retriever_after_plan",
+      "status": "passed",
+      "seconds": 0.002,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestWorkflowRouter::test_routes_to_coder_after_retrieval",
+      "status": "passed",
+      "seconds": 0.001,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestWorkflowRouter::test_routes_to_evaluator_on_test_failure",
+      "status": "passed",
+      "seconds": 0.001,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestWorkflowRouter::test_routes_to_responder_after_max_retries",
+      "status": "passed",
+      "seconds": 0.001,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestWorkflowRouter::test_routes_to_git_after_tests_pass",
+      "status": "passed",
+      "seconds": 0.002,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestWorkflowRouter::test_hitl_pending_blocks_routing",
+      "status": "passed",
+      "seconds": 0.001,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestHybridRanker::test_returns_sorted_by_rrf",
+      "status": "passed",
+      "seconds": 0.002,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestHybridRanker::test_bm25_scores_relevant_chunk_higher",
+      "status": "passed",
+      "seconds": 0.002,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestHybridRanker::test_empty_results_returns_empty",
+      "status": "passed",
+      "seconds": 0.001,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestLineDiffEngine::test_apply_modify_patch",
+      "status": "passed",
+      "seconds": 0.001,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestLineDiffEngine::test_apply_create_patch",
+      "status": "passed",
+      "seconds": 0.002,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestLineDiffEngine::test_generate_unified_diff",
+      "status": "passed",
+      "seconds": 0.006,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestSpecParser::test_discovers_agents_md",
+      "status": "passed",
+      "seconds": 0.006,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestSpecParser::test_returns_empty_spec_when_no_file",
+      "status": "passed",
+      "seconds": 0.007,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestMCPModels::test_http_server_info",
+      "status": "passed",
+      "seconds": 0.02,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestMCPModels::test_stdio_server_info",
+      "status": "passed",
+      "seconds": 0.002,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestMCPModels::test_tool_registration",
+      "status": "passed",
+      "seconds": 0.001,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestMCPModels::test_mcp_response_success",
+      "status": "passed",
+      "seconds": 0.001,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestMCPModels::test_mcp_response_failure",
+      "status": "passed",
+      "seconds": 0.001,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestMCPClientManager::test_register_server",
+      "status": "passed",
+      "seconds": 0.004,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestMCPClientManager::test_register_tool_and_list",
+      "status": "passed",
+      "seconds": 0.002,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestMCPClientManager::test_execute_unregistered_tool_returns_error",
+      "status": "passed",
+      "seconds": 0.003,
+      "reason": null
+    }
+  ]
+}

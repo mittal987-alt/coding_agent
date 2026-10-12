@@ -1,0 +1,2988 @@
+{
+  "command": "pytest -m 'not performance' at 523a6a9 with SQLite JSONB compatibility compiler",
+  "summary": {
+    "passed": 68,
+    "failed": 417,
+    "errors": 10,
+    "skipped": 1,
+    "deselected": 200
+  },
+  "tests": [
+    {
+      "test": "tests.performance.test_memory_performance",
+      "status": "skipped",
+      "seconds": 0.0,
+      "reason": "collection skipped"
+    },
+    {
+      "test": "tests.ec2.test_api_gateway::test_gateway_health",
+      "status": "failed",
+      "seconds": 0.57,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_api_gateway::test_route_registration",
+      "status": "failed",
+      "seconds": 0.016,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_api_gateway::test_reverse_proxy",
+      "status": "failed",
+      "seconds": 0.014,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_api_gateway::test_jwt_authentication",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_api_gateway::test_invalid_jwt",
+      "status": "failed",
+      "seconds": 0.011,
+      "reason": "assert 404 == 401\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_api_gateway::test_api_key_authentication",
+      "status": "failed",
+      "seconds": 0.014,
+      "reason": "assert 404 in (200, 401)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_api_gateway::test_rate_limiting",
+      "status": "failed",
+      "seconds": 0.142,
+      "reason": "assert False\n +  where False = any(<generator object test_rate_limiting.<locals>.<genexpr> at 0x0000025654C75220>)"
+    },
+    {
+      "test": "tests.ec2.test_api_gateway::test_request_validation",
+      "status": "failed",
+      "seconds": 0.016,
+      "reason": "assert 404 in (400, 422)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_api_gateway::test_response_transformation",
+      "status": "failed",
+      "seconds": 0.018,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_api_gateway::test_request_logging",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_api_gateway::test_cors_headers",
+      "status": "failed",
+      "seconds": 0.012,
+      "reason": "assert 400 in (200, 204)\n +  where 400 = <Response [400 Bad Request]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_api_gateway::test_load_balancer_status",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_api_gateway::test_service_discovery",
+      "status": "failed",
+      "seconds": 0.014,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_api_gateway::test_gateway_metrics",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_api_gateway::test_gateway_report",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_backup_restore::test_create_full_backup",
+      "status": "failed",
+      "seconds": 0.016,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_backup_restore::test_create_incremental_backup",
+      "status": "failed",
+      "seconds": 0.017,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_backup_restore::test_schedule_backup",
+      "status": "failed",
+      "seconds": 0.021,
+      "reason": "assert 404 in (200, 201)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_backup_restore::test_list_backups",
+      "status": "failed",
+      "seconds": 0.014,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_backup_restore::test_backup_metadata",
+      "status": "failed",
+      "seconds": 0.017,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_backup_restore::test_backup_integrity",
+      "status": "failed",
+      "seconds": 0.018,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_backup_restore::test_backup_encryption",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_backup_restore::test_restore_entire_system",
+      "status": "failed",
+      "seconds": 0.02,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_backup_restore::test_restore_single_project",
+      "status": "failed",
+      "seconds": 0.022,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_backup_restore::test_restore_workspace",
+      "status": "failed",
+      "seconds": 0.016,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_backup_restore::test_retention_policy",
+      "status": "failed",
+      "seconds": 0.018,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_backup_restore::test_cleanup_expired_backups",
+      "status": "failed",
+      "seconds": 0.026,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_backup_restore::test_backup_catalog",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_backup_restore::test_delete_backup",
+      "status": "failed",
+      "seconds": 0.016,
+      "reason": "assert 404 in (200, 204)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_backup_restore::test_backup_report",
+      "status": "failed",
+      "seconds": 0.014,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_chaos_engineering::test_random_service_failure",
+      "status": "failed",
+      "seconds": 0.016,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_chaos_engineering::test_network_latency_injection",
+      "status": "failed",
+      "seconds": 0.016,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_chaos_engineering::test_packet_loss_simulation",
+      "status": "failed",
+      "seconds": 0.021,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_chaos_engineering::test_database_failover",
+      "status": "failed",
+      "seconds": 0.017,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_chaos_engineering::test_redis_failure",
+      "status": "failed",
+      "seconds": 0.014,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_chaos_engineering::test_vector_database_failure",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_chaos_engineering::test_llm_provider_failure",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_chaos_engineering::test_agent_worker_crash",
+      "status": "failed",
+      "seconds": 0.018,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_chaos_engineering::test_kubernetes_pod_eviction",
+      "status": "failed",
+      "seconds": 0.014,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_chaos_engineering::test_disk_pressure",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_chaos_engineering::test_cpu_throttling",
+      "status": "failed",
+      "seconds": 0.014,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_chaos_engineering::test_memory_pressure",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_chaos_engineering::test_recovery_verification",
+      "status": "failed",
+      "seconds": 0.014,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_chaos_engineering::test_system_stability_report",
+      "status": "failed",
+      "seconds": 0.023,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_complete_ai_workflow::test_complete_ai_workflow",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 == 201\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_disaster_recovery::test_full_system_backup",
+      "status": "failed",
+      "seconds": 0.019,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_disaster_recovery::test_database_backup",
+      "status": "failed",
+      "seconds": 0.02,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_disaster_recovery::test_object_storage_backup",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_disaster_recovery::test_vector_database_backup",
+      "status": "failed",
+      "seconds": 0.017,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_disaster_recovery::test_workspace_snapshot_restore",
+      "status": "failed",
+      "seconds": 0.019,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_disaster_recovery::test_database_point_in_time_restore",
+      "status": "failed",
+      "seconds": 0.019,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_disaster_recovery::test_vector_restore",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_disaster_recovery::test_object_storage_restore",
+      "status": "failed",
+      "seconds": 0.02,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_disaster_recovery::test_cross_region_failover",
+      "status": "failed",
+      "seconds": 0.016,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_disaster_recovery::test_service_recovery",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_disaster_recovery::test_rto_validation",
+      "status": "failed",
+      "seconds": 0.016,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_disaster_recovery::test_rpo_validation",
+      "status": "failed",
+      "seconds": 0.018,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_disaster_recovery::test_system_health_after_recovery",
+      "status": "failed",
+      "seconds": 0.014,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_disaster_recovery::test_disaster_recovery_report",
+      "status": "failed",
+      "seconds": 0.014,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_distributed_agents::test_distributed_agent_workflow",
+      "status": "failed",
+      "seconds": 0.023,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_distributed_agents::test_agent_state_synchronization",
+      "status": "failed",
+      "seconds": 0.014,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_distributed_agents::test_inter_agent_messages",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_distributed_agents::test_shared_memory",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_distributed_agents::test_scheduler_status",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_distributed_agents::test_worker_failover",
+      "status": "failed",
+      "seconds": 0.014,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_distributed_agents::test_agent_reassignment",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_distributed_agents::test_parallel_execution",
+      "status": "failed",
+      "seconds": 0.041,
+      "reason": "assert False\n +  where False = all(<generator object test_parallel_execution.<locals>.<genexpr> at 0x0000025654CC5A40>)"
+    },
+    {
+      "test": "tests.ec2.test_distributed_agents::test_distributed_metrics",
+      "status": "failed",
+      "seconds": 0.018,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_distributed_agents::test_workflow_completion",
+      "status": "failed",
+      "seconds": 0.017,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_failure_recovery::test_failure_recovery_workflow",
+      "status": "failed",
+      "seconds": 0.009,
+      "reason": "assert 404 == 201\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_git_workflow::test_complete_git_workflow",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 == 201\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_high_availability::test_cluster_health",
+      "status": "failed",
+      "seconds": 0.019,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_high_availability::test_multi_region_status",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_high_availability::test_primary_region_failover",
+      "status": "failed",
+      "seconds": 0.021,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_high_availability::test_leader_election",
+      "status": "failed",
+      "seconds": 0.018,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_high_availability::test_replica_synchronization",
+      "status": "failed",
+      "seconds": 0.016,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_high_availability::test_database_replication",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_high_availability::test_zero_downtime_deployment",
+      "status": "failed",
+      "seconds": 0.016,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_high_availability::test_node_recovery",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_high_availability::test_request_routing",
+      "status": "passed",
+      "seconds": 0.233,
+      "reason": null
+    },
+    {
+      "test": "tests.ec2.test_high_availability::test_service_restart",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_high_availability::test_health_checks",
+      "status": "failed",
+      "seconds": 0.019,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_high_availability::test_high_availability_report",
+      "status": "failed",
+      "seconds": 0.023,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_large_repository::test_large_repository_workflow",
+      "status": "failed",
+      "seconds": 0.014,
+      "reason": "assert 404 == 201\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_load_balancing::test_concurrent_api_requests",
+      "status": "failed",
+      "seconds": 0.016,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_load_balancing::test_multiple_api_instances",
+      "status": "failed",
+      "seconds": 0.058,
+      "reason": "assert False\n +  where False = all(<generator object test_multiple_api_instances.<locals>.<genexpr> at 0x0000025654A07850>)"
+    },
+    {
+      "test": "tests.ec2.test_load_balancing::test_session_affinity",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_load_balancing::test_background_job_distribution",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 in (200, 201, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_load_balancing::test_worker_queue_status",
+      "status": "failed",
+      "seconds": 0.02,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_load_balancing::test_llm_request_distribution",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_load_balancing::test_vector_database_distribution",
+      "status": "failed",
+      "seconds": 0.014,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_load_balancing::test_agent_distribution",
+      "status": "failed",
+      "seconds": 0.021,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_load_balancing::test_parallel_chat_requests",
+      "status": "failed",
+      "seconds": 0.101,
+      "reason": "assert False\n +  where False = all(<generator object test_parallel_chat_requests.<locals>.<genexpr> at 0x0000025654D7A330>)"
+    },
+    {
+      "test": "tests.ec2.test_load_balancing::test_autoscaling_metrics",
+      "status": "failed",
+      "seconds": 0.014,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_load_balancing::test_request_queue_metrics",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_load_balancing::test_cluster_health",
+      "status": "failed",
+      "seconds": 0.024,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_load_balancing::test_load_balancer_health",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_monitoring::test_prometheus_targets",
+      "status": "failed",
+      "seconds": 0.016,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_monitoring::test_prometheus_metrics",
+      "status": "failed",
+      "seconds": 0.021,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_monitoring::test_grafana_dashboards",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_monitoring::test_alertmanager_status",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_monitoring::test_application_metrics",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_monitoring::test_database_monitoring",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_monitoring::test_redis_monitoring",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_monitoring::test_vector_database_monitoring",
+      "status": "failed",
+      "seconds": 0.014,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_monitoring::test_llm_provider_monitoring",
+      "status": "failed",
+      "seconds": 0.017,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_monitoring::test_agent_monitoring",
+      "status": "failed",
+      "seconds": 0.016,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_monitoring::test_kubernetes_monitoring",
+      "status": "failed",
+      "seconds": 0.018,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_monitoring::test_sli_slo_status",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_monitoring::test_alert_rules",
+      "status": "failed",
+      "seconds": 0.016,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_monitoring::test_incident_reporting",
+      "status": "failed",
+      "seconds": 0.02,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_monitoring::test_monitoring_health",
+      "status": "failed",
+      "seconds": 0.055,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_multi_agent_workflow::test_multi_agent_workflow",
+      "status": "failed",
+      "seconds": 0.064,
+      "reason": "assert 404 == 201\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_multi_tenant::test_create_tenant",
+      "status": "failed",
+      "seconds": 0.024,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_multi_tenant::test_create_organization",
+      "status": "failed",
+      "seconds": 0.058,
+      "reason": "assert 404 == 201\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_multi_tenant::test_invite_user",
+      "status": "failed",
+      "seconds": 0.029,
+      "reason": "assert 404 in (200, 201)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_multi_tenant::test_role_assignment",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 in (200, 201)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_multi_tenant::test_project_isolation",
+      "status": "failed",
+      "seconds": 0.257,
+      "reason": "sqlalchemy.exc.StatementError: (builtins.AttributeError) 'str' object has no attribute 'hex'\n[SQL: SELECT projects.owner_id AS projects_owner_id, projects.name AS projects_name, projects.slug AS projects_slug, projects.description AS projects_description, projects.repository_url AS projects_repository_url, projects.default_branch AS projects_default_branch, projects.github_token AS projects_github_token, projects.language AS projects_language, projects.framework AS projects_framework, projects.archived AS projects_archived, projects.llm_model AS projects_llm_model, projects.system_prompt AS projects_system_prompt, projects.env_vars AS projects_env_vars, projects.id AS projects_id, projects.created_at AS projects_created_at, projects.updated_at AS projects_updated_at \nFROM projects \nWHERE projects.id = ?]\n[parameters: [{'pk_1': 'project-owned-by-other-tenant'}]]"
+    },
+    {
+      "test": "tests.ec2.test_multi_tenant::test_workspace_isolation",
+      "status": "passed",
+      "seconds": 0.014,
+      "reason": null
+    },
+    {
+      "test": "tests.ec2.test_multi_tenant::test_memory_isolation",
+      "status": "passed",
+      "seconds": 0.02,
+      "reason": null
+    },
+    {
+      "test": "tests.ec2.test_multi_tenant::test_vector_database_isolation",
+      "status": "passed",
+      "seconds": 0.018,
+      "reason": null
+    },
+    {
+      "test": "tests.ec2.test_multi_tenant::test_billing_isolation",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_multi_tenant::test_cross_tenant_access_denied",
+      "status": "passed",
+      "seconds": 0.016,
+      "reason": null
+    },
+    {
+      "test": "tests.ec2.test_multi_tenant::test_api_key_isolation",
+      "status": "failed",
+      "seconds": 0.027,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_multi_tenant::test_usage_metrics_are_isolated",
+      "status": "failed",
+      "seconds": 0.024,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_multi_tenant::test_audit_logs_are_isolated",
+      "status": "failed",
+      "seconds": 0.018,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_multi_tenant::test_delete_tenant",
+      "status": "failed",
+      "seconds": 0.018,
+      "reason": "assert 404 in (200, 202, 204)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_multi_tenant::test_tenant_cleanup_report",
+      "status": "failed",
+      "seconds": 0.019,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_observability::test_health_endpoint",
+      "status": "failed",
+      "seconds": 0.026,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_observability::test_readiness_probe",
+      "status": "failed",
+      "seconds": 0.031,
+      "reason": "KeyError: 'ready'"
+    },
+    {
+      "test": "tests.ec2.test_observability::test_liveness_probe",
+      "status": "failed",
+      "seconds": 0.025,
+      "reason": "KeyError: 'alive'"
+    },
+    {
+      "test": "tests.ec2.test_observability::test_prometheus_metrics",
+      "status": "failed",
+      "seconds": 0.017,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_observability::test_open_telemetry_traces",
+      "status": "failed",
+      "seconds": 0.028,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_observability::test_request_trace",
+      "status": "failed",
+      "seconds": 0.016,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_observability::test_structured_logs",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_observability::test_log_correlation",
+      "status": "failed",
+      "seconds": 0.017,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_observability::test_error_aggregation",
+      "status": "failed",
+      "seconds": 0.019,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_observability::test_service_dependency_graph",
+      "status": "failed",
+      "seconds": 0.014,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_observability::test_alert_generation",
+      "status": "failed",
+      "seconds": 0.014,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_observability::test_dashboard_metrics",
+      "status": "failed",
+      "seconds": 0.012,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_observability::test_trace_exporters",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_observability::test_metrics_summary",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_rag_pipeline::test_complete_rag_pipeline",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 == 201\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_resilience::test_retry_mechanism",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_resilience::test_circuit_breaker",
+      "status": "failed",
+      "seconds": 0.017,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_resilience::test_bulkhead_isolation",
+      "status": "failed",
+      "seconds": 0.017,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_resilience::test_request_timeout",
+      "status": "failed",
+      "seconds": 0.016,
+      "reason": "assert 404 in (200, 408)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_resilience::test_exponential_backoff",
+      "status": "failed",
+      "seconds": 0.017,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_resilience::test_graceful_degradation",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_resilience::test_idempotent_requests",
+      "status": "failed",
+      "seconds": 0.02,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_resilience::test_queue_durability",
+      "status": "failed",
+      "seconds": 0.018,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_resilience::test_dead_letter_queue",
+      "status": "failed",
+      "seconds": 0.017,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_resilience::test_self_healing",
+      "status": "failed",
+      "seconds": 0.019,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_resilience::test_failover_recovery",
+      "status": "failed",
+      "seconds": 0.018,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_resilience::test_resilience_score",
+      "status": "failed",
+      "seconds": 0.017,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_resilience::test_resilience_report",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_scalability::test_concurrent_user_logins",
+      "status": "passed",
+      "seconds": 0.503,
+      "reason": null
+    },
+    {
+      "test": "tests.ec2.test_scalability::test_high_volume_chat_requests",
+      "status": "failed",
+      "seconds": 1.1,
+      "reason": "assert False\n +  where False = all(<generator object test_high_volume_chat_requests.<locals>.<genexpr> at 0x0000025654A071D0>)"
+    },
+    {
+      "test": "tests.ec2.test_scalability::test_repository_index_scaling",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 405 in (200, 202)\n +  where 405 = <Response [405 Method Not Allowed]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_scalability::test_distributed_agent_scaling",
+      "status": "failed",
+      "seconds": 0.02,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_scalability::test_queue_scaling",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_scalability::test_database_pool_scaling",
+      "status": "failed",
+      "seconds": 0.017,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_scalability::test_vector_database_scaling",
+      "status": "failed",
+      "seconds": 0.017,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_scalability::test_cache_scaling",
+      "status": "failed",
+      "seconds": 0.012,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_scalability::test_autoscaling_status",
+      "status": "failed",
+      "seconds": 0.019,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_scalability::test_system_throughput",
+      "status": "failed",
+      "seconds": 0.019,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_scalability::test_resource_utilization",
+      "status": "failed",
+      "seconds": 0.016,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_scalability::test_scalability_report",
+      "status": "failed",
+      "seconds": 0.018,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_security::test_jwt_authentication",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 == 201\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_security::test_invalid_jwt",
+      "status": "failed",
+      "seconds": 0.014,
+      "reason": "assert 404 == 401\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_security::test_refresh_token_rotation",
+      "status": "failed",
+      "seconds": 0.016,
+      "reason": "assert 404 in (200, 401)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_security::test_rbac_permissions",
+      "status": "passed",
+      "seconds": 0.015,
+      "reason": null
+    },
+    {
+      "test": "tests.ec2.test_security::test_api_key_authentication",
+      "status": "failed",
+      "seconds": 0.017,
+      "reason": "assert 404 in (200, 401)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_security::test_sql_injection",
+      "status": "passed",
+      "seconds": 0.015,
+      "reason": null
+    },
+    {
+      "test": "tests.ec2.test_security::test_nosql_injection",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 in (400, 401, 422)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_security::test_prompt_injection",
+      "status": "failed",
+      "seconds": 0.011,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_security::test_path_traversal",
+      "status": "passed",
+      "seconds": 0.017,
+      "reason": null
+    },
+    {
+      "test": "tests.ec2.test_security::test_xss_payload",
+      "status": "failed",
+      "seconds": 0.014,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_security::test_csrf_protection",
+      "status": "passed",
+      "seconds": 0.431,
+      "reason": null
+    },
+    {
+      "test": "tests.ec2.test_security::test_rate_limiting",
+      "status": "passed",
+      "seconds": 0.19,
+      "reason": null
+    },
+    {
+      "test": "tests.ec2.test_security::test_secret_detection",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_security::test_sandbox_escape",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 in (400, 403)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_security::test_audit_log",
+      "status": "failed",
+      "seconds": 0.019,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_security::test_permission_isolation",
+      "status": "failed",
+      "seconds": 0.022,
+      "reason": "sqlalchemy.exc.StatementError: (builtins.AttributeError) 'str' object has no attribute 'hex'\n[SQL: SELECT projects.owner_id AS projects_owner_id, projects.name AS projects_name, projects.slug AS projects_slug, projects.description AS projects_description, projects.repository_url AS projects_repository_url, projects.default_branch AS projects_default_branch, projects.github_token AS projects_github_token, projects.language AS projects_language, projects.framework AS projects_framework, projects.archived AS projects_archived, projects.llm_model AS projects_llm_model, projects.system_prompt AS projects_system_prompt, projects.env_vars AS projects_env_vars, projects.id AS projects_id, projects.created_at AS projects_created_at, projects.updated_at AS projects_updated_at \nFROM projects \nWHERE projects.id = ?]\n[parameters: [{'pk_1': 'project-owned-by-another-user'}]]"
+    },
+    {
+      "test": "tests.ec2.test_security::test_secure_file_upload",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 in (200, 201)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_streaming_chat::test_streaming_chat_response",
+      "status": "failed",
+      "seconds": 0.017,
+      "reason": "assert 404 == 201\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_streaming_chat::test_streaming_chunks",
+      "status": "failed",
+      "seconds": 0.017,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_streaming_chat::test_stream_cancellation",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_streaming_chat::test_stream_reconnect",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_streaming_chat::test_multi_turn_streaming",
+      "status": "failed",
+      "seconds": 0.017,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_streaming_chat::test_parallel_streaming_clients",
+      "status": "failed",
+      "seconds": 0.04,
+      "reason": "assert False\n +  where False = all(<generator object test_parallel_streaming_clients.<locals>.<genexpr> at 0x000002565526F100>)"
+    },
+    {
+      "test": "tests.ec2.test_streaming_chat::test_streaming_metrics",
+      "status": "failed",
+      "seconds": 0.017,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_streaming_chat::test_stream_timeout",
+      "status": "failed",
+      "seconds": 0.021,
+      "reason": "assert 404 in (408, 504)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_streaming_chat::test_stream_history",
+      "status": "failed",
+      "seconds": 0.019,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_streaming_chat::test_stream_requires_authentication",
+      "status": "failed",
+      "seconds": 0.016,
+      "reason": "assert 404 == 401\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_streaming_chat::test_invalid_stream_payload",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 == 422\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_streaming_chat::test_stream_cleanup",
+      "status": "failed",
+      "seconds": 0.014,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_webhooks::test_register_webhook",
+      "status": "failed",
+      "seconds": 0.02,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_webhooks::test_list_webhooks",
+      "status": "failed",
+      "seconds": 0.02,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_webhooks::test_update_webhook",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_webhooks::test_delete_webhook",
+      "status": "failed",
+      "seconds": 0.022,
+      "reason": "assert 404 in (200, 204)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_webhooks::test_signature_verification",
+      "status": "passed",
+      "seconds": 0.003,
+      "reason": null
+    },
+    {
+      "test": "tests.ec2.test_webhooks::test_event_delivery",
+      "status": "failed",
+      "seconds": 0.018,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_webhooks::test_retry_delivery",
+      "status": "failed",
+      "seconds": 0.025,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_webhooks::test_duplicate_event_prevention",
+      "status": "failed",
+      "seconds": 0.019,
+      "reason": "assert 404 in (200, 201)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_webhooks::test_event_ordering",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_webhooks::test_dead_letter_queue",
+      "status": "failed",
+      "seconds": 0.016,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_webhooks::test_delivery_timeout",
+      "status": "failed",
+      "seconds": 0.021,
+      "reason": "assert 404 in (200, 408, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_webhooks::test_webhook_metrics",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_webhooks::test_delivery_logs",
+      "status": "failed",
+      "seconds": 0.017,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.ec2.test_webhooks::test_webhook_report",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_agent_flow::test_create_plan",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_agent_flow::test_task_decomposition",
+      "status": "failed",
+      "seconds": 0.018,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_agent_flow::test_execute_agent",
+      "status": "failed",
+      "seconds": 0.014,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_agent_flow::test_workflow_status",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_agent_flow::test_pause_workflow",
+      "status": "failed",
+      "seconds": 0.016,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_agent_flow::test_resume_workflow",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_agent_flow::test_cancel_workflow",
+      "status": "failed",
+      "seconds": 0.018,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_agent_flow::test_retry_workflow",
+      "status": "failed",
+      "seconds": 0.016,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_agent_flow::test_human_approval",
+      "status": "failed",
+      "seconds": 0.021,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_agent_flow::test_agent_history",
+      "status": "failed",
+      "seconds": 0.02,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_agent_flow::test_agent_logs",
+      "status": "failed",
+      "seconds": 0.019,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_agent_flow::test_agent_metrics",
+      "status": "failed",
+      "seconds": 0.032,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_agent_flow::test_invalid_workflow",
+      "status": "passed",
+      "seconds": 0.011,
+      "reason": null
+    },
+    {
+      "test": "tests.integrations.test_agent_flow::test_requires_authentication",
+      "status": "failed",
+      "seconds": 0.024,
+      "reason": "assert 404 == 401\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_agent_flow::test_invalid_payload",
+      "status": "failed",
+      "seconds": 0.023,
+      "reason": "assert 404 == 422\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_auth_flow::test_register_login_flow",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 == 201\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_auth_flow::test_refresh_token",
+      "status": "failed",
+      "seconds": 0.016,
+      "reason": "KeyError: 'refresh_token'"
+    },
+    {
+      "test": "tests.integrations.test_auth_flow::test_logout",
+      "status": "failed",
+      "seconds": 0.02,
+      "reason": "KeyError: 'access_token'"
+    },
+    {
+      "test": "tests.integrations.test_auth_flow::test_access_after_logout",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 == 401\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_auth_flow::test_duplicate_registration",
+      "status": "failed",
+      "seconds": 0.02,
+      "reason": "assert 404 == 201\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_auth_flow::test_invalid_password",
+      "status": "failed",
+      "seconds": 0.027,
+      "reason": "assert 404 == 401\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_auth_flow::test_invalid_refresh_token",
+      "status": "failed",
+      "seconds": 0.017,
+      "reason": "assert 404 == 401\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_auth_flow::test_expired_token",
+      "status": "failed",
+      "seconds": 0.016,
+      "reason": "assert 404 == 401\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_auth_flow::test_profile_endpoint",
+      "status": "failed",
+      "seconds": 0.016,
+      "reason": "KeyError: 'access_token'"
+    },
+    {
+      "test": "tests.integrations.test_auth_flow::test_refresh_token_rotation",
+      "status": "failed",
+      "seconds": 0.014,
+      "reason": "KeyError: 'refresh_token'"
+    },
+    {
+      "test": "tests.integrations.test_chat_flow::test_create_chat",
+      "status": "failed",
+      "seconds": 0.062,
+      "reason": "assert 404 == 201\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_chat_flow::test_send_message",
+      "status": "failed",
+      "seconds": 0.036,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_chat_flow::test_multi_turn_conversation",
+      "status": "failed",
+      "seconds": 0.019,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_chat_flow::test_rag_retrieval",
+      "status": "failed",
+      "seconds": 0.024,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_chat_flow::test_tool_invocation",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_chat_flow::test_model_routing",
+      "status": "failed",
+      "seconds": 0.017,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_chat_flow::test_streaming_response",
+      "status": "failed",
+      "seconds": 0.02,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_chat_flow::test_chat_history",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_chat_flow::test_memory_update",
+      "status": "failed",
+      "seconds": 0.02,
+      "reason": "assert 404 in (200, 201)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_chat_flow::test_token_usage",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_chat_flow::test_delete_chat",
+      "status": "failed",
+      "seconds": 0.018,
+      "reason": "assert 404 in (200, 204)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_chat_flow::test_chat_not_found",
+      "status": "passed",
+      "seconds": 0.015,
+      "reason": null
+    },
+    {
+      "test": "tests.integrations.test_chat_flow::test_chat_requires_authentication",
+      "status": "failed",
+      "seconds": 0.017,
+      "reason": "assert 404 == 401\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_chat_flow::test_invalid_chat_payload",
+      "status": "failed",
+      "seconds": 0.016,
+      "reason": "assert 404 == 422\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_chat_flow::test_chat_context_persistence",
+      "status": "failed",
+      "seconds": 0.022,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_memory_flow::test_create_memory",
+      "status": "failed",
+      "seconds": 0.019,
+      "reason": "assert 404 == 201\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_memory_flow::test_get_memory",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_memory_flow::test_generate_embedding",
+      "status": "failed",
+      "seconds": 0.014,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_memory_flow::test_semantic_search",
+      "status": "failed",
+      "seconds": 0.02,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_memory_flow::test_similarity_search",
+      "status": "failed",
+      "seconds": 0.022,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_memory_flow::test_context_retrieval",
+      "status": "failed",
+      "seconds": 0.014,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_memory_flow::test_update_memory",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_memory_flow::test_pin_memory",
+      "status": "failed",
+      "seconds": 0.022,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_memory_flow::test_add_tags",
+      "status": "failed",
+      "seconds": 0.018,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_memory_flow::test_archive_memory",
+      "status": "failed",
+      "seconds": 0.02,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_memory_flow::test_restore_memory",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_memory_flow::test_memory_statistics",
+      "status": "failed",
+      "seconds": 0.019,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_memory_flow::test_delete_memory",
+      "status": "failed",
+      "seconds": 0.023,
+      "reason": "assert 404 in (200, 204)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_memory_flow::test_memory_not_found",
+      "status": "passed",
+      "seconds": 0.014,
+      "reason": null
+    },
+    {
+      "test": "tests.integrations.test_memory_flow::test_requires_authentication",
+      "status": "failed",
+      "seconds": 0.021,
+      "reason": "assert 404 == 401\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_memory_flow::test_invalid_memory_payload",
+      "status": "failed",
+      "seconds": 0.014,
+      "reason": "assert 404 == 422\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_model_flow::test_list_models",
+      "status": "failed",
+      "seconds": 0.012,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_model_flow::test_register_model",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 == 201\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_model_flow::test_model_health",
+      "status": "failed",
+      "seconds": 0.03,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_model_flow::test_model_capabilities",
+      "status": "failed",
+      "seconds": 0.018,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_model_flow::test_provider_list",
+      "status": "failed",
+      "seconds": 0.018,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_model_flow::test_model_routing",
+      "status": "failed",
+      "seconds": 0.02,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_model_flow::test_streaming_generation",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_model_flow::test_token_usage",
+      "status": "failed",
+      "seconds": 0.018,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_model_flow::test_cost_tracking",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_model_flow::test_failover",
+      "status": "failed",
+      "seconds": 0.014,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_model_flow::test_disable_model",
+      "status": "failed",
+      "seconds": 0.014,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_model_flow::test_delete_model",
+      "status": "failed",
+      "seconds": 0.017,
+      "reason": "assert 404 in (200, 204)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_model_flow::test_model_not_found",
+      "status": "passed",
+      "seconds": 0.015,
+      "reason": null
+    },
+    {
+      "test": "tests.integrations.test_model_flow::test_requires_authentication",
+      "status": "failed",
+      "seconds": 0.016,
+      "reason": "assert 404 == 401\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_model_flow::test_invalid_model_payload",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 == 422\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_project_flow::test_create_project",
+      "status": "failed",
+      "seconds": 1.429,
+      "reason": "KeyError: 'name'"
+    },
+    {
+      "test": "tests.integrations.test_project_flow::test_get_project",
+      "status": "failed",
+      "seconds": 0.033,
+      "reason": "AssertionError: assert False\n +  where False = isinstance({'success': True, 'message': 'Projects fetched successfully.', 'data': [{'id': 'a8e9c4af-e004-4e51-be9d-d63134fe7799',...}, {'id': 'd7626dcd-8063-401f-8eb0-7c831b2a6b94', 'owner_id': None, 'name': 'AI IDE', 'slug': 'ai-ide-84191295', ...}]}, list)\n +    where {'success': True, 'message': 'Projects fetched successfully.', 'data': [{'id': 'a8e9c4af-e004-4e51-be9d-d63134fe7799',...}, {'id': 'd7626dcd-8063-401f-8eb0-7c831b2a6b94', 'owner_id': None, 'name': 'AI IDE', 'slug': 'ai-ide-84191295', ...}]} = json()\n +      where json = <Response [200 OK]>.json"
+    },
+    {
+      "test": "tests.integrations.test_project_flow::test_import_repository",
+      "status": "failed",
+      "seconds": 0.017,
+      "reason": "assert 405 in (200, 201, 202)\n +  where 405 = <Response [405 Method Not Allowed]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_project_flow::test_workspace_initialization",
+      "status": "failed",
+      "seconds": 0.025,
+      "reason": "assert 405 in (200, 202)\n +  where 405 = <Response [405 Method Not Allowed]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_project_flow::test_repository_indexing",
+      "status": "failed",
+      "seconds": 0.025,
+      "reason": "assert 405 in (200, 202)\n +  where 405 = <Response [405 Method Not Allowed]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_project_flow::test_rag_indexing",
+      "status": "failed",
+      "seconds": 0.019,
+      "reason": "assert 405 in (200, 202)\n +  where 405 = <Response [405 Method Not Allowed]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_project_flow::test_git_sync",
+      "status": "failed",
+      "seconds": 0.017,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_project_flow::test_update_project",
+      "status": "failed",
+      "seconds": 0.02,
+      "reason": "assert 405 == 200\n +  where 405 = <Response [405 Method Not Allowed]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_project_flow::test_archive_project",
+      "status": "failed",
+      "seconds": 0.019,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_project_flow::test_restore_project",
+      "status": "failed",
+      "seconds": 0.019,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_project_flow::test_delete_project",
+      "status": "failed",
+      "seconds": 0.035,
+      "reason": "sqlalchemy.exc.StatementError: (builtins.AttributeError) 'str' object has no attribute 'hex'\n[SQL: SELECT projects.owner_id AS projects_owner_id, projects.name AS projects_name, projects.slug AS projects_slug, projects.description AS projects_description, projects.repository_url AS projects_repository_url, projects.default_branch AS projects_default_branch, projects.github_token AS projects_github_token, projects.language AS projects_language, projects.framework AS projects_framework, projects.archived AS projects_archived, projects.llm_model AS projects_llm_model, projects.system_prompt AS projects_system_prompt, projects.env_vars AS projects_env_vars, projects.id AS projects_id, projects.created_at AS projects_created_at, projects.updated_at AS projects_updated_at \nFROM projects \nWHERE projects.id = ?]\n[parameters: [{'pk_1': 'project-1'}]]"
+    },
+    {
+      "test": "tests.integrations.test_project_flow::test_project_removed",
+      "status": "failed",
+      "seconds": 0.024,
+      "reason": "sqlalchemy.exc.StatementError: (builtins.AttributeError) 'str' object has no attribute 'hex'\n[SQL: SELECT projects.owner_id AS projects_owner_id, projects.name AS projects_name, projects.slug AS projects_slug, projects.description AS projects_description, projects.repository_url AS projects_repository_url, projects.default_branch AS projects_default_branch, projects.github_token AS projects_github_token, projects.language AS projects_language, projects.framework AS projects_framework, projects.archived AS projects_archived, projects.llm_model AS projects_llm_model, projects.system_prompt AS projects_system_prompt, projects.env_vars AS projects_env_vars, projects.id AS projects_id, projects.created_at AS projects_created_at, projects.updated_at AS projects_updated_at \nFROM projects \nWHERE projects.id = ?]\n[parameters: [{'pk_1': 'project-1'}]]"
+    },
+    {
+      "test": "tests.integrations.test_rag_flow::test_upload_document",
+      "status": "failed",
+      "seconds": 0.012,
+      "reason": "assert 404 == 201\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_rag_flow::test_chunk_document",
+      "status": "failed",
+      "seconds": 0.012,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_rag_flow::test_generate_embeddings",
+      "status": "failed",
+      "seconds": 0.012,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_rag_flow::test_vector_store",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_rag_flow::test_semantic_search",
+      "status": "failed",
+      "seconds": 0.012,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_rag_flow::test_similarity_search",
+      "status": "failed",
+      "seconds": 0.014,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_rag_flow::test_reranking",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_rag_flow::test_context_generation",
+      "status": "failed",
+      "seconds": 0.014,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_rag_flow::test_generate_answer",
+      "status": "failed",
+      "seconds": 0.012,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_rag_flow::test_delete_document",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 in (200, 204)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_rag_flow::test_document_not_found",
+      "status": "passed",
+      "seconds": 0.013,
+      "reason": null
+    },
+    {
+      "test": "tests.integrations.test_rag_flow::test_requires_authentication",
+      "status": "failed",
+      "seconds": 0.011,
+      "reason": "assert 404 == 401\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_rag_flow::test_invalid_payload",
+      "status": "failed",
+      "seconds": 0.011,
+      "reason": "assert 404 == 422\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_rag_flow::test_embedding_status",
+      "status": "failed",
+      "seconds": 0.012,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_rag_flow::test_index_statistics",
+      "status": "failed",
+      "seconds": 0.012,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_tool_flow::test_list_tools",
+      "status": "failed",
+      "seconds": 0.014,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_tool_flow::test_get_tool",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_tool_flow::test_execute_tool",
+      "status": "failed",
+      "seconds": 0.012,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_tool_flow::test_execution_status",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_tool_flow::test_retry_execution",
+      "status": "failed",
+      "seconds": 0.012,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_tool_flow::test_cancel_execution",
+      "status": "failed",
+      "seconds": 0.011,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_tool_flow::test_sandbox_execution",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_tool_flow::test_mcp_tools",
+      "status": "failed",
+      "seconds": 0.011,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_tool_flow::test_tool_permissions",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 in (401, 403)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_tool_flow::test_tool_logs",
+      "status": "failed",
+      "seconds": 0.014,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_tool_flow::test_audit_records",
+      "status": "failed",
+      "seconds": 0.011,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_tool_flow::test_tool_timeout",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 in (408, 504)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_tool_flow::test_tool_not_found",
+      "status": "passed",
+      "seconds": 0.016,
+      "reason": null
+    },
+    {
+      "test": "tests.integrations.test_tool_flow::test_requires_authentication",
+      "status": "failed",
+      "seconds": 0.012,
+      "reason": "assert 404 == 401\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_tool_flow::test_invalid_tool_payload",
+      "status": "failed",
+      "seconds": 0.012,
+      "reason": "assert 404 == 422\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_workspace_flow::test_create_workspace",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 == 201\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_workspace_flow::test_clone_repository",
+      "status": "failed",
+      "seconds": 0.01,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_workspace_flow::test_list_files",
+      "status": "failed",
+      "seconds": 0.01,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_workspace_flow::test_read_file",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_workspace_flow::test_write_file",
+      "status": "failed",
+      "seconds": 0.012,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_workspace_flow::test_create_file",
+      "status": "failed",
+      "seconds": 0.011,
+      "reason": "assert 404 == 201\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_workspace_flow::test_delete_file",
+      "status": "failed",
+      "seconds": 0.012,
+      "reason": "assert 404 in (200, 204)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_workspace_flow::test_execute_terminal_command",
+      "status": "failed",
+      "seconds": 0.011,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_workspace_flow::test_git_status",
+      "status": "failed",
+      "seconds": 0.011,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_workspace_flow::test_git_commit",
+      "status": "failed",
+      "seconds": 0.014,
+      "reason": "assert 404 in (200, 201)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_workspace_flow::test_git_push",
+      "status": "failed",
+      "seconds": 0.012,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_workspace_flow::test_create_snapshot",
+      "status": "failed",
+      "seconds": 0.012,
+      "reason": "assert 404 == 201\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_workspace_flow::test_restore_snapshot",
+      "status": "failed",
+      "seconds": 0.012,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_workspace_flow::test_cleanup_workspace",
+      "status": "failed",
+      "seconds": 0.012,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_workspace_flow::test_delete_workspace",
+      "status": "failed",
+      "seconds": 0.019,
+      "reason": "assert 404 in (200, 204)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_workspace_flow::test_workspace_not_found",
+      "status": "passed",
+      "seconds": 0.014,
+      "reason": null
+    },
+    {
+      "test": "tests.integrations.test_workspace_flow::test_requires_authentication",
+      "status": "failed",
+      "seconds": 0.011,
+      "reason": "assert 404 == 401\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.integrations.test_workspace_flow::test_invalid_workspace_payload",
+      "status": "failed",
+      "seconds": 0.011,
+      "reason": "assert 404 == 422\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_agents::test_execute_agent",
+      "status": "failed",
+      "seconds": 0.012,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_agents::test_create_plan",
+      "status": "failed",
+      "seconds": 0.014,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_agents::test_task_decomposition",
+      "status": "failed",
+      "seconds": 0.012,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_agents::test_workflow_execution",
+      "status": "failed",
+      "seconds": 0.011,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_agents::test_agent_status",
+      "status": "failed",
+      "seconds": 0.012,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_agents::test_cancel_execution",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_agents::test_human_approval",
+      "status": "failed",
+      "seconds": 0.012,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_agents::test_agent_history",
+      "status": "failed",
+      "seconds": 0.012,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_agents::test_agent_requires_auth",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 == 401\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_agents::test_invalid_workflow",
+      "status": "passed",
+      "seconds": 0.015,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.api.test_agents::test_invalid_goal",
+      "status": "failed",
+      "seconds": 0.011,
+      "reason": "assert 404 == 422\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_auth::test_register_user",
+      "status": "failed",
+      "seconds": 0.016,
+      "reason": "assert 404 == 201\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_auth::test_register_duplicate_email",
+      "status": "failed",
+      "seconds": 0.018,
+      "reason": "assert 404 == 409\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_auth::test_login_success",
+      "status": "failed",
+      "seconds": 0.011,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_auth::test_login_invalid_password",
+      "status": "failed",
+      "seconds": 0.012,
+      "reason": "assert 404 == 401\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_auth::test_login_unknown_user",
+      "status": "failed",
+      "seconds": 0.011,
+      "reason": "assert 404 == 401\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_auth::test_refresh_token",
+      "status": "failed",
+      "seconds": 0.012,
+      "reason": "assert 404 in (200, 401)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_auth::test_logout",
+      "status": "failed",
+      "seconds": 0.012,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_auth::test_me_endpoint",
+      "status": "failed",
+      "seconds": 0.012,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_auth::test_protected_without_token",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 == 401\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_auth::test_invalid_token",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 == 401\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_auth::test_expired_token",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 == 401\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_auth::test_password_reset_request",
+      "status": "passed",
+      "seconds": 0.011,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.api.test_auth::test_password_reset",
+      "status": "failed",
+      "seconds": 0.014,
+      "reason": "assert 404 in (200, 400)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_auth::test_role_access[admin]",
+      "status": "failed",
+      "seconds": 0.016,
+      "reason": "assert 404 in (200, 403)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_auth::test_role_access[developer]",
+      "status": "failed",
+      "seconds": 0.011,
+      "reason": "assert 404 in (200, 403)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_auth::test_role_access[viewer]",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 in (200, 403)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_auth::test_jwt_format",
+      "status": "passed",
+      "seconds": 0.012,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.api.test_chat::test_create_chat",
+      "status": "error",
+      "seconds": 0.013,
+      "reason": "failed on setup with \"sqlalchemy.exc.IntegrityError: (sqlite3.IntegrityError) UNIQUE constraint failed: users.username\n[SQL: INSERT INTO users (email, username, password_hash, full_name, avatar, bio, role, is_active, email_verified, is_superuser, refresh_token, failed_login_attempts, last_login_ip, id, created_at, updated_at, deleted_at, created_by, updated_by, version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)]\n[parameters: ('test@example.com', 'testuser', 'hashed_password', 'Test User', None, None, 'user', 1, 0, 0, None, 0, None, '4a43d0e80130418681ddefcbaf410a70', '2026-10-12 09:02:18.218061', '2026-10-12 09:02:18.218061', None, None, None, 1)]\n(Background on this error at: https://sqlalche.me/e/20/gkpj)\""
+    },
+    {
+      "test": "tests.unit.api.test_chat::test_get_chat",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_chat::test_send_message",
+      "status": "failed",
+      "seconds": 0.012,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_chat::test_streaming_chat",
+      "status": "failed",
+      "seconds": 0.012,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_chat::test_chat_history",
+      "status": "failed",
+      "seconds": 0.014,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_chat::test_delete_chat",
+      "status": "failed",
+      "seconds": 0.014,
+      "reason": "assert 404 in (200, 204)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_chat::test_rag_context",
+      "status": "failed",
+      "seconds": 0.01,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_chat::test_tool_execution",
+      "status": "failed",
+      "seconds": 0.009,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_chat::test_model_selection",
+      "status": "failed",
+      "seconds": 0.011,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_chat::test_token_usage",
+      "status": "failed",
+      "seconds": 0.012,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_chat::test_chat_requires_auth",
+      "status": "failed",
+      "seconds": 0.012,
+      "reason": "assert 404 == 401\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_chat::test_chat_not_found",
+      "status": "passed",
+      "seconds": 0.011,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.api.test_chat::test_empty_message",
+      "status": "failed",
+      "seconds": 0.012,
+      "reason": "assert 404 == 422\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_health::test_health_endpoint",
+      "status": "failed",
+      "seconds": 0.011,
+      "reason": "AssertionError: assert 'ok' == 'healthy'\n  \n  - healthy\n  + ok"
+    },
+    {
+      "test": "tests.unit.api.test_health::test_ready_endpoint",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_health::test_live_endpoint",
+      "status": "failed",
+      "seconds": 0.012,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_health::test_openapi_schema",
+      "status": "passed",
+      "seconds": 0.395,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.api.test_health::test_docs_endpoint",
+      "status": "passed",
+      "seconds": 0.015,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.api.test_health::test_redoc_endpoint",
+      "status": "passed",
+      "seconds": 0.011,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.api.test_health::test_health_response_time",
+      "status": "passed",
+      "seconds": 0.013,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.api.test_health::test_health_content_type",
+      "status": "passed",
+      "seconds": 0.011,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.api.test_health::test_invalid_methods[post]",
+      "status": "passed",
+      "seconds": 0.013,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.api.test_health::test_invalid_methods[put]",
+      "status": "passed",
+      "seconds": 0.022,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.api.test_health::test_invalid_methods[delete]",
+      "status": "passed",
+      "seconds": 0.011,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.api.test_health::test_invalid_methods[patch]",
+      "status": "passed",
+      "seconds": 0.011,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.api.test_health::test_health_schema",
+      "status": "failed",
+      "seconds": 0.014,
+      "reason": "AssertionError: assert False\n +  where False = <built-in method issubset of set object at 0x000002565467BAE0>(dict_keys(['status', 'message']))\n +    where <built-in method issubset of set object at 0x000002565467BAE0> = {'status', 'timestamp', 'version'}.issubset\n +    and   dict_keys(['status', 'message']) = <built-in method keys of dict object at 0x000002565725E600>()\n +      where <built-in method keys of dict object at 0x000002565725E600> = {'status': 'ok', 'message': 'Backend Running'}.keys"
+    },
+    {
+      "test": "tests.unit.api.test_memory::test_create_memory",
+      "status": "error",
+      "seconds": 0.013,
+      "reason": "failed on setup with \"sqlalchemy.exc.IntegrityError: (sqlite3.IntegrityError) UNIQUE constraint failed: users.username\n[SQL: INSERT INTO users (email, username, password_hash, full_name, avatar, bio, role, is_active, email_verified, is_superuser, refresh_token, failed_login_attempts, last_login_ip, id, created_at, updated_at, deleted_at, created_by, updated_by, version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)]\n[parameters: ('test@example.com', 'testuser', 'hashed_password', 'Test User', None, None, 'user', 1, 0, 0, None, 0, None, 'ce50e637d30a4afe88859886fe9e8e28', '2026-10-12 09:02:20.050194', '2026-10-12 09:02:20.050194', None, None, None, 1)]\n(Background on this error at: https://sqlalche.me/e/20/gkpj)\""
+    },
+    {
+      "test": "tests.unit.api.test_memory::test_get_memory",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_memory::test_list_memories",
+      "status": "failed",
+      "seconds": 0.01,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_memory::test_update_memory",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_memory::test_delete_memory",
+      "status": "failed",
+      "seconds": 0.012,
+      "reason": "assert 404 in (200, 204)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_memory::test_semantic_search",
+      "status": "failed",
+      "seconds": 0.025,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_memory::test_similarity_search",
+      "status": "failed",
+      "seconds": 0.014,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_memory::test_generate_embedding",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_memory::test_pin_memory",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_memory::test_archive_memory",
+      "status": "failed",
+      "seconds": 0.014,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_memory::test_tag_memory",
+      "status": "failed",
+      "seconds": 0.012,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_memory::test_context_retrieval",
+      "status": "failed",
+      "seconds": 0.012,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_memory::test_memory_requires_auth",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 == 401\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_memory::test_memory_not_found",
+      "status": "passed",
+      "seconds": 0.01,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.api.test_memory::test_invalid_memory_payload",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 == 422\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_models::test_list_models",
+      "status": "failed",
+      "seconds": 0.011,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_models::test_get_model",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_models::test_register_model",
+      "status": "failed",
+      "seconds": 0.012,
+      "reason": "assert 404 == 201\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_models::test_update_model",
+      "status": "failed",
+      "seconds": 0.012,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_models::test_delete_model",
+      "status": "failed",
+      "seconds": 0.012,
+      "reason": "assert 404 in (200, 204)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_models::test_model_health",
+      "status": "failed",
+      "seconds": 0.014,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_models::test_provider_list",
+      "status": "failed",
+      "seconds": 0.012,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_models::test_model_router",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_models::test_model_capabilities",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_models::test_model_pricing",
+      "status": "failed",
+      "seconds": 0.012,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_models::test_model_failover",
+      "status": "failed",
+      "seconds": 0.01,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_models::test_invalid_model",
+      "status": "passed",
+      "seconds": 0.011,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.api.test_models::test_model_auth_required",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 == 401\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_models::test_invalid_model_payload",
+      "status": "failed",
+      "seconds": 0.011,
+      "reason": "assert 404 == 422\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_projects::test_list_projects",
+      "status": "failed",
+      "seconds": 0.017,
+      "reason": "AssertionError: assert False\n +  where False = isinstance({'success': True, 'message': 'Projects fetched successfully.', 'data': [{'id': 'a8e9c4af-e004-4e51-be9d-d63134fe7799',...}, {'id': 'd7626dcd-8063-401f-8eb0-7c831b2a6b94', 'owner_id': None, 'name': 'AI IDE', 'slug': 'ai-ide-84191295', ...}]}, list)\n +    where {'success': True, 'message': 'Projects fetched successfully.', 'data': [{'id': 'a8e9c4af-e004-4e51-be9d-d63134fe7799',...}, {'id': 'd7626dcd-8063-401f-8eb0-7c831b2a6b94', 'owner_id': None, 'name': 'AI IDE', 'slug': 'ai-ide-84191295', ...}]} = json()\n +      where json = <Response [200 OK]>.json"
+    },
+    {
+      "test": "tests.unit.api.test_projects::test_create_project",
+      "status": "failed",
+      "seconds": 1.472,
+      "reason": "KeyError: 'name'"
+    },
+    {
+      "test": "tests.unit.api.test_projects::test_create_project_validation[invalid_payload0]",
+      "status": "failed",
+      "seconds": 0.3,
+      "reason": "assert 201 == 422\n +  where 201 = <Response [201 Created]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_projects::test_create_project_validation[invalid_payload1]",
+      "status": "failed",
+      "seconds": 0.501,
+      "reason": "assert 201 == 422\n +  where 201 = <Response [201 Created]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_projects::test_get_project",
+      "status": "error",
+      "seconds": 0.01,
+      "reason": "failed on setup with \"sqlalchemy.exc.IntegrityError: (sqlite3.IntegrityError) UNIQUE constraint failed: users.username\n[SQL: INSERT INTO users (email, username, password_hash, full_name, avatar, bio, role, is_active, email_verified, is_superuser, refresh_token, failed_login_attempts, last_login_ip, id, created_at, updated_at, deleted_at, created_by, updated_by, version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)]\n[parameters: ('test@example.com', 'testuser', 'hashed_password', 'Test User', None, None, 'user', 1, 0, 0, None, 0, None, '1be008dae6bf4360a6ae82c731878dd8', '2026-10-12 09:02:23.902654', '2026-10-12 09:02:23.902654', None, None, None, 1)]\n(Background on this error at: https://sqlalche.me/e/20/gkpj)\""
+    },
+    {
+      "test": "tests.unit.api.test_projects::test_update_project",
+      "status": "error",
+      "seconds": 0.013,
+      "reason": "failed on setup with \"sqlalchemy.exc.IntegrityError: (sqlite3.IntegrityError) UNIQUE constraint failed: users.username\n[SQL: INSERT INTO users (email, username, password_hash, full_name, avatar, bio, role, is_active, email_verified, is_superuser, refresh_token, failed_login_attempts, last_login_ip, id, created_at, updated_at, deleted_at, created_by, updated_by, version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)]\n[parameters: ('test@example.com', 'testuser', 'hashed_password', 'Test User', None, None, 'user', 1, 0, 0, None, 0, None, '26f120355da0473483bef9601736d57c', '2026-10-12 09:02:24.754971', '2026-10-12 09:02:24.754971', None, None, None, 1)]\n(Background on this error at: https://sqlalche.me/e/20/gkpj)\""
+    },
+    {
+      "test": "tests.unit.api.test_projects::test_delete_project",
+      "status": "error",
+      "seconds": 0.013,
+      "reason": "failed on setup with \"sqlalchemy.exc.IntegrityError: (sqlite3.IntegrityError) UNIQUE constraint failed: users.username\n[SQL: INSERT INTO users (email, username, password_hash, full_name, avatar, bio, role, is_active, email_verified, is_superuser, refresh_token, failed_login_attempts, last_login_ip, id, created_at, updated_at, deleted_at, created_by, updated_by, version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)]\n[parameters: ('test@example.com', 'testuser', 'hashed_password', 'Test User', None, None, 'user', 1, 0, 0, None, 0, None, '2f5ceeb96aa84233967d652e937ab28c', '2026-10-12 09:02:25.711922', '2026-10-12 09:02:25.711922', None, None, None, 1)]\n(Background on this error at: https://sqlalche.me/e/20/gkpj)\""
+    },
+    {
+      "test": "tests.unit.api.test_projects::test_project_without_token",
+      "status": "failed",
+      "seconds": 0.021,
+      "reason": "assert 200 == 401\n +  where 200 = <Response [200 OK]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_projects::test_project_with_invalid_token",
+      "status": "failed",
+      "seconds": 0.027,
+      "reason": "assert 200 == 401\n +  where 200 = <Response [200 OK]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_projects::test_project_with_expired_token",
+      "status": "failed",
+      "seconds": 0.035,
+      "reason": "assert 200 == 401\n +  where 200 = <Response [200 OK]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_projects::test_project_owner_relationship",
+      "status": "error",
+      "seconds": 0.001,
+      "reason": "failed on setup with \"file C:\\projects\\phase35-pre-phase2-baseline\\backend\\tests\\unit\\api\\test_projects.py, line 158\n  def test_project_owner_relationship(\nE       fixture 'session' not found\n>       available fixtures: _asyncio_loop_factory, _class_scoped_runner, _function_scoped_runner, _module_scoped_runner, _package_scoped_runner, _session_scoped_runner, anyio_backend, anyio_backend_name, anyio_backend_options, auth_headers, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, client, create_database, db, doctest_namespace, event_loop_policy, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, git_repo, mock_current_user, mock_embeddings, mock_llm, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, temp_workspace, test_project, test_user, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, unused_tcp_port, unused_tcp_port_factory, unused_udp_port, unused_udp_port_factory\n>       use 'pytest --fixtures [testpath]' for help on them.\n\nC:\\projects\\phase35-pre-phase2-baseline\\backend\\tests\\unit\\api\\test_projects.py:158\""
+    },
+    {
+      "test": "tests.unit.api.test_projects::test_project_cascade_delete",
+      "status": "error",
+      "seconds": 0.002,
+      "reason": "failed on setup with \"file C:\\projects\\phase35-pre-phase2-baseline\\backend\\tests\\unit\\api\\test_projects.py, line 190\n  def test_project_cascade_delete(\nE       fixture 'session' not found\n>       available fixtures: _asyncio_loop_factory, _class_scoped_runner, _function_scoped_runner, _module_scoped_runner, _package_scoped_runner, _session_scoped_runner, anyio_backend, anyio_backend_name, anyio_backend_options, auth_headers, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, client, create_database, db, doctest_namespace, event_loop_policy, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, git_repo, mock_current_user, mock_embeddings, mock_llm, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, temp_workspace, test_project, test_user, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, unused_tcp_port, unused_tcp_port_factory, unused_udp_port, unused_udp_port_factory\n>       use 'pytest --fixtures [testpath]' for help on them.\n\nC:\\projects\\phase35-pre-phase2-baseline\\backend\\tests\\unit\\api\\test_projects.py:190\""
+    },
+    {
+      "test": "tests.unit.api.test_projects::test_list_projects_no_auth",
+      "status": "failed",
+      "seconds": 0.04,
+      "reason": "assert 200 == 401\n +  where 200 = <Response [200 OK]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_projects::test_project_pagination",
+      "status": "passed",
+      "seconds": 0.023,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.api.test_projects::test_search_projects",
+      "status": "passed",
+      "seconds": 0.022,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.api.test_projects::test_filter_language",
+      "status": "passed",
+      "seconds": 0.029,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.api.test_projects::test_import_repository",
+      "status": "failed",
+      "seconds": 0.022,
+      "reason": "assert 405 in (200, 201, 202)\n +  where 405 = <Response [405 Method Not Allowed]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_projects::test_git_sync",
+      "status": "error",
+      "seconds": 0.028,
+      "reason": "failed on setup with \"sqlalchemy.exc.IntegrityError: (sqlite3.IntegrityError) UNIQUE constraint failed: users.username\n[SQL: INSERT INTO users (email, username, password_hash, full_name, avatar, bio, role, is_active, email_verified, is_superuser, refresh_token, failed_login_attempts, last_login_ip, id, created_at, updated_at, deleted_at, created_by, updated_by, version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)]\n[parameters: ('test@example.com', 'testuser', 'hashed_password', 'Test User', None, None, 'user', 1, 0, 0, None, 0, None, '3cc911d4fe7c401499e11fae2542a9c8', '2026-10-12 09:02:27.735794', '2026-10-12 09:02:27.735794', None, None, None, 1)]\n(Background on this error at: https://sqlalche.me/e/20/gkpj)\""
+    },
+    {
+      "test": "tests.unit.api.test_projects::test_archive_project",
+      "status": "error",
+      "seconds": 0.011,
+      "reason": "failed on setup with \"sqlalchemy.exc.IntegrityError: (sqlite3.IntegrityError) UNIQUE constraint failed: users.username\n[SQL: INSERT INTO users (email, username, password_hash, full_name, avatar, bio, role, is_active, email_verified, is_superuser, refresh_token, failed_login_attempts, last_login_ip, id, created_at, updated_at, deleted_at, created_by, updated_by, version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)]\n[parameters: ('test@example.com', 'testuser', 'hashed_password', 'Test User', None, None, 'user', 1, 0, 0, None, 0, None, 'ea683fa25e534f00bb32f103d7740adb', '2026-10-12 09:02:29.333839', '2026-10-12 09:02:29.333839', None, None, None, 1)]\n(Background on this error at: https://sqlalche.me/e/20/gkpj)\""
+    },
+    {
+      "test": "tests.unit.api.test_projects::test_restore_project",
+      "status": "error",
+      "seconds": 0.011,
+      "reason": "failed on setup with \"sqlalchemy.exc.IntegrityError: (sqlite3.IntegrityError) UNIQUE constraint failed: users.username\n[SQL: INSERT INTO users (email, username, password_hash, full_name, avatar, bio, role, is_active, email_verified, is_superuser, refresh_token, failed_login_attempts, last_login_ip, id, created_at, updated_at, deleted_at, created_by, updated_by, version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)]\n[parameters: ('test@example.com', 'testuser', 'hashed_password', 'Test User', None, None, 'user', 1, 0, 0, None, 0, None, '0dfd5e7da1964d45abc9884e628f4b5a', '2026-10-12 09:02:30.543989', '2026-10-12 09:02:30.543989', None, None, None, 1)]\n(Background on this error at: https://sqlalche.me/e/20/gkpj)\""
+    },
+    {
+      "test": "tests.unit.api.test_projects::test_project_without_auth",
+      "status": "failed",
+      "seconds": 0.019,
+      "reason": "assert 200 == 401\n +  where 200 = <Response [200 OK]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_projects::test_project_not_found",
+      "status": "failed",
+      "seconds": 0.024,
+      "reason": "sqlalchemy.exc.StatementError: (builtins.AttributeError) 'str' object has no attribute 'hex'\n[SQL: SELECT projects.owner_id AS projects_owner_id, projects.name AS projects_name, projects.slug AS projects_slug, projects.description AS projects_description, projects.repository_url AS projects_repository_url, projects.default_branch AS projects_default_branch, projects.github_token AS projects_github_token, projects.language AS projects_language, projects.framework AS projects_framework, projects.archived AS projects_archived, projects.llm_model AS projects_llm_model, projects.system_prompt AS projects_system_prompt, projects.env_vars AS projects_env_vars, projects.id AS projects_id, projects.created_at AS projects_created_at, projects.updated_at AS projects_updated_at \nFROM projects \nWHERE projects.id = ?]\n[parameters: [{'pk_1': '00000000-0000-0000-0000-000000000000'}]]"
+    },
+    {
+      "test": "tests.unit.api.test_projects::test_invalid_project",
+      "status": "passed",
+      "seconds": 0.022,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.api.test_tools::test_list_tools",
+      "status": "failed",
+      "seconds": 0.022,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_tools::test_get_tool",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_tools::test_execute_tool",
+      "status": "failed",
+      "seconds": 0.016,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_tools::test_invalid_tool",
+      "status": "passed",
+      "seconds": 0.013,
+      "reason": null
+    },
+    {
+      "test": "tests.unit.api.test_tools::test_invalid_parameters",
+      "status": "failed",
+      "seconds": 0.014,
+      "reason": "assert 404 == 422\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_tools::test_permission_denied",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 in (401, 403)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_tools::test_sandbox_execution",
+      "status": "failed",
+      "seconds": 0.013,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_tools::test_tool_timeout",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 in (408, 504)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_tools::test_tool_retry",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 in (200, 202)\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_tools::test_mcp_discovery",
+      "status": "failed",
+      "seconds": 0.022,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_tools::test_execution_history",
+      "status": "failed",
+      "seconds": 0.022,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_tools::test_execution_logs",
+      "status": "failed",
+      "seconds": 0.014,
+      "reason": "assert 404 == 200\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "tests.unit.api.test_tools::test_requires_authentication",
+      "status": "failed",
+      "seconds": 0.015,
+      "reason": "assert 404 == 401\n +  where 404 = <Response [404 Not Found]>.status_code"
+    },
+    {
+      "test": "app.tests.test_agent_file_changes::test_extracts_json_with_surrounding_markdown",
+      "status": "passed",
+      "seconds": 0.003,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_agent_file_changes::test_deletion_detection_uses_diff_opcodes",
+      "status": "passed",
+      "seconds": 0.003,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_agent_file_changes::test_writer_rejects_paths_outside_repository",
+      "status": "passed",
+      "seconds": 0.024,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_agent_file_changes::test_writer_reports_deletion_without_explicit_permission",
+      "status": "passed",
+      "seconds": 0.013,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestAgentState::test_no_duplicate_fields",
+      "status": "passed",
+      "seconds": 0.002,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestAgentState::test_required_fields_present",
+      "status": "passed",
+      "seconds": 0.003,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestAgentState::test_defaults",
+      "status": "passed",
+      "seconds": 0.002,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestCheckpointManager::test_save_and_load",
+      "status": "passed",
+      "seconds": 0.015,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestCheckpointManager::test_load_nonexistent_returns_none",
+      "status": "passed",
+      "seconds": 0.009,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestCheckpointManager::test_delete",
+      "status": "passed",
+      "seconds": 0.01,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestCheckpointManager::test_list_pending",
+      "status": "passed",
+      "seconds": 0.012,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestWorkflowRouter::test_routes_to_planner_when_no_plan",
+      "status": "passed",
+      "seconds": 0.002,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestWorkflowRouter::test_routes_to_retriever_after_plan",
+      "status": "failed",
+      "seconds": 0.006,
+      "reason": "pydantic_core._pydantic_core.ValidationError: 1 validation error for AgentState\nrepository\n  Input should be a valid dictionary or instance of RepositoryIndex [type=model_type, input_value=<MagicMock id='2569834040400'>, input_type=MagicMock]\n    For further information visit https://errors.pydantic.dev/2.9/v/model_type"
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestWorkflowRouter::test_routes_to_coder_after_retrieval",
+      "status": "failed",
+      "seconds": 0.005,
+      "reason": "pydantic_core._pydantic_core.ValidationError: 1 validation error for AgentState\nrepository\n  Input should be a valid dictionary or instance of RepositoryIndex [type=model_type, input_value=<MagicMock id='2569819367968'>, input_type=MagicMock]\n    For further information visit https://errors.pydantic.dev/2.9/v/model_type"
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestWorkflowRouter::test_routes_to_evaluator_on_test_failure",
+      "status": "failed",
+      "seconds": 0.005,
+      "reason": "pydantic_core._pydantic_core.ValidationError: 2 validation errors for AgentState\nrepository\n  Input should be a valid dictionary or instance of RepositoryIndex [type=model_type, input_value=<MagicMock id='2569819676288'>, input_type=MagicMock]\n    For further information visit https://errors.pydantic.dev/2.9/v/model_type\ncode_edits.0\n  Input should be a valid dictionary or instance of FileEdit [type=model_type, input_value=<MagicMock id='2569819671728'>, input_type=MagicMock]\n    For further information visit https://errors.pydantic.dev/2.9/v/model_type"
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestWorkflowRouter::test_routes_to_responder_after_max_retries",
+      "status": "failed",
+      "seconds": 0.003,
+      "reason": "pydantic_core._pydantic_core.ValidationError: 2 validation errors for AgentState\nrepository\n  Input should be a valid dictionary or instance of RepositoryIndex [type=model_type, input_value=<MagicMock id='2569820760320'>, input_type=MagicMock]\n    For further information visit https://errors.pydantic.dev/2.9/v/model_type\ncode_edits.0\n  Input should be a valid dictionary or instance of FileEdit [type=model_type, input_value=<MagicMock id='2569820759168'>, input_type=MagicMock]\n    For further information visit https://errors.pydantic.dev/2.9/v/model_type"
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestWorkflowRouter::test_routes_to_git_after_tests_pass",
+      "status": "failed",
+      "seconds": 0.004,
+      "reason": "pydantic_core._pydantic_core.ValidationError: 2 validation errors for AgentState\nrepository\n  Input should be a valid dictionary or instance of RepositoryIndex [type=model_type, input_value=<MagicMock id='2569820324496'>, input_type=MagicMock]\n    For further information visit https://errors.pydantic.dev/2.9/v/model_type\ncode_edits.0\n  Input should be a valid dictionary or instance of FileEdit [type=model_type, input_value=<MagicMock id='2569820328240'>, input_type=MagicMock]\n    For further information visit https://errors.pydantic.dev/2.9/v/model_type"
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestWorkflowRouter::test_hitl_pending_blocks_routing",
+      "status": "passed",
+      "seconds": 0.004,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestHybridRanker::test_returns_sorted_by_rrf",
+      "status": "passed",
+      "seconds": 0.28,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestHybridRanker::test_bm25_scores_relevant_chunk_higher",
+      "status": "passed",
+      "seconds": 0.004,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestHybridRanker::test_empty_results_returns_empty",
+      "status": "passed",
+      "seconds": 0.003,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestLineDiffEngine::test_apply_modify_patch",
+      "status": "passed",
+      "seconds": 0.002,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestLineDiffEngine::test_apply_create_patch",
+      "status": "passed",
+      "seconds": 0.002,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestLineDiffEngine::test_generate_unified_diff",
+      "status": "passed",
+      "seconds": 0.003,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestSpecParser::test_discovers_agents_md",
+      "status": "passed",
+      "seconds": 0.052,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestSpecParser::test_returns_empty_spec_when_no_file",
+      "status": "passed",
+      "seconds": 0.009,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestMCPModels::test_http_server_info",
+      "status": "passed",
+      "seconds": 0.066,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestMCPModels::test_stdio_server_info",
+      "status": "passed",
+      "seconds": 0.002,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestMCPModels::test_tool_registration",
+      "status": "passed",
+      "seconds": 0.005,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestMCPModels::test_mcp_response_success",
+      "status": "passed",
+      "seconds": 0.002,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestMCPModels::test_mcp_response_failure",
+      "status": "passed",
+      "seconds": 0.002,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestMCPClientManager::test_register_server",
+      "status": "passed",
+      "seconds": 0.006,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestMCPClientManager::test_register_tool_and_list",
+      "status": "passed",
+      "seconds": 0.002,
+      "reason": null
+    },
+    {
+      "test": "app.tests.test_enterprise_features.TestMCPClientManager::test_execute_unregistered_tool_returns_error",
+      "status": "passed",
+      "seconds": 0.124,
+      "reason": null
+    }
+  ]
+}
