@@ -112,6 +112,7 @@ export default function WorkspacePage() {
   const [project, setProject] = useState<Project | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [chatInput, setChatInput] = useState("");
+  const [chatMode, setChatMode] = useState<"auto" | "ask" | "code">("auto");
   const [chatImages, setChatImages] = useState<string[]>([]);
   const [isTyping, setIsTyping] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
@@ -872,6 +873,7 @@ export default function WorkspacePage() {
           model: project?.llm_model || "gemini-3.6-flash",
           temperature: 0.2,
           project_id: projectId,
+          mode: chatMode,
         }),
       });
 
@@ -903,6 +905,48 @@ export default function WorkspacePage() {
                   if (m.id === aiMsgId) return { ...m, activities: [...(m.activities || []), parsed.step] };
                   return m;
                 }));
+              } else if (parsed.type === "mode") {
+                const activity = `Request mode: ${parsed.mode}`;
+                setMessages((prev) => prev.map((m) => m.id === aiMsgId
+                  ? { ...m, activities: [...(m.activities || []), activity] }
+                  : m
+                ));
+              } else if (parsed.type === "plan") {
+                setMessages((prev) => prev.map((m) => m.id === aiMsgId
+                  ? { ...m, activities: [...(m.activities || []), `Plan: ${parsed.plan}`] }
+                  : m
+                ));
+              } else if (parsed.type === "tool_call") {
+                const activity = `Calling ${parsed.name}: ${parsed.args_summary || "{}"}`;
+                setCurrentAgentLabel(activity);
+                setMessages((prev) => prev.map((m) => m.id === aiMsgId
+                  ? { ...m, activities: [...(m.activities || []), activity] }
+                  : m
+                ));
+              } else if (parsed.type === "tool_result") {
+                const activity = `${parsed.name} ${parsed.ok ? "completed" : "failed"}: ${parsed.summary}`;
+                setMessages((prev) => prev.map((m) => m.id === aiMsgId
+                  ? { ...m, activities: [...(m.activities || []), activity] }
+                  : m
+                ));
+              } else if (parsed.type === "file_edit") {
+                const activity = `Edited ${parsed.path}`;
+                setMessages((prev) => prev.map((m) => m.id === aiMsgId
+                  ? { ...m, activities: [...(m.activities || []), activity] }
+                  : m
+                ));
+              } else if (parsed.type === "test_result") {
+                const activity = `Tests ${parsed.passed ? "passed" : "failed"}: ${parsed.summary}`;
+                setMessages((prev) => prev.map((m) => m.id === aiMsgId
+                  ? { ...m, activities: [...(m.activities || []), activity] }
+                  : m
+                ));
+              } else if (parsed.type === "approval_required") {
+                const activity = `Approval required: ${parsed.reason || parsed.node_name || "action"}`;
+                setMessages((prev) => prev.map((m) => m.id === aiMsgId
+                  ? { ...m, activities: [...(m.activities || []), activity] }
+                  : m
+                ));
               } else if (parsed.type === "done") {
                 setCurrentAgentLabel(null);
                 setMessages((prev) => prev.map((m) => {
@@ -910,7 +954,6 @@ export default function WorkspacePage() {
                     ...m,
                     modifiedFiles: parsed.modified_files,
                     pendingFiles: parsed.pending_files || [],
-                    activities: [],
                   };
                   return m;
                 }));
@@ -1074,7 +1117,7 @@ export default function WorkspacePage() {
     }
   };
 
-  const applyPendingFiles = async (messageId: string, files: Array<{ path: string; content: string }>) => {
+  const applyPendingFiles = async (messageId: string, files: Array<{ path: string; content: string; delete?: boolean }>) => {
     const selectedFiles = files.filter((file) => pendingSelection[`${messageId}:${file.path}`] !== false);
     if (selectedFiles.length === 0) {
       error("Select at least one file change to apply.");
@@ -1084,7 +1127,10 @@ export default function WorkspacePage() {
       const res = await fetch(`${apiBaseUrl}/projects/${projectId}/chat/apply`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ files: selectedFiles }),
+        body: JSON.stringify({
+          files: selectedFiles,
+          allow_deletions: selectedFiles.some((file) => file.delete === true),
+        }),
       });
       const result = await res.json();
       if (!res.ok || !result.success) throw new Error(result.detail || "Could not apply files");
@@ -1760,13 +1806,13 @@ Provide actionable, specific suggestions for each issue you find.`;
                                       onChange={(event) => setPendingSelection((previous) => ({ ...previous, [`${msg.id}:${file.path}`]: event.target.checked }))}
                                       onClick={(event) => event.stopPropagation()}
                                     />
-                                    <span className="truncate flex-1">{file.path}</span>
+                                    <span className="truncate flex-1">{file.path}{file.delete ? " (delete)" : ""}</span>
                                     <span className="text-emerald-400">+{file.added_lines ?? 0}</span>
                                     <span className="text-red-400">-{file.removed_lines ?? 0}</span>
                                   </summary>
                                   <div className="grid grid-cols-2 gap-1 p-1 border-t border-border-subtle">
                                     <pre className="max-h-32 overflow-auto p-2 text-[9px] leading-4 text-red-300 bg-red-950/20 whitespace-pre-wrap">{file.original_content || "(new file)"}</pre>
-                                    <pre className="max-h-32 overflow-auto p-2 text-[9px] leading-4 text-emerald-300 bg-emerald-950/20 whitespace-pre-wrap">{file.content}</pre>
+                                    <pre className="max-h-32 overflow-auto p-2 text-[9px] leading-4 text-emerald-300 bg-emerald-950/20 whitespace-pre-wrap">{file.delete ? "(deleted)" : file.content || "(new file)"}</pre>
                                   </div>
                                 </details>
                               ))}
@@ -1872,6 +1918,24 @@ Provide actionable, specific suggestions for each issue you find.`;
                       ))}
                     </div>
                   )}
+                  <div className="flex justify-end pt-2">
+                    <select
+                      value={chatMode}
+                      onChange={(event) => {
+                        const value = event.target.value;
+                        if (value === "auto" || value === "ask" || value === "code") {
+                          setChatMode(value);
+                        }
+                      }}
+                      aria-label="Chat mode"
+                      className="bg-surface-2 border border-border-subtle rounded px-1.5 py-1 text-[10px] text-text-muted outline-none"
+                      title="Choose whether the agent answers, edits, or automatically classifies this request"
+                    >
+                      <option value="auto">Auto</option>
+                      <option value="ask">Ask only</option>
+                      <option value="code">Code</option>
+                    </select>
+                  </div>
                   <div className="cmd-bar mt-2">
                     <textarea
                       value={chatInput}

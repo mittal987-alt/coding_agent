@@ -6,6 +6,7 @@ export type Message = {
   pendingFiles?: Array<{
     path: string;
     content: string;
+    delete?: boolean;
     original_content?: string;
     added_lines?: number;
     removed_lines?: number;

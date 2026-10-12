@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+import asyncio
 import json
 from types import SimpleNamespace
 
 import httpx
 from fastapi.testclient import TestClient
 
+from app.agents.coder_loop import CoderLoopResult
 from app.llm.exceptions import ProviderConnectionError
 from app.llm.provider import StreamChunk
 
@@ -119,10 +121,19 @@ def test_chat_stream_contract_event_sequence_and_shape(
             for frame in response.text.split("\n\n")
             if frame.startswith("data: ")
         ]
-        assert [event["type"] for event in events] == ["activity", "token", "done"]
+        expected_types = (
+            ["activity", "token", "done"]
+            if legacy_path
+            else ["activity", "mode", "token", "done"]
+        )
+        assert [event["type"] for event in events] == expected_types
         assert events[0] == {"type": "activity", "step": "Connecting to AI…"}
-        assert events[1] == {"type": "token", "content": "Contract response"}
-        assert set(events[2]) == {
+        token_index = 1 if legacy_path else 2
+        done_index = token_index + 1
+        if not legacy_path:
+            assert events[1] == {"type": "mode", "mode": "ask"}
+        assert events[token_index] == {"type": "token", "content": "Contract response"}
+        assert set(events[done_index]) == {
             "type",
             "modified_files",
             "rejected_files",
@@ -130,7 +141,7 @@ def test_chat_stream_contract_event_sequence_and_shape(
             "changes_pending_approval",
             "phase",
         }
-        assert events[2] == {
+        assert events[done_index] == {
             "type": "done",
             "modified_files": [],
             "rejected_files": [],
@@ -172,9 +183,144 @@ def test_chat_stream_contract_event_sequence_and_shape(
     assert response.status_code == 200
     assert [event["type"] for event in fallback_events] == [
         "activity",
+        "mode",
         "activity",
         "token",
         "done",
     ]
-    assert fallback_events[1]["step"] == "Local Ollama offline. Falling back to Mistral…"
-    assert fallback_events[2] == {"type": "token", "content": "Fallback response"}
+    assert fallback_events[1] == {"type": "mode", "mode": "ask"}
+    assert (
+        fallback_events[2]["step"] == "Local Ollama offline. Falling back to Mistral…"
+    )
+    assert fallback_events[3] == {"type": "token", "content": "Fallback response"}
+
+
+def test_code_mode_runs_loop_in_temporary_workspace_and_returns_pending_files(
+    tmp_path,
+    monkeypatch,
+):
+    from app.api.v1 import chat
+
+    original = tmp_path / "sample.py"
+    original.write_text("value = 1\n", encoding="utf-8")
+
+    class _FakeManager:
+        registry = SimpleNamespace(providers=lambda: ["openai"])
+
+    class _FakeCoderLoop:
+        def __init__(self, manager):
+            assert isinstance(manager, _FakeManager)
+
+        async def run(self, **kwargs):
+            workspace = kwargs["workspace"]
+            (workspace / "sample.py").write_text("value = 2\n", encoding="utf-8")
+            await kwargs["on_event"](
+                {
+                    "type": "tool_call",
+                    "name": "edit_file",
+                    "args_summary": '{"path": "sample.py"}',
+                }
+            )
+            return CoderLoopResult(
+                status="completed",
+                final_answer="Updated the value.",
+                steps=2,
+                files_changed=["sample.py"],
+            )
+
+    monkeypatch.setattr(chat, "_project_llm_manager", lambda keys: _FakeManager())
+    monkeypatch.setattr(chat, "_load_project_api_keys", lambda project_id: {})
+    monkeypatch.setattr(chat, "_build_project_context", lambda project_id, messages: "")
+    monkeypatch.setattr(chat.storage, "repository_path", lambda project_id: tmp_path)
+    monkeypatch.setattr(chat, "CoderLoop", _FakeCoderLoop)
+
+    response = asyncio.run(
+        chat._shared_chat_stream_endpoint(
+            chat.ChatRequestPayload(
+                messages=[{"role": "user", "content": "Change the sample value"}],
+                mode="code",
+                model="gpt-4o-mini",
+                project_id="test-project",
+            )
+        )
+    )
+    frames = asyncio.run(_read_streaming_response(response))
+
+    events = [
+        json.loads(frame.removeprefix("data: "))
+        for frame in "\n\n".join(frames).split("\n\n")
+        if frame.startswith("data: ")
+    ]
+    assert {"type": "mode", "mode": "code"} in events
+    assert {
+        "type": "tool_call",
+        "name": "edit_file",
+        "args_summary": '{"path": "sample.py"}',
+    } in events
+    assert original.read_text(encoding="utf-8") == "value = 1\n"
+    done = next(event for event in events if event["type"] == "done")
+    assert done["modified_files"] == []
+    assert done["pending_files"][0]["path"] == "sample.py"
+    assert done["pending_files"][0]["original_content"] == "value = 1\n"
+    assert done["pending_files"][0]["content"] == "value = 2\n"
+
+
+def test_chat_apply_requires_explicit_deletion_approval_and_can_undo(
+    tmp_path,
+    monkeypatch,
+):
+    from app.api.v1 import chat
+
+    target = tmp_path / "remove_me.txt"
+    target.write_text("keep for undo\n", encoding="utf-8")
+    monkeypatch.setattr(chat.storage, "repository_path", lambda project_id: tmp_path)
+    body = chat.ApplyFilesPayload(
+        files=[{"path": "remove_me.txt", "content": "", "delete": True}]
+    )
+
+    blocked = asyncio.run(chat.apply_chat_files("test-project", body))
+    assert blocked["rejected_files"][0]["reason"] == (
+        "File deletion requires explicit approval."
+    )
+    assert target.read_text(encoding="utf-8") == "keep for undo\n"
+
+    approved = asyncio.run(
+        chat.apply_chat_files(
+            "test-project",
+            chat.ApplyFilesPayload(
+                files=body.files,
+                allow_deletions=True,
+            ),
+        )
+    )
+    assert approved["modified_files"] == ["remove_me.txt"]
+    assert not target.exists()
+
+    restored = asyncio.run(
+        chat.undo_chat_files(
+            "test-project",
+            chat.UndoFilesPayload(paths=["remove_me.txt"]),
+        )
+    )
+    assert restored["restored_files"] == ["remove_me.txt"]
+    assert target.read_text(encoding="utf-8") == "keep for undo\n"
+
+
+def test_auto_chat_mode_distinguishes_questions_from_coding_requests():
+    from app.api.v1.chat import ChatRequestPayload, _classify_chat_mode
+
+    question = ChatRequestPayload(
+        messages=[{"role": "user", "content": "Explain what this repository does."}]
+    )
+    coding_request = ChatRequestPayload(
+        messages=[{"role": "user", "content": "Fix the failing test."}]
+    )
+    assert _classify_chat_mode(question) == "ask"
+    assert _classify_chat_mode(coding_request) == "code"
+
+
+async def _read_streaming_response(response):
+    return [
+        frame.decode() if isinstance(frame, bytes) else frame
+        async for frame in response.body_iterator
+    ]

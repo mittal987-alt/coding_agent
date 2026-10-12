@@ -15,6 +15,7 @@ The chat router is mounted at `/api/v1/projects/{project_id}/chat`.
 | `messages` | `list[dict]` | required | Conversation, each entry conventionally has `role`, `content`, and optionally `images`. |
 | `model` | `str` | `"gpt-4o-mini"` | Model selected by the UI. The stream endpoint also accepts omitted/falsey values and substitutes `settings.DEFAULT_LLM`; `gemini-2.5-flash` is rewritten to `gemini-3.6-flash`. |
 | `temperature` | `float` | `0.2` | Passed to cloud providers; the Ollama request currently does not include it. |
+| `mode` | `"auto" \| "ask" \| "code"` | `"auto"` | Phase 3 stream routing. `"ask"` never edits files, `"code"` runs the tool loop, and `"auto"` classifies the latest user message. Ignored by the rollback-only legacy implementation. |
 | `project_id` | `str \| None` | `None` | Project context, saved credentials, workspace writes, and pending file previews. It is supplied in the body by the current UI as well as represented in the URL. |
 | `require_plan` | `bool` | `False` | Accepted by the schema; the current chat stream does not use it. |
 | `approved_plan` | `str \| None` | `None` | Accepted by the schema; the current chat stream does not use it. |
@@ -45,13 +46,34 @@ the JSON object's `type`.
 | `error` | `message: string` | Missing provider key, unsupported model, provider HTTP failure, Ollama connection/fallback failure, or another exception. |
 | `done` | `modified_files: string[]`, `rejected_files: object[]`, `pending_files: object[]`, `changes_pending_approval: bool`, `phase: "execute"` | Once after generation and optional file-write processing. |
 
-`pending_files` entries have `path`, `content`, `original_content`,
-`added_lines`, and `removed_lines`. When `approve_file_changes` is false, a
+`pending_files` entries have `path`, `content`, optional `delete`,
+`original_content`, `added_lines`, and `removed_lines`. When
+`approve_file_changes` is false, a
 valid model file proposal is described here and `changes_pending_approval` is
 true; `modified_files` is empty. When immediate approval is true, the stream
 may instead report successful paths in `modified_files` and rejected entries
 in `rejected_files`. The endpoint currently does not emit a separate
 `[DONE]` frame.
+
+The shared-manager Phase 3 path adds optional event types and optional `done`
+fields; existing `activity`, `token`, `error`, and `done` fields remain
+available. It emits `mode {mode: "ask" | "code"}` after provider validation.
+Coder-loop runs may additionally emit:
+
+| `type` | Fields | Meaning |
+|---|---|---|
+| `plan` | `plan: string` | Short plan, emitted before edits when the request is large or the model proposes a plan. |
+| `tool_call` | `name: string`, `args_summary: string` | Tool call with a redacted, compact argument summary. |
+| `tool_result` | `name: string`, `ok: bool`, `summary: string` | Tool outcome with bounded output summary. |
+| `file_edit` | `path: string`, `patch: object` | Edit recorded in the temporary workspace; full pending contents are returned in `done.pending_files`. |
+| `test_result` | `passed: bool`, `summary: string`, `suite: string` | Test run from the temporary workspace. |
+| `approval_required` | `node_id`, `node_name`, `action`, `reason` | HITL-shaped approval notice; the loop stops without executing the gated action. |
+
+For shared-manager code requests, the backend copies the repository to a
+temporary workspace, runs the tool loop and tests there, and returns the final
+file states as pending changes. The project working copy is unchanged until the
+user applies those pending changes. The extended `done` may include loop
+`status`, `steps`, `tokens_used`, `elapsed_seconds`, and `test_result`.
 
 Provider selection in this legacy stream is by model-name conditionals:
 Mistral, OpenAI, Anthropic/Claude, Gemini, then local Ollama-like names. Cloud
@@ -84,7 +106,9 @@ include a reason.
 The existing UI sends `approve_file_changes: false`. It keeps the proposed
 contents as pending changes until the user selects files and calls
 `POST /api/v1/projects/{project_id}/chat/apply` with `{files: [{path,
-content}]}`. That endpoint writes them, returns `modified_files`,
+content}]}`. The UI now also sends `allow_deletions: true` only when the
+selected pending changes include a deletion, which corresponds to an explicit
+user click on Apply. The endpoint writes them, returns `modified_files`,
 `rejected_files`, and `undo_available`; the UI then runs project tests. Undo
 uses `POST /api/v1/projects/{project_id}/chat/undo` with `{paths: [...]}` and
 restores the `.bak` copies. The chat stream also supports immediate writes
@@ -138,11 +162,14 @@ action. The existing chat stream does not currently use this HITL event flow.
 ## Frontend consumers
 
 The project chat page posts `messages`, `model` (project model or
-`gemini-3.6-flash`), `temperature: 0.2`, and `project_id`. It appends `token`
+`gemini-3.6-flash`), `temperature: 0.2`, `project_id`, and the selected
+`mode` (`auto`, `ask`, or `code`). It appends `token`
 content, displays `activity.step`, and on `done` uses `modified_files` and
 `pending_files` to refresh files and present accept/undo UI. It appends
-`error.message` to the assistant response. The inline editor uses the same
-endpoint and currently consumes only `token` events.
+`error.message` to the assistant response. New activity, plan, tool, edit,
+test, and approval events are appended as collapsed `AgentActivityLog`
+entries. Unknown event types are ignored. The inline editor uses the same
+endpoint and continues to consume `token` events.
 
 `AgentActivityLog` currently accepts a list of display strings. The
 `workflowStream` service and `GraphVisualizer` consume the separate named

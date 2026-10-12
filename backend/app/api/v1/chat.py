@@ -1,7 +1,9 @@
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import StreamingResponse
 import asyncio
-from typing import Any, List, Optional
+import shutil
+import tempfile
+from typing import Any, List, Literal, Optional
 from pydantic import BaseModel
 from pathlib import Path
 import json
@@ -10,6 +12,8 @@ import os
 import difflib
 
 from app.bootstrap.container import container
+from app.agent_tools import AgentToolset
+from app.agents.coder_loop import CoderLoop
 from app.llm.manager import LLMManager
 from app.llm.provider import ChatMessage, MessageRole, ChatRequest, StreamChunk
 from app.llm.registry import LLMRegistry
@@ -96,6 +100,7 @@ class ChatRequestPayload(BaseModel):
     messages: List[dict]
     model: str = "gpt-4o-mini"
     temperature: float = 0.2
+    mode: Literal["auto", "ask", "code"] = "auto"
     project_id: Optional[str] = None
     require_plan: bool = False
     approved_plan: Optional[str] = None
@@ -104,6 +109,7 @@ class ChatRequestPayload(BaseModel):
 
 class ApplyFilesPayload(BaseModel):
     files: List[dict]
+    allow_deletions: bool = False
 
 
 class UndoFilesPayload(BaseModel):
@@ -118,6 +124,7 @@ def _pending_file_details(project_id: str, files: list) -> list[dict]:
         if not isinstance(file_def, dict) or not isinstance(file_def.get("content"), str):
             continue
         path = str(file_def.get("path", "")).strip().lstrip("/")
+        is_delete = file_def.get("delete") is True
         target = (repo_path / path).resolve()
         try:
             target.relative_to(repo_path)
@@ -135,6 +142,7 @@ def _pending_file_details(project_id: str, files: list) -> list[dict]:
         details.append({
             "path": path,
             "content": file_def["content"],
+            "delete": is_delete,
             "original_content": original,
             "added_lines": added,
             "removed_lines": removed,
@@ -335,6 +343,7 @@ def _write_project_files(
         if not rel_path or not isinstance(content, str):
             rejected.append({"path": rel_path, "reason": "A relative path and string content are required."})
             continue
+        deleting = file_def.get("delete") is True
         if len(content.encode("utf-8")) > MAX_AGENT_FILE_BYTES:
             rejected.append({"path": rel_path, "reason": "File exceeds the 1 MB agent change limit."})
             continue
@@ -343,6 +352,23 @@ def _write_project_files(
             target.relative_to(repo_path.resolve())
         except ValueError:
             rejected.append({"path": rel_path, "reason": "Path is outside the project repository."})
+            continue
+
+        if deleting:
+            if not allow_deletions:
+                rejected.append({"path": rel_path, "reason": "File deletion requires explicit approval."})
+                continue
+            if not target.is_file():
+                rejected.append({"path": rel_path, "reason": "File to delete was not found."})
+                continue
+            try:
+                existing_content = target.read_text(encoding="utf-8", errors="replace")
+                backup = target.with_suffix(target.suffix + ".bak")
+                backup.write_text(existing_content, encoding="utf-8")
+                target.unlink()
+                written.append(rel_path)
+            except Exception as exc:
+                rejected.append({"path": rel_path, "reason": f"Could not delete file: {exc}"})
             continue
 
         if target.exists():
@@ -507,7 +533,11 @@ async def chat_endpoint(payload: ChatRequestPayload):
 @router.post("/apply")
 async def apply_chat_files(project_id: str, payload: ApplyFilesPayload):
     """Apply file changes after explicit user approval in the workspace UI."""
-    result = _write_project_files(project_id, payload.files)
+    result = _write_project_files(
+        project_id,
+        payload.files,
+        allow_deletions=payload.allow_deletions,
+    )
     return {
         "success": True,
         "modified_files": result["written"],
@@ -680,6 +710,51 @@ async def _stream_manager_chunks(
                 pass
 
 
+_CODE_REQUEST = re.compile(
+    r"\b(fix|implement|add|change|modify|update|refactor|create|delete|remove|"
+    r"write|build|debug|resolve|optimi[sz]e|migrate|scaffold|generate|install|"
+    r"setup|set up|run (?:the )?tests?|add tests?)\b",
+    re.IGNORECASE,
+)
+_ASK_REQUEST = re.compile(
+    r"^\s*(?:what|why|how|explain|describe|tell me|summari[sz]e|"
+    r"can you explain|could you explain)\b",
+    re.IGNORECASE,
+)
+
+
+def _classify_chat_mode(payload: ChatRequestPayload) -> Literal["ask", "code"]:
+    if payload.mode != "auto":
+        return payload.mode
+    latest_user = next(
+        (
+            str(message.get("content", ""))
+            for message in reversed(payload.messages)
+            if message.get("role") == "user"
+        ),
+        "",
+    )
+    if _CODE_REQUEST.search(latest_user):
+        return "code"
+    if _ASK_REQUEST.search(latest_user):
+        return "ask"
+    return "ask"
+
+
+def _copy_chat_workspace(source: Path, destination: Path) -> None:
+    if not source.is_dir():
+        raise NotADirectoryError(f"Project repository does not exist: {source}")
+    shutil.copytree(
+        source,
+        destination,
+        dirs_exist_ok=True,
+        symlinks=True,
+        ignore=shutil.ignore_patterns(
+            ".git", ".next", "__pycache__", ".venv", "venv", "build", "dist"
+        ),
+    )
+
+
 async def _shared_chat_stream_endpoint(payload: ChatRequestPayload) -> StreamingResponse:
     project_id = payload.project_id
     model = payload.model or _app_settings.DEFAULT_LLM
@@ -688,6 +763,18 @@ async def _shared_chat_stream_endpoint(payload: ChatRequestPayload) -> Streaming
 
     project_keys = _load_project_api_keys(project_id) if project_id else {}
     manager = _project_llm_manager(project_keys)
+    redactor = SecretRedactor()
+    sensitive_values = list(project_keys.values())
+    sensitive_values.extend(
+        _get_api_key(project_keys, provider, setting)
+        for provider, setting in _PROVIDER_SETTINGS_KEYS.items()
+    )
+
+    def redact(text: str) -> str:
+        for secret in sensitive_values:
+            if secret:
+                text = text.replace(secret, "***REDACTED***")
+        return redactor.redact(text)
 
     messages: list[ChatMessage] = []
     for message in payload.messages:
@@ -706,33 +793,22 @@ async def _shared_chat_stream_endpoint(payload: ChatRequestPayload) -> Streaming
         if role not in ("user", "assistant", "system", "tool"):
             role = "user"
         messages.append(
-            ChatMessage(
-                role=MessageRole(role),
-                content=SecretRedactor().redact(content),
-            )
+            ChatMessage(role=MessageRole(role), content=redact(content))
         )
 
     while messages and messages[0].role == MessageRole.ASSISTANT:
         messages.pop(0)
 
-    project_context = _build_project_context(project_id, payload.messages) if project_id else ""
-    system_prompt = CODING_SYSTEM_PROMPT
-    if project_context:
-        system_prompt += "\n\n" + project_context
-    messages.insert(
-        0,
-        ChatMessage(
-            role=MessageRole.SYSTEM,
-            content=SecretRedactor().redact(system_prompt),
-        ),
+    project_context = (
+        redact(_build_project_context(project_id, payload.messages))
+        if project_id
+        else ""
     )
+    mode = _classify_chat_mode(payload)
 
     async def generate():
-        full_response = ""
-        files_to_write: list = []
-
         def sse(event: dict) -> str:
-            return "data: " + json.dumps(event) + "\n\n"
+            return "data: " + redact(json.dumps(event)) + "\n\n"
 
         yield sse({"type": "activity", "step": "Connecting to AI…"})
 
@@ -742,7 +818,7 @@ async def _shared_chat_stream_endpoint(payload: ChatRequestPayload) -> Streaming
 
         provider_hint = _model_provider_hint(model)
         if provider_hint in _PROVIDER_SETTINGS_KEYS:
-            has_project_key = bool(project_keys.get(provider_hint))
+            has_project_key = bool(_project_api_key(project_keys, provider_hint))
             has_global_provider = provider_hint in manager.registry.providers()
             has_global_key = bool(
                 _get_api_key(
@@ -752,7 +828,10 @@ async def _shared_chat_stream_endpoint(payload: ChatRequestPayload) -> Streaming
                 )
             )
             if not has_project_key and not has_global_provider and not has_global_key:
-                yield sse({"type": "error", "message": _missing_provider_key_message(provider_hint)})
+                yield sse({
+                    "type": "error",
+                    "message": _missing_provider_key_message(provider_hint),
+                })
                 return
 
         if provider_hint == "ollama" and not _app_settings.ENABLE_LOCAL_MODELS:
@@ -762,12 +841,26 @@ async def _shared_chat_stream_endpoint(payload: ChatRequestPayload) -> Streaming
             })
             return
 
-        try:
+        yield sse({"type": "mode", "mode": mode})
+
+        if mode == "ask":
+            ask_prompt = (
+                "You are a helpful software engineering assistant. Answer questions "
+                "using the supplied project context. Do not edit files or return "
+                "machine-readable file-change payloads."
+            )
+            if project_context:
+                ask_prompt += "\n\n" + project_context
+            ask_messages = [
+                ChatMessage(role=MessageRole.SYSTEM, content=redact(ask_prompt)),
+                *messages,
+            ]
+            full_response = ""
             sent_tokens = False
             try:
                 async for chunk in _stream_manager_chunks(
                     manager,
-                    messages,
+                    ask_messages,
                     model=model,
                     temperature=payload.temperature,
                 ):
@@ -808,15 +901,15 @@ async def _shared_chat_stream_endpoint(payload: ChatRequestPayload) -> Streaming
                         "step": f"Local Ollama offline. Falling back to {provider_label}…",
                     })
                     try:
-                        async for fallback_chunk in _stream_manager_chunks(
+                        async for chunk in _stream_manager_chunks(
                             manager,
-                            messages,
+                            ask_messages,
                             model=fallback_model,
                             temperature=payload.temperature,
                         ):
-                            if fallback_chunk.content:
-                                full_response += fallback_chunk.content
-                                yield sse({"type": "token", "content": fallback_chunk.content})
+                            if chunk.content:
+                                full_response += chunk.content
+                                yield sse({"type": "token", "content": chunk.content})
                     except Exception:
                         yield sse({
                             "type": "error",
@@ -841,38 +934,216 @@ async def _shared_chat_stream_endpoint(payload: ChatRequestPayload) -> Streaming
                     yield sse({"type": "error", "message": message})
                     return
 
-            modified_files: List[str] = []
-            rejected_files: list[dict] = []
-            if project_id and full_response:
-                parsed = _extract_json_from_text(full_response)
-                if isinstance(parsed, dict):
-                    files_to_write = parsed.get("files", [])
-                elif isinstance(parsed, list):
-                    files_to_write = parsed
+            yield sse({
+                "type": "done",
+                "modified_files": [],
+                "rejected_files": [],
+                "pending_files": [],
+                "changes_pending_approval": False,
+                "phase": "execute",
+            })
+            return
 
+        if not project_id:
+            yield sse({
+                "type": "error",
+                "message": "A project is required for code mode.",
+            })
+            return
+
+        run_model = model
+        if provider_hint == "ollama":
+            try:
+                await manager.router.route(
+                    RouteRequest(task=TaskType.CODING, model=model)
+                )
+            except (ProviderConnectionError, ModelNotFoundError):
+                fallback_options = (
+                    ("mistral", "MISTRAL_API_KEY", "mistral-small-latest", "Mistral"),
+                    ("openai", "OPENAI_API_KEY", "gpt-4o", "OpenAI GPT-4o"),
+                )
+                fallback = next(
+                    (
+                        option
+                        for option in fallback_options
+                        if _get_api_key(project_keys, option[0], option[1])
+                    ),
+                    None,
+                )
+                if fallback is None:
+                    yield sse({
+                        "type": "error",
+                        "message": (
+                            "Could not connect to the selected cloud model. "
+                            "Check the provider API key and selected cloud model in Project Settings."
+                        ),
+                    })
+                    return
+                _, _, run_model, provider_label = fallback
+                try:
+                    await manager.router.route(
+                        RouteRequest(task=TaskType.CODING, model=run_model)
+                    )
+                except Exception:
+                    yield sse({
+                        "type": "error",
+                        "message": (
+                            "Could not connect to the selected cloud model. "
+                            "Check the provider API key and selected cloud model in Project Settings."
+                        ),
+                    })
+                    return
+                yield sse({
+                    "type": "activity",
+                    "step": f"Local Ollama offline. Falling back to {provider_label}…",
+                })
+
+        yield sse({"type": "activity", "step": "Starting the coding agent…"})
+        repo_path = storage.repository_path(project_id).resolve()
+        deletion_requested = _request_allows_deletions(payload.messages)
+        try:
+            with tempfile.TemporaryDirectory(prefix="coding-agent-chat-") as temp_dir:
+                workspace = Path(temp_dir) / "repository"
+                _copy_chat_workspace(repo_path, workspace)
+                toolset = AgentToolset(
+                    workspace,
+                    allow_deletions=deletion_requested,
+                    sensitive_values=sensitive_values,
+                )
+                events: asyncio.Queue[dict | BaseException | object] = asyncio.Queue()
+                result_holder: dict[str, Any] = {}
+
+                async def on_loop_event(event: dict) -> None:
+                    if event.get("type") == "approval_required":
+                        action = event.get("action", {})
+                        tool_name = str(action.get("tool", "tool"))
+                        arguments = action.get("arguments", {})
+                        node_id = "terminal" if tool_name == "run_command" else "coder"
+                        node_name = "Terminal" if node_id == "terminal" else "Coder"
+                        event = {
+                            "type": "approval_required",
+                            "node_id": node_id,
+                            "node_name": node_name,
+                            "action": {
+                                "tool": tool_name,
+                                "args_summary": toolset.summarize_arguments(
+                                    arguments if isinstance(arguments, dict) else {}
+                                ),
+                            },
+                            "reason": redact(str(event.get("reason", ""))),
+                        }
+                    await events.put(event)
+
+                async def run_loop(run_model: str) -> None:
+                    try:
+                        result_holder["result"] = await CoderLoop(manager).run(
+                            workspace=workspace,
+                            messages=messages,
+                            model=run_model,
+                            toolset=toolset,
+                            retrieval_context=project_context,
+                            temperature=payload.temperature,
+                            sensitive_values=sensitive_values,
+                            on_event=on_loop_event,
+                        )
+                    except Exception as exc:
+                        await events.put(exc)
+                    finally:
+                        await events.put(_STREAM_COMPLETE)
+
+                loop_task = asyncio.create_task(run_loop(run_model))
+                try:
+                    while True:
+                        event = await events.get()
+                        if event is _STREAM_COMPLETE:
+                            break
+                        if isinstance(event, BaseException):
+                            raise event
+                        yield sse(event)
+                    await loop_task
+                finally:
+                    if not loop_task.done():
+                        loop_task.cancel()
+                        try:
+                            await loop_task
+                        except asyncio.CancelledError:
+                            pass
+
+                loop_result = result_holder.get("result")
+                if loop_result is None:
+                    yield sse({
+                        "type": "error",
+                        "message": "The coding agent did not produce a result.",
+                    })
+                    return
+                if loop_result.final_answer:
+                    yield sse({"type": "token", "content": loop_result.final_answer})
+
+                files_to_write = []
+                for rel_path in loop_result.files_changed:
+                    target = (workspace / rel_path).resolve()
+                    try:
+                        target.relative_to(workspace.resolve())
+                    except ValueError:
+                        continue
+                    if target.is_file():
+                        files_to_write.append({
+                            "path": rel_path,
+                            "content": target.read_text(
+                                encoding="utf-8", errors="replace"
+                            ),
+                        })
+                    elif not target.exists():
+                        files_to_write.append({
+                            "path": rel_path,
+                            "content": "",
+                            "delete": True,
+                        })
+
+                modified_files: List[str] = []
+                rejected_files: list[dict] = []
+                pending_files = (
+                    _pending_file_details(project_id, files_to_write)
+                    if not payload.approve_file_changes
+                    else []
+                )
                 if files_to_write and payload.approve_file_changes:
                     write_result = _write_project_files(
                         project_id,
                         files_to_write,
-                        allow_deletions=_request_allows_deletions(payload.messages),
+                        allow_deletions=deletion_requested,
                     )
                     modified_files = write_result["written"]
                     rejected_files = write_result["rejected"]
 
-            yield sse({
-                "type": "done",
-                "modified_files": modified_files,
-                "rejected_files": rejected_files,
-                "pending_files": _pending_file_details(project_id, files_to_write)
-                if project_id and not payload.approve_file_changes else [],
-                "changes_pending_approval": bool(files_to_write and not payload.approve_file_changes),
-                "phase": "execute",
-            })
+                yield sse({
+                    "type": "done",
+                    "modified_files": modified_files,
+                    "rejected_files": rejected_files,
+                    "pending_files": pending_files,
+                    "changes_pending_approval": bool(
+                        files_to_write and not payload.approve_file_changes
+                    ),
+                    "phase": "execute",
+                    "status": loop_result.status,
+                    "steps": loop_result.steps,
+                    "tokens_used": loop_result.tokens_used,
+                    "elapsed_seconds": loop_result.elapsed_seconds,
+                    "test_result": loop_result.test_result,
+                })
         except Exception as exc:
-            yield sse({
-                "type": "error",
-                "message": _redact_provider_error(str(exc), project_keys),
-            })
+            if isinstance(exc, ModelNotFoundError):
+                message = (
+                    f"Unsupported model: {model}. Please use Mistral, OpenAI, Anthropic, Gemini, or Ollama."
+                )
+            elif provider_hint == "ollama" and isinstance(exc, ProviderConnectionError):
+                message = (
+                    "Could not connect to the selected cloud model. "
+                    "Check the provider API key and selected cloud model in Project Settings."
+                )
+            else:
+                message = _redact_provider_error(str(exc), project_keys)
+            yield sse({"type": "error", "message": message})
 
     return StreamingResponse(
         generate(),

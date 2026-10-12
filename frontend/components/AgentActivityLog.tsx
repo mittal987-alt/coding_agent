@@ -141,7 +141,7 @@ export default function AgentActivityLog({
 }: {
   activities: string[];
 }) {
-  const [isExpanded, setIsExpanded] = useState(true);
+  const [isExpanded, setIsExpanded] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   // Auto-scroll when new activities arrive
