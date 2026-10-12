@@ -143,17 +143,11 @@ class LLMRouter:
                 return provider
 
         # Explicit model requested
+
         if request.model:
-
-            try:
-                return await self.registry.provider_for_model(
-                    request.model
-                )
-
-            except Exception:
-                logger.exception(
-                    "Model lookup failed."
-                )
+            return await self.registry.provider_for_model(
+                request.model
+            )
 
         # Task-based routing
         provider = await self._route_by_task(

@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import logging
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable, Callable
 
 from .cache import LLMCache
 from .exceptions import (
@@ -22,6 +22,7 @@ from .router import (
     TaskType,
 )
 from .streaming import StreamController
+from .provider import StreamChunk
 from .tokenizer import Tokenizer
 
 logger = logging.getLogger(__name__)
@@ -135,6 +136,7 @@ class LLMManager:
         provider: str | None = None,
         temperature: float = 0.2,
         max_tokens: int | None = None,
+        on_chunk: Callable[[StreamChunk], Awaitable[None]] | None = None,
     ) -> ChatResponse:
         """
         Streaming completion.
@@ -162,6 +164,8 @@ class LLMManager:
         controller = StreamController(
             model=request.model,
         )
+        if on_chunk is not None:
+            controller.handler.on_chunk(on_chunk)
 
         stream: AsyncIterator = llm.stream(
             request
@@ -287,4 +291,3 @@ class LLMManager:
             )
 
         return self.registry.get(name)
-

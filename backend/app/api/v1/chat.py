@@ -1,5 +1,6 @@
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import StreamingResponse
+import asyncio
 from typing import Any, List, Optional
 from pydantic import BaseModel
 from pathlib import Path
@@ -9,8 +10,18 @@ import os
 import difflib
 
 from app.bootstrap.container import container
-from app.llm.provider import ChatMessage, MessageRole, ChatRequest
-from app.llm.router import TaskType, RouteRequest
+from app.llm.manager import LLMManager
+from app.llm.provider import ChatMessage, MessageRole, ChatRequest, StreamChunk
+from app.llm.registry import LLMRegistry
+from app.llm.router import LLMRouter, TaskType, RouteRequest
+from app.llm.exceptions import ModelNotFoundError, ProviderConnectionError
+from app.llm.providers import (
+    AnthropicProvider,
+    GeminiProvider,
+    MistralProvider,
+    OpenAIProvider,
+    OpenRouterProvider,
+)
 from app.tools.filesystem.writer import FileWriter
 from app.services.document_ingestion import (
     IMAGE_EXTENSIONS,
@@ -20,12 +31,35 @@ from app.services.document_ingestion import (
 from app.coding.diff_engine import LineDiffEngine
 from app.utils.storage_manager import StorageManager
 from app.coding.config.settings import settings as _app_settings
+from app.sandbox.security.secrets import SecretRedactor
 
 router = APIRouter()
 storage = StorageManager()
 file_writer = FileWriter()
 MAX_AGENT_FILES = 20
 MAX_AGENT_FILE_BYTES = 1_000_000
+_PROVIDER_SETTINGS_KEYS = {
+    "openai": "OPENAI_API_KEY",
+    "anthropic": "ANTHROPIC_API_KEY",
+    "gemini": "GEMINI_API_KEY",
+    "mistral": "MISTRAL_API_KEY",
+    "openrouter": "OPENROUTER_API_KEY",
+}
+_PROVIDER_BUILDERS = {
+    "openai": lambda key: OpenAIProvider(api_key=key, model="gpt-4o"),
+    "anthropic": lambda key: AnthropicProvider(api_key=key),
+    "gemini": lambda key: GeminiProvider(api_key=key),
+    "mistral": lambda key: MistralProvider(api_key=key),
+    "openrouter": lambda key: OpenRouterProvider(api_key=key),
+}
+_MODEL_PROVIDER_PREFIXES = {
+    "openai": ("gpt-",),
+    "anthropic": ("claude-",),
+    "gemini": ("gemini-",),
+    "mistral": ("mistral-", "codestral-"),
+    "openrouter": ("openrouter/",),
+}
+_STREAM_COMPLETE = object()
 
 CODING_SYSTEM_PROMPT = """You are an expert AI coding assistant embedded in a developer workspace.
 
@@ -508,10 +542,355 @@ async def undo_chat_files(project_id: str, payload: UndoFilesPayload):
     return {"success": True, "restored_files": restored, "rejected_files": rejected}
 
 
+def _model_provider_hint(model: str) -> str | None:
+    lowered = model.lower()
+    if "/" not in lowered:
+        for provider, prefixes in _MODEL_PROVIDER_PREFIXES.items():
+            if lowered.startswith(prefixes):
+                return provider
+    if lowered.startswith(("ollama/", "ollama:")) or (
+        "/" not in lowered
+        and (
+            lowered.startswith(("qwen", "llama", "deepseek", "codellama"))
+            or ":" in model
+        )
+    ):
+        return "ollama"
+    return None
+
+
+def _project_api_key(project_keys: dict[str, str], provider: str) -> str:
+    return next(
+        (value for name, value in project_keys.items() if provider in name and value),
+        "",
+    )
+
+
+def _project_llm_manager(project_keys: dict[str, str]) -> LLMManager | None:
+    base_manager = container.llm_manager
+    if base_manager is None:
+        return None
+
+    registry = LLMRegistry()
+    existing_providers = base_manager.registry.providers()
+    existing_provider_names = set(existing_providers)
+    changed = False
+
+    for provider_name in existing_providers:
+        provider_key = _project_api_key(project_keys, provider_name)
+        builder = _PROVIDER_BUILDERS.get(provider_name)
+        if provider_key and builder:
+            registry.register(builder(provider_key))
+            changed = True
+        else:
+            registry.register(base_manager.registry.get(provider_name))
+
+    for provider_name, builder in _PROVIDER_BUILDERS.items():
+        if provider_name in existing_provider_names:
+            continue
+        provider_key = _get_api_key(
+            project_keys,
+            provider_name,
+            _PROVIDER_SETTINGS_KEYS[provider_name],
+        )
+        if provider_key:
+            registry.register(builder(provider_key))
+            changed = True
+
+    if not changed:
+        return base_manager
+
+    return LLMManager(
+        registry=registry,
+        router=LLMRouter(registry=registry),
+        tokenizer=base_manager.tokenizer,
+        prompt_builder=base_manager.prompt_builder,
+        cache=base_manager.cache,
+    )
+
+
+def _missing_provider_key_message(provider: str) -> str:
+    messages = {
+        "mistral": "No Mistral API key found. Please add it in project Settings → API Keys.",
+        "openai": "No OpenAI API key found. Please add it in project Settings → API Keys.",
+        "anthropic": "No Anthropic API key found. Please add it in project Settings → API Keys.",
+        "gemini": "No Gemini API key found. Add GEMINI_API_KEY in project Settings → API Keys or Environment.",
+        "openrouter": "No OpenRouter API key found. Please add it in project Settings → API Keys.",
+    }
+    return messages.get(
+        provider,
+        "Could not connect to the selected cloud model. Check the provider API key and selected cloud model in Project Settings.",
+    )
+
+
+def _redact_provider_error(message: str, project_keys: dict[str, str]) -> str:
+    known_keys = list(project_keys.values())
+    known_keys.extend(
+        _get_api_key(project_keys, provider, setting_key)
+        for provider, setting_key in _PROVIDER_SETTINGS_KEYS.items()
+    )
+    for key in known_keys:
+        if key:
+            message = message.replace(key, "***REDACTED***")
+    return SecretRedactor().redact(message)
+
+
+async def _stream_manager_chunks(
+    manager: LLMManager,
+    messages: list[ChatMessage],
+    *,
+    model: str,
+    temperature: float,
+):
+    chunks: asyncio.Queue[StreamChunk | BaseException | object] = asyncio.Queue()
+
+    async def on_chunk(chunk: StreamChunk) -> None:
+        await chunks.put(chunk)
+
+    async def run_stream() -> None:
+        try:
+            await manager.stream(
+                task=TaskType.CODING,
+                messages=messages,
+                model=model,
+                temperature=temperature,
+                on_chunk=on_chunk,
+            )
+        except Exception as exc:
+            await chunks.put(exc)
+        finally:
+            await chunks.put(_STREAM_COMPLETE)
+
+    task = asyncio.create_task(run_stream())
+    try:
+        while True:
+            chunk = await chunks.get()
+            if chunk is _STREAM_COMPLETE:
+                break
+            if isinstance(chunk, BaseException):
+                raise chunk
+            yield chunk
+        await task
+    finally:
+        if not task.done():
+            task.cancel()
+            try:
+                await task
+            except asyncio.CancelledError:
+                pass
+
+
+async def _shared_chat_stream_endpoint(payload: ChatRequestPayload) -> StreamingResponse:
+    project_id = payload.project_id
+    model = payload.model or _app_settings.DEFAULT_LLM
+    if model == "gemini-2.5-flash":
+        model = "gemini-3.6-flash"
+
+    project_keys = _load_project_api_keys(project_id) if project_id else {}
+    manager = _project_llm_manager(project_keys)
+
+    messages: list[ChatMessage] = []
+    for message in payload.messages:
+        role = message.get("role", "user")
+        content = message.get("content", "")
+        if isinstance(content, list):
+            content = " ".join(
+                part.get("text", "")
+                for part in content
+                if isinstance(part, dict) and part.get("type") == "text"
+            )
+        if not isinstance(content, str):
+            content = str(content)
+        if role == "assistant" and not content.strip():
+            continue
+        if role not in ("user", "assistant", "system", "tool"):
+            role = "user"
+        messages.append(
+            ChatMessage(
+                role=MessageRole(role),
+                content=SecretRedactor().redact(content),
+            )
+        )
+
+    while messages and messages[0].role == MessageRole.ASSISTANT:
+        messages.pop(0)
+
+    project_context = _build_project_context(project_id, payload.messages) if project_id else ""
+    system_prompt = CODING_SYSTEM_PROMPT
+    if project_context:
+        system_prompt += "\n\n" + project_context
+    messages.insert(
+        0,
+        ChatMessage(
+            role=MessageRole.SYSTEM,
+            content=SecretRedactor().redact(system_prompt),
+        ),
+    )
+
+    async def generate():
+        full_response = ""
+        files_to_write: list = []
+
+        def sse(event: dict) -> str:
+            return "data: " + json.dumps(event) + "\n\n"
+
+        yield sse({"type": "activity", "step": "Connecting to AI…"})
+
+        if manager is None:
+            yield sse({"type": "error", "message": "LLM Manager is not initialized"})
+            return
+
+        provider_hint = _model_provider_hint(model)
+        if provider_hint in _PROVIDER_SETTINGS_KEYS:
+            has_project_key = bool(project_keys.get(provider_hint))
+            has_global_provider = provider_hint in manager.registry.providers()
+            has_global_key = bool(
+                _get_api_key(
+                    project_keys,
+                    provider_hint,
+                    _PROVIDER_SETTINGS_KEYS[provider_hint],
+                )
+            )
+            if not has_project_key and not has_global_provider and not has_global_key:
+                yield sse({"type": "error", "message": _missing_provider_key_message(provider_hint)})
+                return
+
+        if provider_hint == "ollama" and not _app_settings.ENABLE_LOCAL_MODELS:
+            yield sse({
+                "type": "error",
+                "message": "Local models are disabled. Select a configured cloud model such as OpenAI, Anthropic, Gemini, or Mistral.",
+            })
+            return
+
+        try:
+            sent_tokens = False
+            try:
+                async for chunk in _stream_manager_chunks(
+                    manager,
+                    messages,
+                    model=model,
+                    temperature=payload.temperature,
+                ):
+                    if chunk.content:
+                        full_response += chunk.content
+                        sent_tokens = True
+                        yield sse({"type": "token", "content": chunk.content})
+            except Exception as exc:
+                if (
+                    provider_hint == "ollama"
+                    and not sent_tokens
+                    and isinstance(exc, (ProviderConnectionError, ModelNotFoundError))
+                ):
+                    fallback_options = (
+                        ("mistral", "MISTRAL_API_KEY", "mistral-small-latest", "Mistral"),
+                        ("openai", "OPENAI_API_KEY", "gpt-4o", "OpenAI GPT-4o"),
+                    )
+                    fallback = next(
+                        (
+                            option
+                            for option in fallback_options
+                            if _get_api_key(project_keys, option[0], option[1])
+                        ),
+                        None,
+                    )
+                    if fallback is None:
+                        yield sse({
+                            "type": "error",
+                            "message": (
+                                "Could not connect to the selected cloud model. "
+                                "Check the provider API key and selected cloud model in Project Settings."
+                            ),
+                        })
+                        return
+                    _, _, fallback_model, provider_label = fallback
+                    yield sse({
+                        "type": "activity",
+                        "step": f"Local Ollama offline. Falling back to {provider_label}…",
+                    })
+                    try:
+                        async for fallback_chunk in _stream_manager_chunks(
+                            manager,
+                            messages,
+                            model=fallback_model,
+                            temperature=payload.temperature,
+                        ):
+                            if fallback_chunk.content:
+                                full_response += fallback_chunk.content
+                                yield sse({"type": "token", "content": fallback_chunk.content})
+                    except Exception:
+                        yield sse({
+                            "type": "error",
+                            "message": (
+                                "Could not connect to the selected cloud model. "
+                                "Check the provider API key and selected cloud model in Project Settings."
+                            ),
+                        })
+                        return
+                else:
+                    if isinstance(exc, ModelNotFoundError):
+                        message = (
+                            f"Unsupported model: {model}. Please use Mistral, OpenAI, Anthropic, Gemini, or Ollama."
+                        )
+                    elif provider_hint == "ollama" and isinstance(exc, ProviderConnectionError):
+                        message = (
+                            "Could not connect to the selected cloud model. "
+                            "Check the provider API key and selected cloud model in Project Settings."
+                        )
+                    else:
+                        message = _redact_provider_error(str(exc), project_keys)
+                    yield sse({"type": "error", "message": message})
+                    return
+
+            modified_files: List[str] = []
+            rejected_files: list[dict] = []
+            if project_id and full_response:
+                parsed = _extract_json_from_text(full_response)
+                if isinstance(parsed, dict):
+                    files_to_write = parsed.get("files", [])
+                elif isinstance(parsed, list):
+                    files_to_write = parsed
+
+                if files_to_write and payload.approve_file_changes:
+                    write_result = _write_project_files(
+                        project_id,
+                        files_to_write,
+                        allow_deletions=_request_allows_deletions(payload.messages),
+                    )
+                    modified_files = write_result["written"]
+                    rejected_files = write_result["rejected"]
+
+            yield sse({
+                "type": "done",
+                "modified_files": modified_files,
+                "rejected_files": rejected_files,
+                "pending_files": _pending_file_details(project_id, files_to_write)
+                if project_id and not payload.approve_file_changes else [],
+                "changes_pending_approval": bool(files_to_write and not payload.approve_file_changes),
+                "phase": "execute",
+            })
+        except Exception as exc:
+            yield sse({
+                "type": "error",
+                "message": _redact_provider_error(str(exc), project_keys),
+            })
+
+    return StreamingResponse(
+        generate(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
+
+
 @router.post("/stream")
 async def chat_stream_endpoint(payload: ChatRequestPayload):
+    if _app_settings.USE_LEGACY_CHAT:
+        return await _legacy_chat_stream_endpoint(payload)
+    return await _shared_chat_stream_endpoint(payload)
+
+
+async def _legacy_chat_stream_endpoint(payload: ChatRequestPayload):
     """
-    SSE streaming chat endpoint.
+    Legacy handwritten provider streaming endpoint retained for comparison.
     Emits: data: {"type": "token"|"activity"|"done"|"error", ...}
     """
     import httpx as _httpx
@@ -736,7 +1115,6 @@ async def chat_stream_endpoint(payload: ChatRequestPayload):
                 except (_httpx.ConnectError, _httpx.ConnectTimeout):
                     mistral_key = _get_api_key(project_keys, "mistral", "MISTRAL_API_KEY")
                     openai_key = _get_api_key(project_keys, "openai", "OPENAI_API_KEY")
-                    gemini_key = _get_api_key(project_keys, "gemini", "GEMINI_API_KEY")
 
                     if mistral_key:
                         yield _sse({"type": "activity", "step": "Local Ollama offline. Falling back to Mistral Cloud API…"})

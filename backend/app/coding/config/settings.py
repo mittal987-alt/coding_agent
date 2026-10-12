@@ -67,6 +67,8 @@ class Settings(BaseSettings):
 
     ENABLE_LOCAL_MODELS: bool = False
 
+    USE_LEGACY_CHAT: bool = False
+
     # ==========================================================
     # Database
     # ==========================================================
