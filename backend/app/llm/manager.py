@@ -14,6 +14,7 @@ from .provider import (
     ChatMessage,
     ChatRequest,
     ChatResponse,
+    ToolDefinition,
 )
 from .registry import LLMRegistry
 from .router import (
@@ -70,26 +71,19 @@ class LLMManager:
         provider: str | None = None,
         temperature: float = 0.2,
         max_tokens: int | None = None,
+        tools: list[ToolDefinition] | None = None,
         use_cache: bool = True,
     ) -> ChatResponse:
         """
         Standard non-streaming completion.
         """
 
-        prepared_messages = self.tokenizer.prepare_messages(
-            messages
-        )
+        prepared_messages = self.tokenizer.prepare_messages(messages)
 
-        prompt_tokens = self.tokenizer.count_messages(
-            prepared_messages
-        )
+        prompt_tokens = self.tokenizer.count_messages(prepared_messages)
 
-        if self.tokenizer.context.exceeds_context(
-            prompt_tokens
-        ):
-            raise ContextWindowExceededError(
-                "Prompt exceeds model context window."
-            )
+        if self.tokenizer.context.exceeds_context(prompt_tokens):
+            raise ContextWindowExceededError("Prompt exceeds model context window.")
 
         llm = await self.router.route(
             RouteRequest(
@@ -104,6 +98,7 @@ class LLMManager:
             messages=prepared_messages,
             temperature=temperature,
             max_tokens=max_tokens,
+            tools=tools or [],
         )
 
         if use_cache:
@@ -153,9 +148,7 @@ class LLMManager:
 
         request = ChatRequest(
             model=model or llm.model,
-            messages=self.tokenizer.prepare_messages(
-                messages
-            ),
+            messages=self.tokenizer.prepare_messages(messages),
             temperature=temperature,
             max_tokens=max_tokens,
             stream=True,
@@ -167,13 +160,9 @@ class LLMManager:
         if on_chunk is not None:
             controller.handler.on_chunk(on_chunk)
 
-        stream: AsyncIterator = llm.stream(
-            request
-        )
+        stream: AsyncIterator = llm.stream(request)
 
-        return await controller.consume(
-            stream
-        )
+        return await controller.consume(stream)
 
     # ---------------------------------------------------------
     # Prompt Helpers
@@ -256,9 +245,7 @@ class LLMManager:
         self,
         provider: str | None = None,
     ) -> list[str]:
-        return await self.registry.available_models(
-            provider
-        )
+        return await self.registry.available_models(provider)
 
     # ---------------------------------------------------------
     # Cache
@@ -286,8 +273,6 @@ class LLMManager:
         name = self.registry.default_provider
 
         if name is None:
-            raise NoAvailableProviderError(
-                "No default provider configured."
-            )
+            raise NoAvailableProviderError("No default provider configured.")
 
         return self.registry.get(name)

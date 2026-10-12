@@ -135,6 +135,7 @@ class AgentToolset:
         workspace: Path | str,
         *,
         allow_deletions: bool = False,
+        sensitive_values: list[str] | None = None,
         max_output_lines: int = MAX_TOOL_OUTPUT_LINES,
     ) -> None:
         self.workspace = Path(workspace).resolve()
@@ -142,6 +143,7 @@ class AgentToolset:
             raise NotADirectoryError(f"Workspace is not a directory: {self.workspace}")
         self.paths = PathValidator(self.workspace)
         self.allow_deletions = allow_deletions
+        self.sensitive_values = [value for value in (sensitive_values or []) if value]
         self.max_output_lines = max_output_lines
         self.writer = FileWriter()
         self.command_validator = CommandValidator()
@@ -239,7 +241,7 @@ class AgentToolset:
                 subprocess.SubprocessError,
                 json.JSONDecodeError,
             ) as exc:
-                safe_error = self.redactor.redact(str(exc))
+                safe_error = self._redact(str(exc))
                 logger.error(
                     "Agent tool failed name=%s error_type=%s", name, type(exc).__name__
                 )
@@ -256,7 +258,7 @@ class AgentToolset:
         logger.info(
             "Agent tool call name=%s args=%s duration_ms=%s result_size_bytes=%s ok=%s approval=%s",
             name,
-            self._argument_summary(arguments),
+            self._redact(self._argument_summary(arguments)),
             duration_ms,
             result_size,
             result.ok,
@@ -277,6 +279,14 @@ class AgentToolset:
             else:
                 summary[key] = f"<{type(value).__name__}>"
         return json.dumps(summary, sort_keys=True)
+
+    def summarize_arguments(self, arguments: dict[str, Any]) -> str:
+        return self._redact(self._argument_summary(arguments))
+
+    def _redact(self, text: str) -> str:
+        for secret in self.sensitive_values:
+            text = text.replace(secret, "***REDACTED***")
+        return self.redactor.redact(text)
 
     def _truncate(self, text: str) -> tuple[str, int]:
         lines = text.splitlines()
@@ -316,7 +326,7 @@ class AgentToolset:
         if end < start:
             raise ValueError("end_line must be greater than or equal to start_line.")
         content = "\n".join(lines[start - 1 : end])
-        content = self.redactor.redact(content)
+        content = self._redact(content)
         output, omitted = self._truncate(content)
         return AgentToolResult(
             ok=True,
@@ -382,7 +392,7 @@ class AgentToolset:
                     "!.venv/**",
                 ]
             )
-            args.extend([data.query, str(self.workspace)])
+            args.extend(["--", data.query, str(self.workspace)])
             completed = subprocess.run(
                 args,
                 cwd=self.workspace,
@@ -396,10 +406,12 @@ class AgentToolset:
             if completed.returncode not in (0, 1):
                 raise RuntimeError(completed.stderr.strip() or "ripgrep search failed.")
             matches = []
+            match_count = 0
             for line in completed.stdout.splitlines():
                 record = json.loads(line)
                 if record.get("type") != "match":
                     continue
+                match_count += 1
                 data_record = record["data"]
                 raw_path = data_record["path"].get("text")
                 if raw_path is None:
@@ -410,23 +422,27 @@ class AgentToolset:
                 except ValueError:
                     continue
                 line_text = data_record["lines"].get("text", "").rstrip("\r\n")
-                matches.append(
-                    f"{relative}:{data_record['line_number']}:{self.redactor.redact(line_text)}"
-                )
-                if len(matches) >= MAX_SEARCH_RESULTS:
-                    break
+                if len(matches) < MAX_SEARCH_RESULTS:
+                    matches.append(
+                        f"{relative}:{data_record['line_number']}:{self._redact(line_text)}"
+                    )
         else:
-            matches = self._search_python(data.query, data.glob)
+            matches, match_count = self._search_python(data.query, data.glob)
 
+        if match_count > len(matches):
+            matches.append(
+                f"[truncated {match_count - len(matches)} additional matches]"
+            )
         output, omitted = self._truncate("\n".join(matches))
         return AgentToolResult(
             ok=True,
             output=output or "No matches found.",
-            metadata={"match_count": len(matches), "truncated_lines": omitted},
+            metadata={"match_count": match_count, "truncated_lines": omitted},
         )
 
-    def _search_python(self, query: str, glob: str | None) -> list[str]:
+    def _search_python(self, query: str, glob: str | None) -> tuple[list[str], int]:
         matches: list[str] = []
+        match_count = 0
         ignored = {".git", "node_modules", ".venv", "venv", "__pycache__", ".next"}
         for path in self.workspace.rglob("*"):
             if not path.is_file() or any(
@@ -447,12 +463,10 @@ class AgentToolset:
                 path.read_text(encoding="utf-8", errors="replace").splitlines(), 1
             ):
                 if query in line:
-                    matches.append(
-                        f"{relative}:{line_number}:{self.redactor.redact(line)}"
-                    )
-                    if len(matches) >= MAX_SEARCH_RESULTS:
-                        return matches
-        return matches
+                    match_count += 1
+                    if len(matches) < MAX_SEARCH_RESULTS:
+                        matches.append(f"{relative}:{line_number}:{self._redact(line)}")
+        return matches, match_count
 
     async def _edit_file(self, request: BaseModel) -> AgentToolResult:
         data = EditFileInput.model_validate(request)
@@ -591,7 +605,7 @@ class AgentToolset:
         combined = "\n".join(
             part for part in (result.stdout, result.stderr) if part
         ).strip()
-        output, omitted = self._truncate(self.redactor.redact(combined))
+        output, omitted = self._truncate(self._redact(combined))
         status = (
             result.status.value
             if hasattr(result.status, "value")
@@ -626,7 +640,7 @@ class AgentToolset:
         combined = "\n".join(
             part for part in (result.stdout, result.stderr) if part
         ).strip()
-        output, omitted = self._truncate(self.redactor.redact(combined))
+        output, omitted = self._truncate(self._redact(combined))
         return AgentToolResult(
             ok=result.exit_code == 0,
             output=output or f"{suite.value} exited with code {result.exit_code}.",
