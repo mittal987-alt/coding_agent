@@ -814,10 +814,10 @@ def _classify_chat_mode(payload: ChatRequestPayload) -> Literal["ask", "code"]:
         ),
         "",
     )
-    if _CODE_REQUEST.search(latest_user):
-        return "code"
     if _ASK_REQUEST.search(latest_user):
         return "ask"
+    if _CODE_REQUEST.search(latest_user):
+        return "code"
     return "ask"
 
 
