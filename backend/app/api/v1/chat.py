@@ -1,11 +1,14 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 import asyncio
+import logging
 import shutil
 import tempfile
+import time
 from typing import Any, List, Literal, Optional
 from pydantic import BaseModel
 from pathlib import Path
+from sqlalchemy.orm import Session
 import json
 import re
 import os
@@ -14,6 +17,8 @@ import difflib
 from app.bootstrap.container import container
 from app.agent_tools import AgentToolset
 from app.agents.coder_loop import CoderLoop
+from app.database.session import get_db
+from app.models.chat_run import ChatRun
 from app.llm.manager import LLMManager
 from app.llm.provider import ChatMessage, MessageRole, ChatRequest, StreamChunk
 from app.llm.registry import LLMRegistry
@@ -38,6 +43,7 @@ from app.coding.config.settings import settings as _app_settings
 from app.sandbox.security.secrets import SecretRedactor
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 storage = StorageManager()
 file_writer = FileWriter()
 MAX_AGENT_FILES = 20
@@ -114,6 +120,67 @@ class ApplyFilesPayload(BaseModel):
 
 class UndoFilesPayload(BaseModel):
     paths: List[str]
+
+
+def _persist_chat_run(
+    db: Session | None,
+    *,
+    project_id: str | None,
+    model: str,
+    mode: str,
+    status: str,
+    messages: list[ChatMessage],
+    assistant_response: str,
+    tool_calls: list[dict] | None = None,
+    files_changed: list[str] | None = None,
+    patches: list[dict] | None = None,
+    test_result: dict | None = None,
+    tokens_used: int = 0,
+    elapsed_seconds: float = 0.0,
+) -> str | None:
+    if db is None:
+        return None
+    run = ChatRun(
+        project_id=project_id,
+        model_name=model,
+        mode=mode,
+        status=status,
+        messages=[
+            {"role": message.role.value, "content": message.content}
+            for message in messages
+        ],
+        assistant_response=assistant_response,
+        tool_calls=tool_calls or [],
+        files_changed=files_changed or [],
+        patches=patches or [],
+        test_result=test_result,
+        tokens_used=tokens_used,
+        elapsed_seconds=elapsed_seconds,
+    )
+    db.add(run)
+    db.commit()
+    db.refresh(run)
+    return run.id
+
+
+def _chat_run_payload(run: ChatRun) -> dict[str, Any]:
+    return {
+        "id": run.id,
+        "project_id": str(run.project_id) if run.project_id else None,
+        "model": run.model_name,
+        "mode": run.mode,
+        "status": run.status,
+        "messages": run.messages,
+        "assistant_response": run.assistant_response,
+        "tool_calls": run.tool_calls,
+        "files_changed": run.files_changed,
+        "patches": run.patches,
+        "test_result": run.test_result,
+        "tokens_used": run.tokens_used,
+        "elapsed_seconds": run.elapsed_seconds,
+        "cost": run.cost,
+        "created_at": run.created_at.isoformat(),
+    }
 
 
 def _pending_file_details(project_id: str, files: list) -> list[dict]:
@@ -546,6 +613,19 @@ async def apply_chat_files(project_id: str, payload: ApplyFilesPayload):
     }
 
 
+@router.get("/runs/{run_id}")
+async def get_chat_run(project_id: str, run_id: str, db: Session = Depends(get_db)):
+    """Retrieve a persisted project chat run for replay."""
+    run = (
+        db.query(ChatRun)
+        .filter(ChatRun.id == run_id, ChatRun.project_id == project_id)
+        .first()
+    )
+    if run is None:
+        raise HTTPException(status_code=404, detail="Chat run not found.")
+    return _chat_run_payload(run)
+
+
 @router.post("/undo")
 async def undo_chat_files(project_id: str, payload: UndoFilesPayload):
     """Restore the backups created by the most recent approved agent edit."""
@@ -755,7 +835,44 @@ def _copy_chat_workspace(source: Path, destination: Path) -> None:
     )
 
 
-async def _shared_chat_stream_endpoint(payload: ChatRequestPayload) -> StreamingResponse:
+def _bound_chat_history(
+    manager: LLMManager,
+    messages: list[ChatMessage],
+) -> list[ChatMessage]:
+    tokenizer = getattr(manager, "tokenizer", None)
+    if tokenizer is None:
+        return messages
+    context_limit = tokenizer.model.context_window
+    system_messages = [message for message in messages if message.role == MessageRole.SYSTEM]
+    conversation = [message for message in messages if message.role != MessageRole.SYSTEM]
+    latest_user_index = next(
+        (
+            index
+            for index in range(len(conversation) - 1, -1, -1)
+            if conversation[index].role == MessageRole.USER
+        ),
+        None,
+    )
+    if latest_user_index is None:
+        return messages
+
+    latest_user = conversation.pop(latest_user_index)
+    while True:
+        bounded = [*system_messages, *conversation, latest_user]
+        if tokenizer.count_messages(bounded) <= context_limit:
+            return bounded
+        if conversation:
+            conversation.pop(0)
+            continue
+        raise ValueError(
+            "The system prompt and latest user request exceed the model context window."
+        )
+
+
+async def _shared_chat_stream_endpoint(
+    payload: ChatRequestPayload,
+    db: Session | None = None,
+) -> StreamingResponse:
     project_id = payload.project_id
     model = payload.model or _app_settings.DEFAULT_LLM
     if model == "gemini-2.5-flash":
@@ -804,6 +921,11 @@ async def _shared_chat_stream_endpoint(payload: ChatRequestPayload) -> Streaming
         if project_id
         else ""
     )
+    if len(project_context) > 12_000:
+        omitted = len(project_context) - 12_000
+        project_context = (
+            project_context[:12_000] + f"\n[truncated {omitted} characters]"
+        )
     mode = _classify_chat_mode(payload)
 
     async def generate():
@@ -844,6 +966,7 @@ async def _shared_chat_stream_endpoint(payload: ChatRequestPayload) -> Streaming
         yield sse({"type": "mode", "mode": mode})
 
         if mode == "ask":
+            started_at = time.perf_counter()
             ask_prompt = (
                 "You are a helpful software engineering assistant. Answer questions "
                 "using the supplied project context. Do not edit files or return "
@@ -855,6 +978,7 @@ async def _shared_chat_stream_endpoint(payload: ChatRequestPayload) -> Streaming
                 ChatMessage(role=MessageRole.SYSTEM, content=redact(ask_prompt)),
                 *messages,
             ]
+            ask_messages = _bound_chat_history(manager, ask_messages)
             full_response = ""
             sent_tokens = False
             try:
@@ -934,6 +1058,30 @@ async def _shared_chat_stream_endpoint(payload: ChatRequestPayload) -> Streaming
                     yield sse({"type": "error", "message": message})
                     return
 
+            run_id = None
+            try:
+                run_id = _persist_chat_run(
+                    db,
+                    project_id=project_id,
+                    model=model,
+                    mode=mode,
+                    status="completed",
+                    messages=messages,
+                    assistant_response=full_response,
+                    elapsed_seconds=round(time.perf_counter() - started_at, 3),
+                )
+            except Exception as exc:
+                if db is not None:
+                    db.rollback()
+                logger.error(
+                    "Could not persist chat run error_type=%s",
+                    type(exc).__name__,
+                )
+                yield sse({
+                    "type": "error",
+                    "message": "The answer was generated but could not be saved for replay.",
+                })
+
             yield sse({
                 "type": "done",
                 "modified_files": [],
@@ -941,6 +1089,7 @@ async def _shared_chat_stream_endpoint(payload: ChatRequestPayload) -> Streaming
                 "pending_files": [],
                 "changes_pending_approval": False,
                 "phase": "execute",
+                "run_id": run_id,
             })
             return
 
@@ -1079,6 +1228,35 @@ async def _shared_chat_stream_endpoint(payload: ChatRequestPayload) -> Streaming
                 if loop_result.final_answer:
                     yield sse({"type": "token", "content": loop_result.final_answer})
 
+                run_id = None
+                try:
+                    run_id = _persist_chat_run(
+                        db,
+                        project_id=project_id,
+                        model=run_model,
+                        mode=mode,
+                        status=loop_result.status,
+                        messages=messages,
+                        assistant_response=loop_result.final_answer,
+                        tool_calls=loop_result.tool_calls,
+                        files_changed=loop_result.files_changed,
+                        patches=loop_result.patches,
+                        test_result=loop_result.test_result,
+                        tokens_used=loop_result.tokens_used,
+                        elapsed_seconds=loop_result.elapsed_seconds,
+                    )
+                except Exception as exc:
+                    if db is not None:
+                        db.rollback()
+                    logger.error(
+                        "Could not persist chat run error_type=%s",
+                        type(exc).__name__,
+                    )
+                    yield sse({
+                        "type": "error",
+                        "message": "The coding run completed but could not be saved for replay.",
+                    })
+
                 files_to_write = []
                 for rel_path in loop_result.files_changed:
                     target = (workspace / rel_path).resolve()
@@ -1130,6 +1308,7 @@ async def _shared_chat_stream_endpoint(payload: ChatRequestPayload) -> Streaming
                     "tokens_used": loop_result.tokens_used,
                     "elapsed_seconds": loop_result.elapsed_seconds,
                     "test_result": loop_result.test_result,
+                    "run_id": run_id,
                 })
         except Exception as exc:
             if isinstance(exc, ModelNotFoundError):
@@ -1153,10 +1332,13 @@ async def _shared_chat_stream_endpoint(payload: ChatRequestPayload) -> Streaming
 
 
 @router.post("/stream")
-async def chat_stream_endpoint(payload: ChatRequestPayload):
+async def chat_stream_endpoint(
+    payload: ChatRequestPayload,
+    db: Session = Depends(get_db),
+):
     if _app_settings.USE_LEGACY_CHAT:
         return await _legacy_chat_stream_endpoint(payload)
-    return await _shared_chat_stream_endpoint(payload)
+    return await _shared_chat_stream_endpoint(payload, db=db)
 
 
 async def _legacy_chat_stream_endpoint(payload: ChatRequestPayload):

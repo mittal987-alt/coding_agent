@@ -3,6 +3,7 @@ from app.models.user import User
 from app.models.project import Project
 from app.models.workspace import Workspace
 from app.models.chat import Chat, ChatMessage
+from app.models.chat_run import ChatRun
 from app.models.memory import Memory
 from app.models.events import Event
 from app.models.tool import Tool
@@ -23,6 +24,7 @@ __all__ = [
     "Project",
     "Workspace",
     "Chat",
+    "ChatRun",
     "Memory",
     "Event",
     "Tool",

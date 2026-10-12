@@ -193,16 +193,25 @@ class CoderLoop:
                     final_answer = self._stuck_message("wall-clock timeout", tool_calls)
                     break
 
-                loop_messages = self._compose_messages(
-                    system_message, history, latest_user, observations
-                )
-                prompt_tokens = self.manager.tokenizer.count_messages(loop_messages)
-                if (
-                    prompt_tokens > self.manager.tokenizer.model.context_window
-                    or tokens_used + prompt_tokens > self.token_budget
-                ):
-                    status = "token_budget"
-                    final_answer = self._stuck_message("token budget", tool_calls)
+                while True:
+                    loop_messages = self._compose_messages(
+                        system_message, history, latest_user, observations
+                    )
+                    prompt_tokens = self.manager.tokenizer.count_messages(loop_messages)
+                    if (
+                        prompt_tokens <= self.manager.tokenizer.model.context_window
+                        and tokens_used + prompt_tokens <= self.token_budget
+                    ):
+                        break
+                    if observations:
+                        observations.pop(0)
+                    elif history:
+                        history.pop(0)
+                    else:
+                        status = "token_budget"
+                        final_answer = self._stuck_message("token budget", tool_calls)
+                        break
+                if status == "token_budget":
                     break
 
                 steps += 1

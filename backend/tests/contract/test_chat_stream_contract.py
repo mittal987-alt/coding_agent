@@ -133,7 +133,7 @@ def test_chat_stream_contract_event_sequence_and_shape(
         if not legacy_path:
             assert events[1] == {"type": "mode", "mode": "ask"}
         assert events[token_index] == {"type": "token", "content": "Contract response"}
-        assert set(events[done_index]) == {
+        expected_done_fields = {
             "type",
             "modified_files",
             "rejected_files",
@@ -141,7 +141,10 @@ def test_chat_stream_contract_event_sequence_and_shape(
             "changes_pending_approval",
             "phase",
         }
-        assert events[done_index] == {
+        if not legacy_path:
+            expected_done_fields.add("run_id")
+        assert set(events[done_index]) == expected_done_fields
+        expected_done = {
             "type": "done",
             "modified_files": [],
             "rejected_files": [],
@@ -149,6 +152,16 @@ def test_chat_stream_contract_event_sequence_and_shape(
             "changes_pending_approval": False,
             "phase": "execute",
         }
+        if not legacy_path:
+            assert events[done_index]["run_id"]
+            replay = client.get(
+                f"/api/v1/projects/{test_project.id}/chat/runs/{events[done_index]['run_id']}",
+                headers=auth_headers,
+            )
+            assert replay.status_code == 200
+            assert replay.json()["messages"][-1]["content"] == "Hello"
+            assert replay.json()["assistant_response"] == "Contract response"
+        assert {key: value for key, value in events[done_index].items() if key != "run_id"} == expected_done
 
     monkeypatch.setattr(chat._app_settings, "USE_LEGACY_CHAT", False)
     monkeypatch.setattr(chat._app_settings, "ENABLE_LOCAL_MODELS", True)
