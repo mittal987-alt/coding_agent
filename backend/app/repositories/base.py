@@ -15,7 +15,7 @@ class BaseRepository(Generic[T]):
         self.model = model
 
     def get(self, id: Any) -> T | None:
-        return self.db.query(self.model).get(id)
+        return self.db.get(self.model, id)
 
     def get_all(self) -> Sequence[T]:
         return self.db.query(self.model).all()

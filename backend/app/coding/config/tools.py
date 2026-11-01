@@ -157,11 +157,3 @@ def create_tool_config() -> ToolConfig:
     return ToolConfig()
 
 config = create_tool_config()
-
-print(config.execution.timeout)
-
-print(config.sandbox.sandbox_type)
-
-print(config.permissions.mode)
-
-print(config.mcp.enabled)

@@ -1,0 +1,1345 @@
+{
+  "benchmark": "synthetic-repository-retrieval",
+  "retrieval_mode": "current",
+  "query_count": 60,
+  "index_stats": {
+    "go_api": {
+      "files_indexed": 0,
+      "symbols_indexed": 0,
+      "chunks_indexed": 0,
+      "fixture_files": 51,
+      "languages_indexed": {}
+    },
+    "python_service": {
+      "files_indexed": 50,
+      "symbols_indexed": 98,
+      "chunks_indexed": 148,
+      "fixture_files": 51,
+      "languages_indexed": {
+        "python": 50
+      }
+    },
+    "typescript_dashboard": {
+      "files_indexed": 0,
+      "symbols_indexed": 0,
+      "chunks_indexed": 0,
+      "fixture_files": 52,
+      "languages_indexed": {}
+    }
+  },
+  "overall": {
+    "queries": 60,
+    "recall_at_5": 0.1,
+    "recall_at_10": 0.11111111111111112,
+    "recall_at_20": 0.11111111111111112,
+    "mrr": 0.095,
+    "ndcg_at_10": 0.0944920366862141,
+    "average_latency_ms": 7.714560000082808,
+    "average_context_tokens": 352.8
+  },
+  "by_query_type": {
+    "conceptual": {
+      "queries": 12,
+      "recall_at_5": 0.25,
+      "recall_at_10": 0.25,
+      "recall_at_20": 0.25,
+      "mrr": 0.25,
+      "ndcg_at_10": 0.25,
+      "average_latency_ms": 0.8953750002547167,
+      "average_context_tokens": 531.5
+    },
+    "config": {
+      "queries": 12,
+      "recall_at_5": 0.08333333333333333,
+      "recall_at_10": 0.08333333333333333,
+      "recall_at_20": 0.08333333333333333,
+      "mrr": 0.016666666666666666,
+      "ndcg_at_10": 0.0322377339362118,
+      "average_latency_ms": 0.5406499991901607,
+      "average_context_tokens": 388.75
+    },
+    "exact_symbol": {
+      "queries": 12,
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "average_latency_ms": 36.0301166674617,
+      "average_context_tokens": 174.41666666666666
+    },
+    "multifile": {
+      "queries": 12,
+      "recall_at_5": 0.16666666666666666,
+      "recall_at_10": 0.2222222222222222,
+      "recall_at_20": 0.2222222222222222,
+      "mrr": 0.20833333333333334,
+      "ndcg_at_10": 0.19022244949485867,
+      "average_latency_ms": 0.8017583334852437,
+      "average_context_tokens": 551.5
+    },
+    "usage": {
+      "queries": 12,
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "average_latency_ms": 0.3049000000222198,
+      "average_context_tokens": 117.83333333333333
+    }
+  },
+  "by_repository": {
+    "go_api": {
+      "queries": 20,
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "average_latency_ms": 0.03649499994935468,
+      "average_context_tokens": 122.3
+    },
+    "python_service": {
+      "queries": 20,
+      "recall_at_5": 0.3,
+      "recall_at_10": 0.33333333333333337,
+      "recall_at_20": 0.33333333333333337,
+      "mrr": 0.28500000000000003,
+      "ndcg_at_10": 0.2834761100586423,
+      "average_latency_ms": 23.094215000128315,
+      "average_context_tokens": 814.15
+    },
+    "typescript_dashboard": {
+      "queries": 20,
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "average_latency_ms": 0.012970000170753337,
+      "average_context_tokens": 121.95
+    }
+  },
+  "queries": [
+    {
+      "id": "go-exact-01",
+      "repository": "go_api",
+      "type": "exact_symbol",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 0.3586000020732172,
+      "context_tokens": 119,
+      "candidate_count": 0,
+      "expected_files": [
+        "internal/auth/jwt.go"
+      ],
+      "retrieved_files_at_20": [],
+      "expected_symbols_found": []
+    },
+    {
+      "id": "go-exact-02",
+      "repository": "go_api",
+      "type": "exact_symbol",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 0.03859999924316071,
+      "context_tokens": 119,
+      "candidate_count": 0,
+      "expected_files": [
+        "internal/users/service.go"
+      ],
+      "retrieved_files_at_20": [],
+      "expected_symbols_found": []
+    },
+    {
+      "id": "go-exact-03",
+      "repository": "go_api",
+      "type": "exact_symbol",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 0.02300000051036477,
+      "context_tokens": 121,
+      "candidate_count": 0,
+      "expected_files": [
+        "internal/auth/middleware.go"
+      ],
+      "retrieved_files_at_20": [],
+      "expected_symbols_found": []
+    },
+    {
+      "id": "go-exact-04",
+      "repository": "go_api",
+      "type": "exact_symbol",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 0.019400002202019095,
+      "context_tokens": 120,
+      "candidate_count": 0,
+      "expected_files": [
+        "internal/config/auth.go"
+      ],
+      "retrieved_files_at_20": [],
+      "expected_symbols_found": []
+    },
+    {
+      "id": "go-usage-01",
+      "repository": "go_api",
+      "type": "usage",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 0.042499999835854396,
+      "context_tokens": 117,
+      "candidate_count": 0,
+      "expected_files": [
+        "internal/auth/jwt_test.go",
+        "internal/auth/middleware.go"
+      ],
+      "retrieved_files_at_20": []
+    },
+    {
+      "id": "go-usage-02",
+      "repository": "go_api",
+      "type": "usage",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 0.018300001102034003,
+      "context_tokens": 117,
+      "candidate_count": 0,
+      "expected_files": [
+        "internal/handlers/profile.go"
+      ],
+      "retrieved_files_at_20": []
+    },
+    {
+      "id": "go-usage-03",
+      "repository": "go_api",
+      "type": "usage",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 0.015699999494245276,
+      "context_tokens": 119,
+      "candidate_count": 0,
+      "expected_files": [
+        "internal/server/routes.go"
+      ],
+      "retrieved_files_at_20": []
+    },
+    {
+      "id": "go-usage-04",
+      "repository": "go_api",
+      "type": "usage",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 0.014500001270789653,
+      "context_tokens": 118,
+      "candidate_count": 0,
+      "expected_files": [
+        "internal/auth/jwt.go"
+      ],
+      "retrieved_files_at_20": []
+    },
+    {
+      "id": "go-concept-01",
+      "repository": "go_api",
+      "type": "conceptual",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 0.02300000051036477,
+      "context_tokens": 129,
+      "candidate_count": 0,
+      "expected_files": [
+        "internal/auth/jwt.go",
+        "internal/auth/middleware.go"
+      ],
+      "retrieved_files_at_20": []
+    },
+    {
+      "id": "go-concept-02",
+      "repository": "go_api",
+      "type": "conceptual",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 0.015400000847876072,
+      "context_tokens": 120,
+      "candidate_count": 0,
+      "expected_files": [
+        "internal/auth/jwt.go"
+      ],
+      "retrieved_files_at_20": []
+    },
+    {
+      "id": "go-concept-03",
+      "repository": "go_api",
+      "type": "conceptual",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 0.028699996619252488,
+      "context_tokens": 125,
+      "candidate_count": 0,
+      "expected_files": [
+        "internal/handlers/profile.go",
+        "internal/users/service.go"
+      ],
+      "retrieved_files_at_20": []
+    },
+    {
+      "id": "go-concept-04",
+      "repository": "go_api",
+      "type": "conceptual",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 0.019900002371286973,
+      "context_tokens": 124,
+      "candidate_count": 0,
+      "expected_files": [
+        "internal/auth/errors.go",
+        "internal/auth/middleware.go"
+      ],
+      "retrieved_files_at_20": []
+    },
+    {
+      "id": "go-config-01",
+      "repository": "go_api",
+      "type": "config",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 0.015899997379165143,
+      "context_tokens": 124,
+      "candidate_count": 0,
+      "expected_files": [
+        "internal/config/auth.go"
+      ],
+      "retrieved_files_at_20": []
+    },
+    {
+      "id": "go-config-02",
+      "repository": "go_api",
+      "type": "config",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 0.01309999788645655,
+      "context_tokens": 122,
+      "candidate_count": 0,
+      "expected_files": [
+        "internal/config/auth.go"
+      ],
+      "retrieved_files_at_20": []
+    },
+    {
+      "id": "go-config-03",
+      "repository": "go_api",
+      "type": "config",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 0.014099998224992305,
+      "context_tokens": 122,
+      "candidate_count": 0,
+      "expected_files": [
+        "internal/auth/jwt_test.go"
+      ],
+      "retrieved_files_at_20": []
+    },
+    {
+      "id": "go-config-04",
+      "repository": "go_api",
+      "type": "config",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 0.013599998055724427,
+      "context_tokens": 122,
+      "candidate_count": 0,
+      "expected_files": [
+        "internal/server/routes.go"
+      ],
+      "retrieved_files_at_20": []
+    },
+    {
+      "id": "go-multi-01",
+      "repository": "go_api",
+      "type": "multifile",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 0.013699998817173764,
+      "context_tokens": 129,
+      "candidate_count": 0,
+      "expected_files": [
+        "internal/auth/jwt.go",
+        "internal/auth/middleware.go",
+        "internal/server/routes.go"
+      ],
+      "retrieved_files_at_20": []
+    },
+    {
+      "id": "go-multi-02",
+      "repository": "go_api",
+      "type": "multifile",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 0.013299999409355223,
+      "context_tokens": 125,
+      "candidate_count": 0,
+      "expected_files": [
+        "internal/handlers/profile.go",
+        "internal/users/memory_repository.go",
+        "internal/users/service.go"
+      ],
+      "retrieved_files_at_20": []
+    },
+    {
+      "id": "go-multi-03",
+      "repository": "go_api",
+      "type": "multifile",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 0.013900000340072438,
+      "context_tokens": 127,
+      "candidate_count": 0,
+      "expected_files": [
+        "internal/auth/middleware.go",
+        "internal/config/auth.go",
+        "internal/server/routes.go"
+      ],
+      "retrieved_files_at_20": []
+    },
+    {
+      "id": "go-multi-04",
+      "repository": "go_api",
+      "type": "multifile",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 0.014700002793688327,
+      "context_tokens": 127,
+      "candidate_count": 0,
+      "expected_files": [
+        "internal/auth/errors.go",
+        "internal/auth/jwt.go",
+        "internal/auth/jwt_test.go"
+      ],
+      "retrieved_files_at_20": []
+    },
+    {
+      "id": "py-exact-01",
+      "repository": "python_service",
+      "type": "exact_symbol",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 426.7364000006637,
+      "context_tokens": 415,
+      "candidate_count": 2,
+      "expected_files": [
+        "src/auth/jwt.py"
+      ],
+      "retrieved_files_at_20": [
+        "src/auth/middleware.py",
+        "tests/test_auth.py"
+      ],
+      "expected_symbols_found": [
+        "validate_jwt"
+      ]
+    },
+    {
+      "id": "py-exact-02",
+      "repository": "python_service",
+      "type": "exact_symbol",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 2.35410000095726,
+      "context_tokens": 213,
+      "candidate_count": 1,
+      "expected_files": [
+        "src/users/service.py"
+      ],
+      "retrieved_files_at_20": [
+        "src/api/profile.py"
+      ],
+      "expected_symbols_found": [
+        "get_user_by_id"
+      ]
+    },
+    {
+      "id": "py-exact-03",
+      "repository": "python_service",
+      "type": "exact_symbol",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 1.6042000024754088,
+      "context_tokens": 389,
+      "candidate_count": 2,
+      "expected_files": [
+        "src/auth/middleware.py"
+      ],
+      "retrieved_files_at_20": [
+        "src/api/routes.py",
+        "tests/test_auth.py"
+      ],
+      "expected_symbols_found": [
+        "authenticate_request"
+      ]
+    },
+    {
+      "id": "py-exact-04",
+      "repository": "python_service",
+      "type": "exact_symbol",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 1.0932000004686415,
+      "context_tokens": 120,
+      "candidate_count": 0,
+      "expected_files": [
+        "src/users/repository.py"
+      ],
+      "retrieved_files_at_20": [],
+      "expected_symbols_found": [
+        "UserRepository"
+      ]
+    },
+    {
+      "id": "py-usage-01",
+      "repository": "python_service",
+      "type": "usage",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 0.7865000006859191,
+      "context_tokens": 117,
+      "candidate_count": 0,
+      "expected_files": [
+        "src/auth/middleware.py",
+        "tests/test_auth.py"
+      ],
+      "retrieved_files_at_20": []
+    },
+    {
+      "id": "py-usage-02",
+      "repository": "python_service",
+      "type": "usage",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 0.7389999991573859,
+      "context_tokens": 118,
+      "candidate_count": 0,
+      "expected_files": [
+        "src/api/profile.py"
+      ],
+      "retrieved_files_at_20": []
+    },
+    {
+      "id": "py-usage-03",
+      "repository": "python_service",
+      "type": "usage",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 0.9014999995997641,
+      "context_tokens": 119,
+      "candidate_count": 0,
+      "expected_files": [
+        "src/api/routes.py",
+        "tests/test_auth.py"
+      ],
+      "retrieved_files_at_20": []
+    },
+    {
+      "id": "py-usage-04",
+      "repository": "python_service",
+      "type": "usage",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 1.108700002077967,
+      "context_tokens": 118,
+      "candidate_count": 0,
+      "expected_files": [
+        "src/auth/jwt.py"
+      ],
+      "retrieved_files_at_20": []
+    },
+    {
+      "id": "py-concept-01",
+      "repository": "python_service",
+      "type": "conceptual",
+      "retrieval_mode": "current",
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "recall_at_20": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_10": 1.0,
+      "latency_ms": 4.864000002271496,
+      "context_tokens": 1748,
+      "candidate_count": 15,
+      "expected_files": [
+        "src/auth/jwt.py",
+        "src/auth/middleware.py"
+      ],
+      "retrieved_files_at_20": [
+        "src/auth/middleware.py",
+        "src/auth/jwt.py",
+        "src/fixtures/filler_00.py",
+        "src/api/profile.py",
+        "src/fixtures/filler_01.py",
+        "src/api/routes.py",
+        "src/auth/passwords.py",
+        "src/fixtures/filler_02.py"
+      ]
+    },
+    {
+      "id": "py-concept-02",
+      "repository": "python_service",
+      "type": "conceptual",
+      "retrieval_mode": "current",
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "recall_at_20": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_10": 1.0,
+      "latency_ms": 1.6211000001931097,
+      "context_tokens": 1143,
+      "candidate_count": 8,
+      "expected_files": [
+        "src/auth/jwt.py"
+      ],
+      "retrieved_files_at_20": [
+        "src/auth/jwt.py",
+        "src/api/profile.py",
+        "src/auth/middleware.py",
+        "src/api/routes.py"
+      ]
+    },
+    {
+      "id": "py-concept-03",
+      "repository": "python_service",
+      "type": "conceptual",
+      "retrieval_mode": "current",
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "recall_at_20": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_10": 1.0,
+      "latency_ms": 2.773600001091836,
+      "context_tokens": 1672,
+      "candidate_count": 15,
+      "expected_files": [
+        "src/api/profile.py",
+        "src/users/service.py"
+      ],
+      "retrieved_files_at_20": [
+        "src/api/profile.py",
+        "src/users/service.py",
+        "src/auth/jwt.py",
+        "src/fixtures/filler_00.py",
+        "src/fixtures/filler_01.py",
+        "src/auth/middleware.py",
+        "src/api/routes.py"
+      ]
+    },
+    {
+      "id": "py-concept-04",
+      "repository": "python_service",
+      "type": "conceptual",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 1.3568999966082629,
+      "context_tokens": 820,
+      "candidate_count": 5,
+      "expected_files": [
+        "src/auth/errors.py"
+      ],
+      "retrieved_files_at_20": [
+        "src/auth/jwt.py",
+        "src/auth/passwords.py",
+        "src/users/service.py"
+      ]
+    },
+    {
+      "id": "py-config-01",
+      "repository": "python_service",
+      "type": "config",
+      "retrieval_mode": "current",
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "recall_at_20": 1.0,
+      "mrr": 0.2,
+      "ndcg_at_10": 0.38685280723454163,
+      "latency_ms": 1.7626000008021947,
+      "context_tokens": 1372,
+      "candidate_count": 10,
+      "expected_files": [
+        "src/config/settings.py"
+      ],
+      "retrieved_files_at_20": [
+        "src/auth/middleware.py",
+        "src/api/profile.py",
+        "src/auth/jwt.py",
+        "src/api/routes.py",
+        "src/config/settings.py",
+        "tests/test_auth.py",
+        "src/auth/passwords.py"
+      ]
+    },
+    {
+      "id": "py-config-02",
+      "repository": "python_service",
+      "type": "config",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 2.195400000346126,
+      "context_tokens": 1450,
+      "candidate_count": 11,
+      "expected_files": [
+        "src/config/settings.py"
+      ],
+      "retrieved_files_at_20": [
+        "src/auth/jwt.py",
+        "src/api/profile.py",
+        "src/auth/middleware.py",
+        "src/api/routes.py",
+        "src/auth/passwords.py",
+        "src/users/service.py"
+      ]
+    },
+    {
+      "id": "py-config-03",
+      "repository": "python_service",
+      "type": "config",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 1.327300000411924,
+      "context_tokens": 511,
+      "candidate_count": 2,
+      "expected_files": [
+        "tests/test_auth.py"
+      ],
+      "retrieved_files_at_20": [
+        "src/auth/jwt.py"
+      ]
+    },
+    {
+      "id": "py-config-04",
+      "repository": "python_service",
+      "type": "config",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 1.1212999997951556,
+      "context_tokens": 352,
+      "candidate_count": 2,
+      "expected_files": [
+        "src/api/routes.py"
+      ],
+      "retrieved_files_at_20": [
+        "src/api/profile.py",
+        "src/auth/middleware.py"
+      ]
+    },
+    {
+      "id": "py-multi-01",
+      "repository": "python_service",
+      "type": "multifile",
+      "retrieval_mode": "current",
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "recall_at_20": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_10": 1.0,
+      "latency_ms": 2.575899998191744,
+      "context_tokens": 1323,
+      "candidate_count": 9,
+      "expected_files": [
+        "src/api/routes.py",
+        "src/auth/jwt.py",
+        "src/auth/middleware.py"
+      ],
+      "retrieved_files_at_20": [
+        "src/auth/middleware.py",
+        "src/auth/jwt.py",
+        "src/api/routes.py",
+        "src/api/profile.py",
+        "tests/test_auth.py",
+        "src/auth/passwords.py"
+      ]
+    },
+    {
+      "id": "py-multi-02",
+      "repository": "python_service",
+      "type": "multifile",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.6666666666666666,
+      "recall_at_10": 1.0,
+      "recall_at_20": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_10": 0.8194270280062366,
+      "latency_ms": 3.413200000068173,
+      "context_tokens": 1656,
+      "candidate_count": 13,
+      "expected_files": [
+        "src/api/profile.py",
+        "src/users/repository.py",
+        "src/users/service.py"
+      ],
+      "retrieved_files_at_20": [
+        "src/api/profile.py",
+        "src/auth/middleware.py",
+        "src/auth/jwt.py",
+        "src/users/service.py",
+        "src/api/routes.py",
+        "src/auth/passwords.py",
+        "tests/test_auth.py",
+        "src/users/repository.py"
+      ]
+    },
+    {
+      "id": "py-multi-03",
+      "repository": "python_service",
+      "type": "multifile",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 1.2834999979531858,
+      "context_tokens": 823,
+      "candidate_count": 5,
+      "expected_files": [
+        "src/api/routes.py",
+        "src/auth/middleware.py",
+        "src/config/settings.py"
+      ],
+      "retrieved_files_at_20": [
+        "src/auth/jwt.py",
+        "src/auth/passwords.py",
+        "src/users/service.py"
+      ]
+    },
+    {
+      "id": "py-multi-04",
+      "repository": "python_service",
+      "type": "multifile",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.3333333333333333,
+      "recall_at_10": 0.6666666666666666,
+      "recall_at_20": 0.6666666666666666,
+      "mrr": 0.5,
+      "ndcg_at_10": 0.4632423659320675,
+      "latency_ms": 2.265899998747045,
+      "context_tokens": 1804,
+      "candidate_count": 15,
+      "expected_files": [
+        "src/auth/errors.py",
+        "src/auth/jwt.py",
+        "tests/test_auth.py"
+      ],
+      "retrieved_files_at_20": [
+        "src/auth/middleware.py",
+        "src/auth/jwt.py",
+        "src/api/profile.py",
+        "src/fixtures/filler_00.py",
+        "src/users/service.py",
+        "src/auth/errors.py",
+        "src/api/routes.py",
+        "src/auth/passwords.py",
+        "src/fixtures/filler_01.py"
+      ]
+    },
+    {
+      "id": "ts-exact-01",
+      "repository": "typescript_dashboard",
+      "type": "exact_symbol",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 0.08560000060242601,
+      "context_tokens": 119,
+      "candidate_count": 0,
+      "expected_files": [
+        "src/auth/jwt.ts"
+      ],
+      "retrieved_files_at_20": [],
+      "expected_symbols_found": []
+    },
+    {
+      "id": "ts-exact-02",
+      "repository": "typescript_dashboard",
+      "type": "exact_symbol",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 0.023799999326001853,
+      "context_tokens": 119,
+      "candidate_count": 0,
+      "expected_files": [
+        "src/users/userService.ts"
+      ],
+      "retrieved_files_at_20": [],
+      "expected_symbols_found": []
+    },
+    {
+      "id": "ts-exact-03",
+      "repository": "typescript_dashboard",
+      "type": "exact_symbol",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 0.013199998647905886,
+      "context_tokens": 121,
+      "candidate_count": 0,
+      "expected_files": [
+        "src/auth/middleware.ts"
+      ],
+      "retrieved_files_at_20": [],
+      "expected_symbols_found": []
+    },
+    {
+      "id": "ts-exact-04",
+      "repository": "typescript_dashboard",
+      "type": "exact_symbol",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 0.011300002370262519,
+      "context_tokens": 118,
+      "candidate_count": 0,
+      "expected_files": [
+        "src/components/LoginForm.tsx"
+      ],
+      "retrieved_files_at_20": [],
+      "expected_symbols_found": []
+    },
+    {
+      "id": "ts-usage-01",
+      "repository": "typescript_dashboard",
+      "type": "usage",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 0.012599997717188671,
+      "context_tokens": 117,
+      "candidate_count": 0,
+      "expected_files": [
+        "src/auth/jwt.ts",
+        "src/hooks/useAuth.ts"
+      ],
+      "retrieved_files_at_20": []
+    },
+    {
+      "id": "ts-usage-02",
+      "repository": "typescript_dashboard",
+      "type": "usage",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 0.007300001016119495,
+      "context_tokens": 117,
+      "candidate_count": 0,
+      "expected_files": [
+        "src/routes/profile.ts"
+      ],
+      "retrieved_files_at_20": []
+    },
+    {
+      "id": "ts-usage-03",
+      "repository": "typescript_dashboard",
+      "type": "usage",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 0.00549999822396785,
+      "context_tokens": 119,
+      "candidate_count": 0,
+      "expected_files": [
+        "src/api/auth/route.ts",
+        "src/components/LoginForm.tsx"
+      ],
+      "retrieved_files_at_20": []
+    },
+    {
+      "id": "ts-usage-04",
+      "repository": "typescript_dashboard",
+      "type": "usage",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 0.00670000008540228,
+      "context_tokens": 118,
+      "candidate_count": 0,
+      "expected_files": [
+        "src/auth/jwt.ts"
+      ],
+      "retrieved_files_at_20": []
+    },
+    {
+      "id": "ts-concept-01",
+      "repository": "typescript_dashboard",
+      "type": "conceptual",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 0.016199999663513154,
+      "context_tokens": 126,
+      "candidate_count": 0,
+      "expected_files": [
+        "src/auth/jwt.ts",
+        "src/auth/middleware.ts"
+      ],
+      "retrieved_files_at_20": []
+    },
+    {
+      "id": "ts-concept-02",
+      "repository": "typescript_dashboard",
+      "type": "conceptual",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 0.009400002454640344,
+      "context_tokens": 121,
+      "candidate_count": 0,
+      "expected_files": [
+        "src/auth/jwt.ts"
+      ],
+      "retrieved_files_at_20": []
+    },
+    {
+      "id": "ts-concept-03",
+      "repository": "typescript_dashboard",
+      "type": "conceptual",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 0.008799997885944322,
+      "context_tokens": 123,
+      "candidate_count": 0,
+      "expected_files": [
+        "src/routes/profile.ts",
+        "src/users/userService.ts"
+      ],
+      "retrieved_files_at_20": []
+    },
+    {
+      "id": "ts-concept-04",
+      "repository": "typescript_dashboard",
+      "type": "conceptual",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 0.007500002539018169,
+      "context_tokens": 127,
+      "candidate_count": 0,
+      "expected_files": [
+        "src/auth/errors.ts"
+      ],
+      "retrieved_files_at_20": []
+    },
+    {
+      "id": "ts-config-01",
+      "repository": "typescript_dashboard",
+      "type": "config",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 0.005600002623395994,
+      "context_tokens": 123,
+      "candidate_count": 0,
+      "expected_files": [
+        "src/config/auth.ts"
+      ],
+      "retrieved_files_at_20": []
+    },
+    {
+      "id": "ts-config-02",
+      "repository": "typescript_dashboard",
+      "type": "config",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 0.005999998393235728,
+      "context_tokens": 121,
+      "candidate_count": 0,
+      "expected_files": [
+        "src/config/auth.ts"
+      ],
+      "retrieved_files_at_20": []
+    },
+    {
+      "id": "ts-config-03",
+      "repository": "typescript_dashboard",
+      "type": "config",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 0.006099999154685065,
+      "context_tokens": 122,
+      "candidate_count": 0,
+      "expected_files": [
+        "src/auth/auth.test.ts"
+      ],
+      "retrieved_files_at_20": []
+    },
+    {
+      "id": "ts-config-04",
+      "repository": "typescript_dashboard",
+      "type": "config",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 0.00679999720887281,
+      "context_tokens": 124,
+      "candidate_count": 0,
+      "expected_files": [
+        "src/api/auth/route.ts"
+      ],
+      "retrieved_files_at_20": []
+    },
+    {
+      "id": "ts-multi-01",
+      "repository": "typescript_dashboard",
+      "type": "multifile",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 0.006100002792663872,
+      "context_tokens": 128,
+      "candidate_count": 0,
+      "expected_files": [
+        "src/api/auth/route.ts",
+        "src/auth/jwt.ts",
+        "src/auth/middleware.ts"
+      ],
+      "retrieved_files_at_20": []
+    },
+    {
+      "id": "ts-multi-02",
+      "repository": "typescript_dashboard",
+      "type": "multifile",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 0.00790000194683671,
+      "context_tokens": 126,
+      "candidate_count": 0,
+      "expected_files": [
+        "src/routes/profile.ts",
+        "src/users/userService.ts"
+      ],
+      "retrieved_files_at_20": []
+    },
+    {
+      "id": "ts-multi-03",
+      "repository": "typescript_dashboard",
+      "type": "multifile",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 0.006500002200482413,
+      "context_tokens": 126,
+      "candidate_count": 0,
+      "expected_files": [
+        "src/api/auth/route.ts",
+        "src/auth/middleware.ts",
+        "src/config/auth.ts"
+      ],
+      "retrieved_files_at_20": []
+    },
+    {
+      "id": "ts-multi-04",
+      "repository": "typescript_dashboard",
+      "type": "multifile",
+      "retrieval_mode": "current",
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.0,
+      "recall_at_20": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_10": 0.0,
+      "latency_ms": 0.006499998562503606,
+      "context_tokens": 124,
+      "candidate_count": 0,
+      "expected_files": [
+        "src/auth/auth.test.ts",
+        "src/auth/errors.ts",
+        "src/auth/jwt.ts"
+      ],
+      "retrieved_files_at_20": []
+    }
+  ]
+}

@@ -2,7 +2,11 @@ import React, { useState } from "react";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { vscDarkPlus } from "react-syntax-highlighter/dist/esm/styles/prism";
 
-export const CodeBlock = ({ node, className, children, ...props }: any) => {
+type CodeBlockProps = React.ComponentPropsWithoutRef<"code"> & {
+  children?: React.ReactNode;
+};
+
+export const CodeBlock = ({ className, children, ...props }: CodeBlockProps) => {
   const [showPreview, setShowPreview] = useState(false);
   const match = /language-(\w+)/.exec(className || "");
   const isInline = !className && !String(children).includes("\n");
@@ -47,7 +51,7 @@ export const CodeBlock = ({ node, className, children, ...props }: any) => {
         </div>
       ) : (
         <SyntaxHighlighter
-          style={vscDarkPlus as any}
+          style={vscDarkPlus}
           language={lang}
           PreTag="div"
           customStyle={{ margin: 0, borderRadius: 0 }}

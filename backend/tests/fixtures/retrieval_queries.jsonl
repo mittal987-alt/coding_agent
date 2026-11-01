@@ -1,0 +1,60 @@
+{"id":"py-exact-01","repository":"python_service","type":"exact_symbol","query":"Where is validate_jwt defined?","expected_files":["src/auth/jwt.py"],"expected_symbols":["validate_jwt"]}
+{"id":"py-exact-02","repository":"python_service","type":"exact_symbol","query":"Where is get_user_by_id defined?","expected_files":["src/users/service.py"],"expected_symbols":["get_user_by_id"]}
+{"id":"py-exact-03","repository":"python_service","type":"exact_symbol","query":"Where is authenticate_request defined?","expected_files":["src/auth/middleware.py"],"expected_symbols":["authenticate_request"]}
+{"id":"py-exact-04","repository":"python_service","type":"exact_symbol","query":"Where is UserRepository defined?","expected_files":["src/users/repository.py"],"expected_symbols":["UserRepository"]}
+{"id":"py-usage-01","repository":"python_service","type":"usage","query":"Who calls validate_jwt?","expected_files":["src/auth/middleware.py","tests/test_auth.py"]}
+{"id":"py-usage-02","repository":"python_service","type":"usage","query":"Who calls get_user_by_id?","expected_files":["src/api/profile.py"]}
+{"id":"py-usage-03","repository":"python_service","type":"usage","query":"Who calls authenticate_request?","expected_files":["src/api/routes.py","tests/test_auth.py"]}
+{"id":"py-usage-04","repository":"python_service","type":"usage","query":"Who calls verify_signature?","expected_files":["src/auth/jwt.py"]}
+{"id":"py-concept-01","repository":"python_service","type":"conceptual","query":"Where do we validate a bearer JWT from the Authorization header?","expected_files":["src/auth/middleware.py","src/auth/jwt.py"]}
+{"id":"py-concept-02","repository":"python_service","type":"conceptual","query":"Where is the JWT HMAC signature checked?","expected_files":["src/auth/jwt.py"]}
+{"id":"py-concept-03","repository":"python_service","type":"conceptual","query":"Where does the profile endpoint fetch a user record?","expected_files":["src/api/profile.py","src/users/service.py"]}
+{"id":"py-concept-04","repository":"python_service","type":"conceptual","query":"Where are unauthorized and forbidden responses created?","expected_files":["src/auth/errors.py"]}
+{"id":"py-config-01","repository":"python_service","type":"config","query":"Where is JWT_SECRET read from the environment?","expected_files":["src/config/settings.py"]}
+{"id":"py-config-02","repository":"python_service","type":"config","query":"Find the JWT issuer and audience configuration.","expected_files":["src/config/settings.py"]}
+{"id":"py-config-03","repository":"python_service","type":"config","query":"Which tests cover invalid JWT signatures?","expected_files":["tests/test_auth.py"]}
+{"id":"py-config-04","repository":"python_service","type":"config","query":"Where are profile HTTP routes registered?","expected_files":["src/api/routes.py"]}
+{"id":"py-multi-01","repository":"python_service","type":"multifile","query":"Trace JWT authentication from route registration through middleware to token validation.","expected_files":["src/api/routes.py","src/auth/middleware.py","src/auth/jwt.py"]}
+{"id":"py-multi-02","repository":"python_service","type":"multifile","query":"Trace profile lookup from the endpoint to the user repository.","expected_files":["src/api/profile.py","src/users/service.py","src/users/repository.py"]}
+{"id":"py-multi-03","repository":"python_service","type":"multifile","query":"Show how JWT secret and issuer settings reach request authentication.","expected_files":["src/config/settings.py","src/api/routes.py","src/auth/middleware.py"]}
+{"id":"py-multi-04","repository":"python_service","type":"multifile","query":"Find token validation, its error handling, and the tests for bearer authentication.","expected_files":["src/auth/jwt.py","src/auth/errors.py","tests/test_auth.py"]}
+{"id":"ts-exact-01","repository":"typescript_dashboard","type":"exact_symbol","query":"Where is validateJwt defined?","expected_files":["src/auth/jwt.ts"],"expected_symbols":["validateJwt"]}
+{"id":"ts-exact-02","repository":"typescript_dashboard","type":"exact_symbol","query":"Where is getUserById defined?","expected_files":["src/users/userService.ts"],"expected_symbols":["getUserById"]}
+{"id":"ts-exact-03","repository":"typescript_dashboard","type":"exact_symbol","query":"Where is authenticateRequest defined?","expected_files":["src/auth/middleware.ts"],"expected_symbols":["authenticateRequest"]}
+{"id":"ts-exact-04","repository":"typescript_dashboard","type":"exact_symbol","query":"Where is LoginForm defined?","expected_files":["src/components/LoginForm.tsx"],"expected_symbols":["LoginForm"]}
+{"id":"ts-usage-01","repository":"typescript_dashboard","type":"usage","query":"Who calls validateJwt?","expected_files":["src/hooks/useAuth.ts","src/auth/jwt.ts"]}
+{"id":"ts-usage-02","repository":"typescript_dashboard","type":"usage","query":"Who calls getUserById?","expected_files":["src/routes/profile.ts"]}
+{"id":"ts-usage-03","repository":"typescript_dashboard","type":"usage","query":"Who calls authenticateRequest?","expected_files":["src/components/LoginForm.tsx","src/api/auth/route.ts"]}
+{"id":"ts-usage-04","repository":"typescript_dashboard","type":"usage","query":"Who calls verifySignature?","expected_files":["src/auth/jwt.ts"]}
+{"id":"ts-concept-01","repository":"typescript_dashboard","type":"conceptual","query":"Where do we validate a bearer JWT from the request header?","expected_files":["src/auth/middleware.ts","src/auth/jwt.ts"]}
+{"id":"ts-concept-02","repository":"typescript_dashboard","type":"conceptual","query":"Where is the token signature verified?","expected_files":["src/auth/jwt.ts"]}
+{"id":"ts-concept-03","repository":"typescript_dashboard","type":"conceptual","query":"Where does the profile route look up a user?","expected_files":["src/routes/profile.ts","src/users/userService.ts"]}
+{"id":"ts-concept-04","repository":"typescript_dashboard","type":"conceptual","query":"Where are unauthorized and forbidden HTTP responses returned?","expected_files":["src/auth/errors.ts"]}
+{"id":"ts-config-01","repository":"typescript_dashboard","type":"config","query":"Where is JWT_SECRET loaded from process.env?","expected_files":["src/config/auth.ts"]}
+{"id":"ts-config-02","repository":"typescript_dashboard","type":"config","query":"Find JWT issuer and audience settings.","expected_files":["src/config/auth.ts"]}
+{"id":"ts-config-03","repository":"typescript_dashboard","type":"config","query":"Which test covers JWT issuer validation?","expected_files":["src/auth/auth.test.ts"]}
+{"id":"ts-config-04","repository":"typescript_dashboard","type":"config","query":"Where is the authentication API route implemented?","expected_files":["src/api/auth/route.ts"]}
+{"id":"ts-multi-01","repository":"typescript_dashboard","type":"multifile","query":"Trace request authentication through middleware to JWT validation.","expected_files":["src/api/auth/route.ts","src/auth/middleware.ts","src/auth/jwt.ts"]}
+{"id":"ts-multi-02","repository":"typescript_dashboard","type":"multifile","query":"Trace profile lookup from the route to the user service.","expected_files":["src/routes/profile.ts","src/users/userService.ts"]}
+{"id":"ts-multi-03","repository":"typescript_dashboard","type":"multifile","query":"Show how JWT settings are used by request authentication.","expected_files":["src/config/auth.ts","src/api/auth/route.ts","src/auth/middleware.ts"]}
+{"id":"ts-multi-04","repository":"typescript_dashboard","type":"multifile","query":"Find JWT validation, auth errors, and their tests.","expected_files":["src/auth/jwt.ts","src/auth/errors.ts","src/auth/auth.test.ts"]}
+{"id":"go-exact-01","repository":"go_api","type":"exact_symbol","query":"Where is ValidateJWT defined?","expected_files":["internal/auth/jwt.go"],"expected_symbols":["ValidateJWT"]}
+{"id":"go-exact-02","repository":"go_api","type":"exact_symbol","query":"Where is GetUserByID defined?","expected_files":["internal/users/service.go"],"expected_symbols":["GetUserByID"]}
+{"id":"go-exact-03","repository":"go_api","type":"exact_symbol","query":"Where is AuthenticateRequest defined?","expected_files":["internal/auth/middleware.go"],"expected_symbols":["AuthenticateRequest"]}
+{"id":"go-exact-04","repository":"go_api","type":"exact_symbol","query":"Where is LoadAuthConfig defined?","expected_files":["internal/config/auth.go"],"expected_symbols":["LoadAuthConfig"]}
+{"id":"go-usage-01","repository":"go_api","type":"usage","query":"Who calls ValidateJWT?","expected_files":["internal/auth/middleware.go","internal/auth/jwt_test.go"]}
+{"id":"go-usage-02","repository":"go_api","type":"usage","query":"Who calls GetUserByID?","expected_files":["internal/handlers/profile.go"]}
+{"id":"go-usage-03","repository":"go_api","type":"usage","query":"Who calls AuthenticateRequest?","expected_files":["internal/server/routes.go"]}
+{"id":"go-usage-04","repository":"go_api","type":"usage","query":"Who calls VerifySignature?","expected_files":["internal/auth/jwt.go"]}
+{"id":"go-concept-01","repository":"go_api","type":"conceptual","query":"Where do we validate a bearer token from the HTTP authorization header?","expected_files":["internal/auth/middleware.go","internal/auth/jwt.go"]}
+{"id":"go-concept-02","repository":"go_api","type":"conceptual","query":"Where is the JWT signature checked?","expected_files":["internal/auth/jwt.go"]}
+{"id":"go-concept-03","repository":"go_api","type":"conceptual","query":"Where does the profile handler fetch the user record?","expected_files":["internal/handlers/profile.go","internal/users/service.go"]}
+{"id":"go-concept-04","repository":"go_api","type":"conceptual","query":"Where are bearer authentication errors declared?","expected_files":["internal/auth/errors.go","internal/auth/middleware.go"]}
+{"id":"go-config-01","repository":"go_api","type":"config","query":"Where is JWT_SECRET loaded from the environment?","expected_files":["internal/config/auth.go"]}
+{"id":"go-config-02","repository":"go_api","type":"config","query":"Find JWT issuer and audience configuration.","expected_files":["internal/config/auth.go"]}
+{"id":"go-config-03","repository":"go_api","type":"config","query":"Which test covers JWT issuer validation?","expected_files":["internal/auth/jwt_test.go"]}
+{"id":"go-config-04","repository":"go_api","type":"config","query":"Where are server request routes registered?","expected_files":["internal/server/routes.go"]}
+{"id":"go-multi-01","repository":"go_api","type":"multifile","query":"Trace route setup through authentication middleware to JWT validation.","expected_files":["internal/server/routes.go","internal/auth/middleware.go","internal/auth/jwt.go"]}
+{"id":"go-multi-02","repository":"go_api","type":"multifile","query":"Trace profile lookup from handler to user repository.","expected_files":["internal/handlers/profile.go","internal/users/service.go","internal/users/memory_repository.go"]}
+{"id":"go-multi-03","repository":"go_api","type":"multifile","query":"Show how JWT configuration is loaded and used by the server.","expected_files":["internal/config/auth.go","internal/server/routes.go","internal/auth/middleware.go"]}
+{"id":"go-multi-04","repository":"go_api","type":"multifile","query":"Find token validation, auth error handling, and related tests.","expected_files":["internal/auth/jwt.go","internal/auth/errors.go","internal/auth/jwt_test.go"]}

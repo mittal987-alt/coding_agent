@@ -104,7 +104,7 @@ export interface WorkflowStreamState {
 
 export function useWorkflowStream(
   workflowId: string | null,
-  apiBase: string = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080/api/v1"
+  apiBase: string = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1"
 ): WorkflowStreamState {
   const [nodes, setNodes] = useState<LangGraphNode[]>(DEFAULT_PIPELINE_NODES);
   const [hitlPending, setHitlPending] = useState(false);
@@ -270,7 +270,7 @@ export async function sendHitlAction(
   workflowId: string,
   action: "approve" | "reject",
   comment: string = "",
-  apiBase: string = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080/api/v1"
+  apiBase: string = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1"
 ): Promise<{ success: boolean; message: string }> {
   const body =
     action === "approve"

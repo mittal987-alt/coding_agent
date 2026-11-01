@@ -1202,6 +1202,7 @@ def run_project(
     session = terminal_manager.create(
         cwd=str(project_root),
         project_name=project.name,
+        env_vars=project.env_vars or {},
     )
 
     # Give the shell a moment to finish its init sequence before injecting
@@ -1296,38 +1297,6 @@ async def index_project(
         data={"chunks_indexed": count},
     )
 
-
-# ---------------------------------------------------------------------------
-# Run project
-# ---------------------------------------------------------------------------
-
-@router.post("/{project_id}/run", response_model=ApiResponse)
-def run_project(
-    project_id: str,
-    service: ProjectService = Depends(get_project_service),
-):
-    """Detect and run the project's start command in a PTY terminal session."""
-    from app.terminal.manager import terminal_manager
-
-    project = service.get_project(project_id)
-    if project is None:
-        raise HTTPException(status_code=404, detail="Project not found.")
-
-    repo_path = storage.repository_path(project.id)
-    label, command, project_root = _detect_run_command(repo_path)
-
-    session = terminal_manager.create(
-        cwd=str(project_root),
-        project_name=project.name,
-        env_vars=project.env_vars or {},
-    )
-    session.write(f"{command}\r\n")
-
-    return ApiResponse(
-        success=True,
-        message=f"Running: {command}",
-        data={"run_id": session.id, "command": command, "label": label},
-    )
 
 
 # ---------------------------------------------------------------------------

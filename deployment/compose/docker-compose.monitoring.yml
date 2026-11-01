@@ -1,6 +1,4 @@
 # docker-compose.monitoring.yml
-version: "3.9"
-
 name: ai-monitoring
 
 services:

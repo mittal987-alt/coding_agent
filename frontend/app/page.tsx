@@ -387,7 +387,7 @@ export default function Home() {
                   ={" "}
 
                   <span className="text-green-400">
-                    "my-project"
+                    &quot;my-project&quot;
                   </span>
 
                 </div>

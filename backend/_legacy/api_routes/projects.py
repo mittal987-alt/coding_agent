@@ -1453,8 +1453,14 @@ async def project_chat_stream(
                     ) as resp:
                         if resp.status_code != 200:
                             err_text = await resp.aread()
-                            Path("C:/projects/coding_assistaant/backend/chat_error.log").write_text(f"Mistral API Error {resp.status_code}: {err_text.decode(errors='ignore')}")
-                            yield f"data: {_json.dumps({'type': 'error', 'message': f'Mistral API Error {resp.status_code}: {err_text.decode(errors=\"ignore\")}'})}\n\n"
+                            error_message = (
+                                f"Mistral API Error {resp.status_code}: "
+                                f"{err_text.decode(errors='ignore')}"
+                            )
+                            Path("chat_error.log").write_text(error_message)
+                            yield (
+                                f"data: {_json.dumps({'type': 'error', 'message': error_message})}\n\n"
+                            )
                             return
                         async for line in resp.aiter_lines():
                             if not line.startswith("data: "):
@@ -1488,7 +1494,13 @@ async def project_chat_stream(
                     ) as resp:
                         if resp.status_code != 200:
                             err_text = await resp.aread()
-                            yield f"data: {_json.dumps({'type': 'error', 'message': f'OpenAI API Error {resp.status_code}: {err_text.decode(errors=\"ignore\")}'})}\n\n"
+                            error_message = (
+                                f"OpenAI API Error {resp.status_code}: "
+                                f"{err_text.decode(errors='ignore')}"
+                            )
+                            yield (
+                                f"data: {_json.dumps({'type': 'error', 'message': error_message})}\n\n"
+                            )
                             return
                         async for line in resp.aiter_lines():
                             if not line.startswith("data: "):
@@ -1527,7 +1539,13 @@ async def project_chat_stream(
                     ) as resp:
                         if resp.status_code != 200:
                             err_text = await resp.aread()
-                            yield f"data: {_json.dumps({'type': 'error', 'message': f'Anthropic API Error {resp.status_code}: {err_text.decode(errors=\"ignore\")}'})}\n\n"
+                            error_message = (
+                                f"Anthropic API Error {resp.status_code}: "
+                                f"{err_text.decode(errors='ignore')}"
+                            )
+                            yield (
+                                f"data: {_json.dumps({'type': 'error', 'message': error_message})}\n\n"
+                            )
                             return
                         async for line in resp.aiter_lines():
                             if not line.startswith("data: "):

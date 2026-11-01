@@ -8,6 +8,9 @@ from app.bootstrap.container import container
 from app.api.v1.router import api_router
 from app.core.constant import API_PREFIX
 from app.terminal.websocket import router as terminal_ws_router
+from app.api.v1.health import live as liveness_probe
+from app.api.v1.health import ready as readiness_probe
+from datetime import UTC, datetime
 
 app = FastAPI(
     title=container.settings.APP_NAME,
@@ -43,14 +46,26 @@ async def root():
 
 
 @app.get("/health")
-@app.get("/health/ready")
-@app.get("/health/live")
-@app.get("/health/startup")
 async def health_root():
     return {
-        "status": "ok",
-        "message": "Backend Running",
+        "status": "healthy",
+        "timestamp": datetime.now(UTC).isoformat(),
+        "version": container.settings.APP_VERSION,
     }
+
+
+@app.get("/health/live")
+@app.get("/live")
+async def live_root():
+    return await liveness_probe()
+
+
+@app.get("/health/ready")
+@app.get("/ready")
+@app.get("/health/startup")
+@app.get("/startup")
+async def ready_root():
+    return await readiness_probe()
 
 
 if __name__ == "__main__":
