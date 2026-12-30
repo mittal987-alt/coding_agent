@@ -61,6 +61,10 @@ class ScannerManager:
             if not file.is_file():
                 continue
 
+
+
+            
+
             relative_path = file.relative_to(repository_path)
 
             if any(
