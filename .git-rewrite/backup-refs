@@ -1,0 +1,16 @@
+8c4c52a23b2ab86849d52ddbe8b1bfde1fee302c commit	refs/agents/2e8cca2c-a457-4b8d-b237-6b79f95ed329/checkpoints/turn/0
+a32fa248f3a9f460ecd87a404f2720241add8d6a commit	refs/agents/2e8cca2c-a457-4b8d-b237-6b79f95ed329/checkpoints/turn/1
+28a2084fbd273e5c717ac5ec215b87cfd8a5ae6d commit	refs/agents/2e8cca2c-a457-4b8d-b237-6b79f95ed329/checkpoints/turn/2
+1581a52499edd7066c4e8cd5d9fa0baef2d4d790 commit	refs/agents/2e8cca2c-a457-4b8d-b237-6b79f95ed329/checkpoints/turn/3
+6481a5c07d83de65aa246c12bc82c27349010a1a commit	refs/agents/c35bbbef-e9b8-47fe-87bb-e9121c75f531/checkpoints/turn/0
+e07a6303e23ffdad970cacd4e0cd317a28c8c11c commit	refs/agents/c35bbbef-e9b8-47fe-87bb-e9121c75f531/checkpoints/turn/1
+fc89191d7959a0bd896e882220380891d6ad5a0c commit	refs/agents/c35bbbef-e9b8-47fe-87bb-e9121c75f531/checkpoints/turn/2
+22e52ea90fcd827de2a55ee057558199fe3ee0d5 commit	refs/agents/c35bbbef-e9b8-47fe-87bb-e9121c75f531/checkpoints/turn/3
+3aacb1699f3ddee101d86009157d7966f578e051 commit	refs/heads/main
+8eff15505d4048964c0e39fa4645fd5206a93485 commit	refs/heads/phase-0-cleanup
+523a6a9da33af70b1ba63dffce25f212c942d786 commit	refs/heads/phase-1-boot
+9ce82b4d272fab45eb8d215ce753d5981a2f5ea3 commit	refs/heads/phase-2-pipeline
+f94863f14747440b082109f94f52ab7689890a1d commit	refs/heads/phase-3-agent-loop
+70ea2f04bf30634c5b27c5a72cd5c52c1b0ed377 commit	refs/heads/phase-5-context
+30cbf0c3ffd516adcfe78272d4cb7fbf374bb9f9 commit	refs/remotes/origin/main
+123e92c0d774eb47ef970db86fdeee8e77dcf6b4 commit	refs/stash

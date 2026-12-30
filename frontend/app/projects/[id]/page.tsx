@@ -102,7 +102,6 @@ export default function WorkspacePage() {
 
   useEffect(() => {
     applyColorTheme(theme, getSavedTheme().accent);
-    monacoRef.current?.editor.setTheme(theme === "dark" ? "vs-dark" : "light");
   }, [theme]);
 
   useEffect(() => {
