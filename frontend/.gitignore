@@ -12,7 +12,10 @@
 backend/storage/projects/
 # testing
 /coverage
-
+deployment/kubernetes/secrets.yaml
+.env
+.env.*
+!.env.example
 # next.js
 /.next/
 /out/
