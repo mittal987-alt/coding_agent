@@ -1,22 +1,25 @@
 "use client";
 
-import React, { useEffect, useRef, useState, useCallback, useLayoutEffect } from "react";
-import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, Loader2, MessageSquare, Terminal, FileCode, Play, Folder, Settings, Send, PanelLeft, PanelRight, PanelBottom, Save, GitBranch, Search, FilePlus, FolderPlus, Trash2, Edit3, Brain, Zap, Circle, X, Sun, Moon, BarChart3, Database, Command, History as HistoryIcon, RotateCcw, Sparkles, AlertCircle, CheckCircle2, SplitSquareHorizontal, Mic, FlaskConical, ShieldCheck, ShieldAlert, ShieldX } from "lucide-react";
+import React, { useEffect, useRef, useState, useCallback } from "react";
+import { useParams } from "next/navigation";
+import { ArrowLeft, Loader2, MessageSquare, Terminal, FileCode, Play, Folder, Settings, Send, PanelLeft, PanelRight, PanelBottom, Save, GitBranch, Search, FilePlus, FolderPlus, Trash2, Edit3, Brain, X, History as HistoryIcon, Sparkles, AlertCircle, CheckCircle2, SplitSquareHorizontal, Mic, FlaskConical, ShieldCheck, ShieldAlert, ShieldX } from "lucide-react";
 import { ProjectService, Project } from "@/services/projects";
-import { apiBaseUrl } from "@/lib/api";
+import { apiBaseUrl, authFetch } from "@/lib/api";
+import { getAuthToken } from "@/lib/auth";
+import { applyColorTheme, getSavedTheme } from "@/lib/theme";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
-import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
-import { vscDarkPlus } from "react-syntax-highlighter/dist/esm/styles/prism";
 import remarkGfm from "remark-gfm";
-import Editor, { useMonaco } from "@monaco-editor/react";
+import Editor from "@monaco-editor/react";
 import type * as Monaco from "monaco-editor";
 import { useDropzone } from "react-dropzone";
 import dynamic from "next/dynamic";
 import { useToast } from "@/components/ToastProvider";
 import OnboardingWizard from "@/components/OnboardingWizard";
 import ProjectDashboardModal from "@/components/ProjectDashboardModal";
+import GraphVisualizer from "@/components/GraphVisualizer";
+import { SnapshotsModal } from "@/components/SnapshotsModal";
+import AgentMemoryPanel from "@/components/AgentMemoryPanel";
 import CommandPalette from "@/components/CommandPalette";
 import {
   Panel,
@@ -25,7 +28,6 @@ import {
   ImperativePanelHandle,
 } from "react-resizable-panels";
 import { ProjectSettingsModal } from "@/components/ProjectSettingsModal";
-import { SearchModal } from "@/components/SearchModal";
 import { KeyboardShortcutsModal } from "@/components/KeyboardShortcutsModal";
 import GitPanel from "@/components/GitPanel";
 import SearchPanel from "@/components/SearchPanel";
@@ -44,7 +46,6 @@ import { CodeBlock } from "./components/CodeBlock";
 import { FileNodeItem } from "./components/FileNodeItem";
 import { 
   Message, 
-  FileStatus, 
   FileNode, 
   TerminalSession, 
   ContextMenuState 
@@ -54,10 +55,7 @@ import {
   normalizePath, 
   applyGitStatus, 
   getLanguageFromPath, 
-  getFileNameFromPath, 
   getTabLabel, 
-  statusColor, 
-  statusLetter, 
   flattenPaths 
 } from "./components/utils";
 
@@ -91,22 +89,38 @@ function shouldSkipFile(relativePath: string): boolean {
 
 export default function WorkspacePage() {
   const params = useParams();
-  const router = useRouter();
   const projectId = params.id as string;
   const { success, error, info } = useToast();
 
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [theme, setTheme] = useState<"dark" | "light">(() => getSavedTheme().mode);
 
   useEffect(() => {
-    if (theme === "dark") {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
+    if (!getAuthToken()) {
+      window.location.href = "/login";
     }
+  }, []);
+
+  useEffect(() => {
+    applyColorTheme(theme, getSavedTheme().accent);
+    monacoRef.current?.editor.setTheme(theme === "dark" ? "vs-dark" : "light");
+  }, [theme]);
+
+  useEffect(() => {
+    const onThemeChange = (e: Event) => {
+      const detail = (e as CustomEvent<{ mode: "dark" | "light" }>).detail;
+      if (detail?.mode && detail.mode !== theme) {
+        setTheme(detail.mode);
+      }
+    };
+    window.addEventListener("app-theme-changed", onThemeChange);
+    return () => window.removeEventListener("app-theme-changed", onThemeChange);
   }, [theme]);
 
   const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
   const [isDashboardOpen, setIsDashboardOpen] = useState(false);
+  const [isGraphOpen, setIsGraphOpen] = useState(false);
+  const [isSnapshotsOpen, setIsSnapshotsOpen] = useState(false);
+  const [isMemoryOpen, setIsMemoryOpen] = useState(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
 
   const [project, setProject] = useState<Project | null>(null);
@@ -144,6 +158,7 @@ export default function WorkspacePage() {
 
   const [fileContents, setFileContents] = useState<Record<string, string>>({});
   const [fileTree, setFileTree] = useState<FileNode[]>([]);
+  const [expandedFolders, setExpandedFolders] = useState<Set<string>>(new Set());
   const [isLoadingFiles, setIsLoadingFiles] = useState(false);
 
   const [terminals, setTerminals] = useState<TerminalSession[]>([]);
@@ -179,7 +194,7 @@ export default function WorkspacePage() {
   const [isRepoCollapsed, setIsRepoCollapsed] = useState(false);
   const [isTerminalCollapsed, setIsTerminalCollapsed] = useState(false);
   const [isSavingFile, setIsSavingFile] = useState(false);
-  const [fileSaveMsg, setFileSaveMsg] = useState<string | null>(null);
+  const [fileSaveMsg] = useState<string | null>(null);
   const chatEndRef = useRef<HTMLDivElement>(null);
 
   // Right panel tab: "files" | "git" | "search"
@@ -213,7 +228,7 @@ export default function WorkspacePage() {
 
   const refreshFileTree = useCallback(async () => {
     try {
-      const res = await fetch(`${apiBaseUrl}/projects/${projectId}/files`);
+      const res = await authFetch(`${apiBaseUrl}/projects/${projectId}/files`);
       const json = await res.json();
       if (json.success) {
         setFileTree(json.data || []);
@@ -232,7 +247,7 @@ export default function WorkspacePage() {
     const relativePaths: string[] = [];
     let uploadCount = 0;
     
-    acceptedFiles.forEach((file: any) => {
+    acceptedFiles.forEach((file: File & { path?: string }) => {
       // use path from react-dropzone if available, fallback to filename
       let relPath = file.path ? file.path.replace(/^\//, "") : file.name;
       // Normalize backslashes to forward slashes and remove leading slash
@@ -262,7 +277,7 @@ export default function WorkspacePage() {
     formData.append("paths", JSON.stringify(relativePaths));
 
     try {
-      const res = await fetch(`${apiBaseUrl}/projects/${projectId}/upload-folder`, {
+      const res = await authFetch(`${apiBaseUrl}/projects/${projectId}/upload-folder`, {
         method: "POST",
         body: formData,
       });
@@ -279,7 +294,7 @@ export default function WorkspacePage() {
     } finally {
       setIsUploading(false);
     }
-  }, [projectId, refreshFileTree]);
+  }, [projectId, refreshFileTree, error, success]);
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
@@ -315,21 +330,18 @@ export default function WorkspacePage() {
     };
   }, [contextMenu]);
 
-  const handleContextMenu = useCallback(
-    (e: React.MouseEvent, node: FileNode) => {
-      e.preventDefault();
-      e.stopPropagation();
-      setContextMenu({ x: e.clientX, y: e.clientY, node });
-    },
-    []
-  );
+  const handleContextMenu = (e: React.MouseEvent, node: FileNode) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setContextMenu({ x: e.clientX, y: e.clientY, node });
+  };
 
   const handleFileActionSubmit = async () => {
     if (!fileActionModal.type) return;
 
     if (fileActionModal.type === "delete") {
       try {
-        await fetch(
+        await authFetch(
           `${apiBaseUrl}/projects/${projectId}/files/delete?path=${encodeURIComponent(fileActionModal.path)}`,
           { method: "DELETE" }
         );
@@ -352,7 +364,7 @@ export default function WorkspacePage() {
       const parentDir = parts.join("/");
       const newPath = parentDir ? `${parentDir}/${fileInputName.trim()}` : fileInputName.trim();
       try {
-        await fetch(`${apiBaseUrl}/projects/${projectId}/files/rename`, {
+        await authFetch(`${apiBaseUrl}/projects/${projectId}/files/rename`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ old_path: fileActionModal.path, new_path: newPath }),
@@ -375,12 +387,22 @@ export default function WorkspacePage() {
       : fileInputName.trim();
 
     try {
-      await fetch(`${apiBaseUrl}/projects/${projectId}/files/create`, {
+      await authFetch(`${apiBaseUrl}/projects/${projectId}/files/create`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ path: targetRel, is_directory: isDir }),
       });
-      refreshFileTree();
+      // Expand all ancestor folders (and the new folder itself) so it's immediately visible
+      setExpandedFolders((prev) => {
+        const next = new Set(prev);
+        const parts = targetRel.split("/").filter(Boolean);
+        const limit = isDir ? parts.length : parts.length - 1;
+        for (let i = 1; i <= limit; i++) {
+          next.add(parts.slice(0, i).join("/"));
+        }
+        return next;
+      });
+      await refreshFileTree();
       if (!isDir) handleFileClick(targetRel);
     } catch (err) {
       console.error("Create failed", err);
@@ -417,25 +439,28 @@ export default function WorkspacePage() {
   // Load chat history
   useEffect(() => {
     if (!projectId) return;
-    try {
-      const saved = localStorage.getItem(`chat-history-${projectId}`);
-      if (saved) {
-        setMessages(JSON.parse(saved));
-      } else {
+    const timer = setTimeout(() => {
+      try {
+        const saved = localStorage.getItem(`chat-history-${projectId}`);
+        if (saved) {
+          setMessages(JSON.parse(saved));
+        } else {
+          setMessages([{
+            id: "1",
+            role: "assistant",
+            content: "Hello! I am your autonomous AI agent. How can I help you today?",
+          }]);
+        }
+      } catch {
         setMessages([{
           id: "1",
           role: "assistant",
           content: "Hello! I am your autonomous AI agent. How can I help you today?",
         }]);
       }
-    } catch {
-      setMessages([{
-        id: "1",
-        role: "assistant",
-        content: "Hello! I am your autonomous AI agent. How can I help you today?",
-      }]);
-    }
-    setHasLoadedMessages(true);
+      setHasLoadedMessages(true);
+    }, 0);
+    return () => clearTimeout(timer);
   }, [projectId]);
 
   // Save chat history
@@ -467,7 +492,7 @@ export default function WorkspacePage() {
     if (content === undefined) return;
     setIsSavingFile(true);
     try {
-      await fetch(
+      await authFetch(
         `${apiBaseUrl}/projects/${projectId}/files/content?path=${encodeURIComponent(selectedFile)}`,
         {
           method: "PUT",
@@ -484,7 +509,7 @@ export default function WorkspacePage() {
     } finally {
       setIsSavingFile(false);
     }
-  }, [selectedFile, fileContents, projectId]);
+  }, [selectedFile, fileContents, projectId, error, success, setDirtyTabs]);
 
   // Feature 7: Run the project's detected dev/build/test command.
   // The backend spawns a PTY session with the command already injected,
@@ -518,9 +543,10 @@ export default function WorkspacePage() {
       });
 
       success(`Running: ${result.command}`);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Run failed:", err);
-      error(err?.response?.data?.detail || "Failed to start run.");
+      const detail = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail;
+      error(detail || "Failed to start run.");
     } finally {
       setIsRunning(false);
     }
@@ -532,13 +558,53 @@ export default function WorkspacePage() {
     try {
       const result = await ProjectService.indexProject(projectId);
       success(`Indexed ${result.chunks_indexed} chunks for AI search.`);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Indexing failed:", err);
-      error(err?.response?.data?.detail || "Failed to index project.");
+      const detail = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail;
+      error(detail || "Failed to index project.");
     } finally {
       setIsIndexing(false);
     }
   };
+
+  const createTerminal = useCallback(async () => {
+    try {
+      const res = await authFetch(
+        `${apiBaseUrl}/terminal/projects/${projectId}`,
+        { method: "POST" }
+      );
+
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+      const json = await res.json();
+      const sessionId: string = json.session_id;
+
+      // Auto-expand the terminal panel when the first terminal is opened
+      const panel = terminalPanelRef.current;
+      if (panel?.isCollapsed()) panel.expand();
+
+      // Persist session ids in sessionStorage so they survive hot-reloads
+      const storageKey = `terminal-sessions-${projectId}`;
+      try {
+        const existing: string[] = JSON.parse(sessionStorage.getItem(storageKey) || "[]");
+        sessionStorage.setItem(storageKey, JSON.stringify([...existing, sessionId]));
+      } catch { /* ignore storage errors */ }
+
+      setTerminals((prev) => {
+        const newTerminal: TerminalSession = {
+          id: `t-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          label: `Terminal ${prev.length + 1}`,
+          panes: [{ id: `p-${Date.now()}`, sessionId }],
+        };
+        setActiveTerminalId(newTerminal.id);
+        setFocusedSessionId(sessionId);
+        return [...prev, newTerminal];
+      });
+    } catch (err) {
+      console.error("Failed to create terminal", err);
+      error("Failed to start terminal. Is the backend running?");
+    }
+  }, [projectId, error]);
 
   // Keyboard shortcuts: Ctrl+S save | Ctrl+P file finder | Ctrl+Shift+F search | ? help
   useEffect(() => {
@@ -596,50 +662,11 @@ export default function WorkspacePage() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [saveCurrentFile, toggleChatPanel, toggleRepoPanel, toggleTerminalPanel]);
-
-  const createTerminal = async () => {
-    try {
-      const res = await fetch(
-        `${apiBaseUrl}/terminal/projects/${projectId}`,
-        { method: "POST" }
-      );
-
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-      const json = await res.json();
-      const sessionId: string = json.session_id;
-
-      // Auto-expand the terminal panel when the first terminal is opened
-      const panel = terminalPanelRef.current;
-      if (panel?.isCollapsed()) panel.expand();
-
-      // Persist session ids in sessionStorage so they survive hot-reloads
-      const storageKey = `terminal-sessions-${projectId}`;
-      try {
-        const existing: string[] = JSON.parse(sessionStorage.getItem(storageKey) || "[]");
-        sessionStorage.setItem(storageKey, JSON.stringify([...existing, sessionId]));
-      } catch { /* ignore storage errors */ }
-
-      setTerminals((prev) => {
-        const newTerminal: TerminalSession = {
-          id: `t-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-          label: `Terminal ${prev.length + 1}`,
-          panes: [{ id: `p-${Date.now()}`, sessionId }],
-        };
-        setActiveTerminalId(newTerminal.id);
-        setFocusedSessionId(sessionId);
-        return [...prev, newTerminal];
-      });
-    } catch (err) {
-      console.error("Failed to create terminal", err);
-      error("Failed to start terminal. Is the backend running?");
-    }
-  };
+  }, [saveCurrentFile, toggleChatPanel, toggleRepoPanel, toggleTerminalPanel, createTerminal]);
 
   const replaceTerminalSession = async (tabId: string, paneId: string) => {
     try {
-      const res = await fetch(
+      const res = await authFetch(
         `${apiBaseUrl}/terminal/projects/${projectId}`,
         { method: "POST" }
       );
@@ -736,7 +763,7 @@ export default function WorkspacePage() {
         return;
       }
 
-      const res = await fetch(
+      const res = await authFetch(
         `${apiBaseUrl}/terminal/projects/${projectId}`,
         { method: "POST" }
       );
@@ -830,7 +857,7 @@ export default function WorkspacePage() {
 
     const userContent = text;
     const newUserMsg: Message = {
-      id: Date.now().toString(),
+      id: crypto.randomUUID(),
       role: "user",
       content: userContent,
       images: chatImages.length > 0 ? [...chatImages] : undefined,
@@ -841,7 +868,7 @@ export default function WorkspacePage() {
     setChatImages([]);
     setIsTyping(true);
 
-    const aiMsgId = (Date.now() + 1).toString();
+    const aiMsgId = crypto.randomUUID();
     setMessages((prev) => [
       ...prev,
       { id: aiMsgId, role: "assistant", content: "", activities: [] },
@@ -864,7 +891,7 @@ export default function WorkspacePage() {
 
       abortControllerRef.current = new AbortController();
 
-      const res = await fetch(`${apiBaseUrl}/projects/${projectId}/chat/stream`, {
+      const res = await authFetch(`${apiBaseUrl}/projects/${projectId}/chat/stream`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         signal: abortControllerRef.current.signal,
@@ -986,16 +1013,16 @@ export default function WorkspacePage() {
           }
         }
       }
-    } catch (error: any) {
-      if (error.name === "AbortError") {
+    } catch (err: unknown) {
+      if (err instanceof Error && err.name === "AbortError") {
         console.log("Chat generation stopped by user");
         return;
       }
-      console.error("Failed to fetch from LLM API:", error);
+      console.error("Failed to fetch from LLM API:", err);
       const errorMsg: Message = {
-        id: Date.now().toString(),
+        id: crypto.randomUUID(),
         role: "assistant",
-        content: `**Error:** Failed to connect to backend LLM API. Please ensure your backend is running at \`http://localhost:8000\` and you have valid API keys configured.`,
+        content: `**Error:** Failed to connect to backend LLM API. Please ensure your backend is running at \`${apiBaseUrl}\` and you have valid API keys configured.`,
       };
       setMessages((prev) => [...prev, errorMsg]);
     } finally {
@@ -1010,8 +1037,20 @@ export default function WorkspacePage() {
       return;
     }
     
-    // @ts-ignore
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    type SpeechRecognitionCtor = new () => {
+      continuous: boolean;
+      interimResults: boolean;
+      onstart: (() => void) | null;
+      onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+      onerror: ((event: { error: string }) => void) | null;
+      onend: (() => void) | null;
+      start: () => void;
+    };
+    const win = window as Window & {
+      SpeechRecognition?: SpeechRecognitionCtor;
+      webkitSpeechRecognition?: SpeechRecognitionCtor;
+    };
+    const SpeechRecognition = win.SpeechRecognition || win.webkitSpeechRecognition;
     if (!SpeechRecognition) {
       error("Speech recognition is not supported in your browser.");
       return;
@@ -1022,12 +1061,12 @@ export default function WorkspacePage() {
     recognition.interimResults = false;
 
     recognition.onstart = () => setIsRecording(true);
-    recognition.onresult = (event: any) => {
+    recognition.onresult = (event) => {
       const transcript = event.results[0][0].transcript;
       setChatInput((prev) => prev ? `${prev} ${transcript}` : transcript);
       setIsRecording(false);
     };
-    recognition.onerror = (event: any) => {
+    recognition.onerror = (event) => {
       console.error("Speech recognition error", event.error);
       setIsRecording(false);
       error("Speech recognition failed: " + event.error);
@@ -1080,7 +1119,7 @@ export default function WorkspacePage() {
     }
 
     try {
-      const res = await fetch(
+      const res = await authFetch(
         `${apiBaseUrl}/projects/${projectId}/files/content?path=${encodeURIComponent(path)}`
       );
       const json = await res.json();
@@ -1124,7 +1163,7 @@ export default function WorkspacePage() {
       return;
     }
     try {
-      const res = await fetch(`${apiBaseUrl}/projects/${projectId}/chat/apply`, {
+      const res = await authFetch(`${apiBaseUrl}/projects/${projectId}/chat/apply`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -1149,7 +1188,7 @@ export default function WorkspacePage() {
       if (result.modified_files?.length) {
         info("Changes applied. Running project validation…");
         try {
-          const validation = await fetch(`${apiBaseUrl}/projects/${projectId}/run-tests`, {
+          const validation = await authFetch(`${apiBaseUrl}/projects/${projectId}/run-tests`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ auto_fix: false }),
@@ -1176,7 +1215,7 @@ export default function WorkspacePage() {
 
   const undoAppliedFiles = async (paths: string[]) => {
     try {
-      const res = await fetch(`${apiBaseUrl}/projects/${projectId}/chat/undo`, {
+      const res = await authFetch(`${apiBaseUrl}/projects/${projectId}/chat/undo`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ paths }),
@@ -1203,7 +1242,7 @@ export default function WorkspacePage() {
     const selectedText = model.getValueInRange(inlineEditSelection);
     
     try {
-      const res = await fetch(`${apiBaseUrl}/projects/${projectId}/chat/stream`, {
+      const res = await authFetch(`${apiBaseUrl}/projects/${projectId}/chat/stream`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -1259,7 +1298,7 @@ export default function WorkspacePage() {
                   );
                 }
               }
-            } catch (e) {
+            } catch {
               // Ignore parse errors for partial chunks
             }
           }
@@ -1334,7 +1373,7 @@ Provide actionable, specific suggestions for each issue you find.`;
     const fetchFileTree = async () => {
       setIsLoadingFiles(true);
       try {
-        const res = await fetch(`${apiBaseUrl}/projects/${projectId}/files`);
+        const res = await authFetch(`${apiBaseUrl}/projects/${projectId}/files`);
         const json = await res.json();
         if (json.success) {
           setFileTree(json.data || []);
@@ -1361,18 +1400,20 @@ Provide actionable, specific suggestions for each issue you find.`;
             label: `Terminal ${i + 1}`,
             panes: [{ id: `p-restored-${i}`, sessionId: sid }],
           }));
-          setTerminals(restored_sessions);
-          setActiveTerminalId(restored_sessions[restored_sessions.length - 1].id);
-          setFocusedSessionId(restored_sessions[restored_sessions.length - 1].panes[0].sessionId);
+          setTimeout(() => {
+            setTerminals(restored_sessions);
+            setActiveTerminalId(restored_sessions[restored_sessions.length - 1].id);
+            setFocusedSessionId(restored_sessions[restored_sessions.length - 1].panes[0].sessionId);
+          }, 0);
           restored = true;
         }
       } catch { /* ignore */ }
 
-      if (!restored) createTerminal();
+      if (!restored) setTimeout(() => createTerminal(), 0);
 
       // Poll git status every 8 s to keep file badge indicators fresh
       const gitPoll = setInterval(() => {
-        fetch(`${apiBaseUrl}/projects/${projectId}/git/status`)
+        authFetch(`${apiBaseUrl}/projects/${projectId}/git/status`)
           .then((r) => r.json())
           .then((json) => {
             if (json.success && json.data) {
@@ -1399,19 +1440,31 @@ Provide actionable, specific suggestions for each issue you find.`;
     return () => clearInterval(interval);
   }, []);
 
-  // Fetch current git branch on mount and every 15s
+  // Fetch current git branch on mount, on git-refresh, and every 15s
   useEffect(() => {
     if (!projectId) return;
     const fetchBranch = () => {
-      fetch(`${apiBaseUrl}/projects/${projectId}/git/branch`)
+      authFetch(`${apiBaseUrl}/projects/${projectId}/git/branch`)
         .then((r) => r.json())
         .then((json) => { if (json.success && json.data?.branch) setGitBranch(json.data.branch); })
         .catch(() => {});
     };
     fetchBranch();
     const branchPoll = setInterval(fetchBranch, 15000);
-    return () => clearInterval(branchPoll);
+    window.addEventListener("git-refresh", fetchBranch);
+    return () => {
+      clearInterval(branchPoll);
+      window.removeEventListener("git-refresh", fetchBranch);
+    };
   }, [projectId]);
+
+  useEffect(() => {
+    if (!activeTerminalId) return;
+    const raf = requestAnimationFrame(() => {
+      window.dispatchEvent(new Event("resize"));
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [activeTerminalId]);
 
   if (isLoading) {
     return (
@@ -1613,7 +1666,7 @@ Provide actionable, specific suggestions for each issue you find.`;
               setIsRunningTests(true);
               setTestRunResult(null);
               try {
-                const res = await fetch(`${apiBaseUrl}/projects/${projectId}/run-tests`, {
+                const res = await authFetch(`${apiBaseUrl}/projects/${projectId}/run-tests`, {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
                   body: JSON.stringify({ auto_fix: true }),
@@ -1639,22 +1692,6 @@ Provide actionable, specific suggestions for each issue you find.`;
 
           <div className="w-px h-5 bg-border-subtle" />
 
-          {/* Secondary actions */}
-          <button onClick={handleIndexProject} disabled={isIndexing} title="Rebuild AI search index" className="icon-btn disabled:opacity-40">
-            {isIndexing ? <Loader2 size={15} className="animate-spin" /> : <Database size={15} />}
-          </button>
-          <button onClick={() => setIsHistoryOpen(true)} title="Commit history & rollback" className="icon-btn">
-            <HistoryIcon size={15} />
-          </button>
-          <button onClick={() => setTheme(theme === "dark" ? "light" : "dark")} title="Toggle Theme" className="icon-btn">
-            {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
-          </button>
-          <button onClick={() => setIsDashboardOpen(true)} title="Project Dashboard" className="icon-btn">
-            <BarChart3 size={15} />
-          </button>
-          <button onClick={() => setIsShortcutsOpen(true)} title="Keyboard shortcuts (?)" className="icon-btn text-[13px] font-semibold">
-            ?
-          </button>
           <button onClick={() => setIsSettingsOpen(true)} title="Settings" className="icon-btn">
             <Settings size={15} />
           </button>
@@ -1674,7 +1711,7 @@ Provide actionable, specific suggestions for each issue you find.`;
             onClick={async () => {
               setIsHitlActioning(true);
               try {
-                await fetch(`${apiBaseUrl}/hitl/${hitlPending.workflowId}/approve`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ comment: "Approved via UI" }) });
+                await authFetch(`${apiBaseUrl}/hitl/${hitlPending.workflowId}/approve`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ comment: "Approved via UI" }) });
                 setHitlPending(null);
               } finally { setIsHitlActioning(false); }
             }}
@@ -1689,7 +1726,7 @@ Provide actionable, specific suggestions for each issue you find.`;
             onClick={async () => {
               setIsHitlActioning(true);
               try {
-                await fetch(`${apiBaseUrl}/hitl/${hitlPending.workflowId}/reject`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reason: "Rejected via UI" }) });
+                await authFetch(`${apiBaseUrl}/hitl/${hitlPending.workflowId}/reject`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reason: "Rejected via UI" }) });
                 setHitlPending(null);
               } finally { setIsHitlActioning(false); }
             }}
@@ -1780,7 +1817,7 @@ Provide actionable, specific suggestions for each issue you find.`;
                           <ReactMarkdown
                             remarkPlugins={[remarkGfm]}
                             components={{
-                              code({ node, className, children, ...props }: any) {
+                              code({ className, children, ...props }: React.ComponentPropsWithoutRef<"code">) {
                                 return <CodeBlock className={className} {...props}>{children}</CodeBlock>;
                               },
                             }}
@@ -2197,7 +2234,7 @@ Provide actionable, specific suggestions for each issue you find.`;
                       <Editor
                         height="100%"
                         language={editorLanguage}
-                        theme="vs-dark"
+                        theme={theme === "dark" ? "vs-dark" : "light"}
                         value={fileContents[selectedFile] || ""}
                         onChange={(value) => {
                           if (!selectedFile) return;
@@ -2246,7 +2283,7 @@ Provide actionable, specific suggestions for each issue you find.`;
                               noSemanticValidation: true,
                               noSyntaxValidation: false,
                             });
-                          } catch (_) {}
+                          } catch {}
 
                           // Track cursor position for status bar
                           editor.onDidChangeCursorPosition((e) => {
@@ -2417,7 +2454,7 @@ Provide actionable, specific suggestions for each issue you find.`;
                           <Editor
                             height="100%"
                             language={getLanguageFromPath(secondarySelectedFile)}
-                          theme="vs-dark"
+                          theme={theme === "dark" ? "vs-dark" : "light"}
                           value={fileContents[secondarySelectedFile] || ""}
                           onChange={(value) => {
                             if (!secondarySelectedFile) return;
@@ -2565,6 +2602,7 @@ Provide actionable, specific suggestions for each issue you find.`;
                             node={node}
                             depth={0}
                             selectedPath={selectedFile}
+                            expandedPaths={expandedFolders}
                             onFileClick={handleFileClick}
                             onCreateFile={(parentPath) => { setFileInputName(""); setFileActionModal({ type: "create_file", path: parentPath || "" }); }}
                             onCreateFolder={(parentPath) => { setFileInputName(""); setFileActionModal({ type: "create_folder", path: parentPath || "" }); }}
@@ -2903,11 +2941,11 @@ Provide actionable, specific suggestions for each issue you find.`;
                               handleFileClick(fullPath).then(() => {
                                 setTimeout(() => {
                                   if (editorRef.current && monacoRef.current) {
-                                    const range = new monacoRef.current.Range(p.startLineNumber, p.startColumn, p.endLineNumber, p.endColumn);
-                                    editorRef.current.setSelection(range);
-                                    editorRef.current.revealRangeInCenter(range);
-                                    setInlineEditSelection(range as any );
-                                    const topPos = editorRef.current.getScrolledVisiblePosition(range.getEndPosition())?.top || 0;
+                                    const selection = new monacoRef.current.Selection(p.startLineNumber, p.startColumn, p.endLineNumber, p.endColumn);
+                                    editorRef.current.setSelection(selection);
+                                    editorRef.current.revealRangeInCenter(selection);
+                                    setInlineEditSelection(selection);
+                                    const topPos = editorRef.current.getScrolledVisiblePosition(selection.getEndPosition())?.top || 0;
                                     setInlineEditPosition({ top: topPos + 30, left: 10 });
                                     setInlineEditPrompt(`Fix this error: ${p.message}`);
                                     setIsInlineEditOpen(true);
@@ -2952,7 +2990,7 @@ Provide actionable, specific suggestions for each issue you find.`;
                       pointerEvents: activeTerminalId === t.id ? "auto" : "none",
                     }}
                   >
-                    {t.panes.map((pane, idx) => (
+                    {t.panes.map((pane) => (
                       <div
                         key={pane.id}
                         className="relative h-full flex-1 border-r border-border-subtle last:border-r-0"
@@ -2993,6 +3031,9 @@ Provide actionable, specific suggestions for each issue you find.`;
           { id: "toggle-term", title: "View: Toggle Terminal", category: "View", action: () => setIsTerminalCollapsed((v) => !v) },
           { id: "save-file", title: "File: Save Current", category: "File", action: () => saveCurrentFile() },
           { id: "dashboard", title: "View: Project Dashboard", category: "View", action: () => setIsDashboardOpen(true) },
+          { id: "graph", title: "View: Pipeline Graph", category: "View", action: () => setIsGraphOpen(true) },
+          { id: "snapshots", title: "Workspace: Manage Snapshots", category: "Workspace", action: () => setIsSnapshotsOpen(true) },
+          { id: "memory", title: "AI: Agent Memory", category: "AI", action: () => setIsMemoryOpen(true) },
           { id: "onboarding", title: "Setup: Re-run Onboarding", category: "Config", action: () => setIsOnboardingOpen(true) },
           { id: "history", title: "Git: View History", category: "Git", action: () => setIsHistoryOpen(true) },
           { id: "run", title: "Project: Run", category: "Run", action: () => handleRunProject() },
@@ -3008,10 +3049,75 @@ Provide actionable, specific suggestions for each issue you find.`;
         projectId={projectId} 
       />
 
+      <SnapshotsModal
+        isOpen={isSnapshotsOpen}
+        onClose={() => setIsSnapshotsOpen(false)}
+        projectId={projectId}
+        onRestored={() => {
+          refreshFileTree();
+          setSelectedFile(null);
+          setOpenTabs([]);
+          setFileContents({});
+          monacoModels.current.forEach((m) => m.dispose());
+          monacoModels.current.clear();
+          success("Workspace restored from snapshot");
+        }}
+      />
+
+      {isMemoryOpen && (
+        <div
+          className="fixed inset-0 z-[150] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+          onClick={() => setIsMemoryOpen(false)}
+        >
+          <div
+            className="w-full max-w-2xl h-[520px] rounded-xl overflow-hidden border border-gray-800 shadow-2xl relative"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              onClick={() => setIsMemoryOpen(false)}
+              title="Close Agent Memory"
+              className="absolute top-2.5 right-16 z-10 p-1 rounded-md text-gray-400 hover:text-white hover:bg-gray-800"
+            >
+              <X size={15} />
+            </button>
+            <AgentMemoryPanel projectId={projectId} />
+          </div>
+        </div>
+      )}
+
+      {isGraphOpen && (
+        <div
+          className="fixed inset-0 z-[150] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+          onClick={() => setIsGraphOpen(false)}
+        >
+          <div
+            className="w-full max-w-5xl relative"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              onClick={() => setIsGraphOpen(false)}
+              title="Close Pipeline Graph"
+              className="absolute -top-3 -right-3 z-10 p-1.5 rounded-full bg-[#1c1c24] border border-gray-700 text-gray-300 hover:text-white hover:bg-gray-800 shadow-lg"
+            >
+              <X size={14} />
+            </button>
+            <GraphVisualizer
+              workflowId={hitlPending?.workflowId ?? null}
+              heightClass="h-[520px]"
+              onHitlAction={() => setHitlPending(null)}
+            />
+          </div>
+        </div>
+      )}
+
       <OnboardingWizard
         isOpen={isOnboardingOpen}
         projectId={projectId}
+        onClose={() => setIsOnboardingOpen(false)}
         onComplete={(data) => {
+          if (data.project) {
+            setProject(data.project);
+          }
           success(`Project initialized with ${data.language} and ${data.model}`);
           setIsOnboardingOpen(false);
         }}
@@ -3030,8 +3136,8 @@ Provide actionable, specific suggestions for each issue you find.`;
             <h3 className="text-sm font-semibold text-white mb-3 flex items-center gap-2">
               {fileActionModal.type === "create_file" && <><FilePlus size={15} className="text-blue-400" /> {fileActionModal.path ? `New File in ${fileActionModal.path}` : "New File"}</>}
               {fileActionModal.type === "create_folder" && <><FolderPlus size={15} className="text-yellow-400" /> {fileActionModal.path ? `New Folder in ${fileActionModal.path}` : "New Folder"}</>}
-              {fileActionModal.type === "rename" && <><Edit3 size={15} className="text-green-400" /> Rename '{fileActionModal.name || fileActionModal.path}'</>}
-              {fileActionModal.type === "delete" && <><Trash2 size={15} className="text-red-400" /> Delete '{fileActionModal.path}'?</>}
+              {fileActionModal.type === "rename" && <><Edit3 size={15} className="text-green-400" /> Rename &apos;{fileActionModal.name || fileActionModal.path}&apos;</>}
+              {fileActionModal.type === "delete" && <><Trash2 size={15} className="text-red-400" /> Delete &apos;{fileActionModal.path}&apos;?</>}
             </h3>
 
             {fileActionModal.type !== "delete" ? (
@@ -3085,6 +3191,14 @@ Provide actionable, specific suggestions for each issue you find.`;
         onClose={() => setIsSettingsOpen(false)}
         project={project}
         onSaved={(updated) => setProject(updated)}
+        workflowId={hitlPending?.workflowId ?? null}
+        isIndexing={isIndexing}
+        onIndexProject={handleIndexProject}
+        onOpenHistory={() => setIsHistoryOpen(true)}
+        onOpenDashboard={() => setIsDashboardOpen(true)}
+        onOpenShortcuts={() => setIsShortcutsOpen(true)}
+        onOpenSnapshots={() => setIsSnapshotsOpen(true)}
+        onHitlAction={() => setHitlPending(null)}
       />
 
       {/* Feature 6: Git commit history & rollback */}

@@ -179,3 +179,114 @@ def test_project_run(client: TestClient, test_project, tmp_path, monkeypatch):
     body = res.json()
     assert body["success"] is True
     assert body["data"]["run_id"] == "run-session-xyz"
+
+
+def test_git_branch_endpoints(client: TestClient, test_project, tmp_path, monkeypatch):
+    import subprocess
+
+    repo_dir = tmp_path / "repo"
+    repo_dir.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["git", "init"], cwd=str(repo_dir), check=True, capture_output=True)
+    subprocess.run(["git", "branch", "-M", "main"], cwd=str(repo_dir), check=True, capture_output=True)
+    (repo_dir / "README.md").write_text("hi\n", encoding="utf-8")
+    subprocess.run(["git", "-c", "user.email=t@e.com", "-c", "user.name=Test", "add", "-A"], cwd=str(repo_dir), check=True, capture_output=True)
+    subprocess.run(["git", "-c", "user.email=t@e.com", "-c", "user.name=Test", "commit", "-m", "init"], cwd=str(repo_dir), check=True, capture_output=True)
+    monkeypatch.setattr(project_module.storage, "repository_path", lambda pid: repo_dir)
+
+    cur = client.get(f"/api/v1/projects/{test_project.id}/git/branch")
+    assert cur.status_code == 200
+    assert cur.json()["data"]["branch"] == "main"
+
+    created = client.post(
+        f"/api/v1/projects/{test_project.id}/git/branches",
+        json={"name": "feature/tests"},
+    )
+    assert created.status_code == 200 and created.json()["success"] is True
+
+    branches = client.get(f"/api/v1/projects/{test_project.id}/git/branches")
+    assert branches.status_code == 200
+    assert branches.json()["data"]["current"] == "feature/tests"
+    assert "main" in branches.json()["data"]["branches"]
+
+    chk = client.post(
+        f"/api/v1/projects/{test_project.id}/git/checkout",
+        json={"branch": "main"},
+    )
+    assert chk.status_code == 200 and chk.json()["success"] is True
+
+    deleted = client.delete(f"/api/v1/projects/{test_project.id}/git/branches/feature/tests")
+    assert deleted.status_code == 200 and deleted.json()["success"] is True
+
+
+def test_snapshots_crud(client: TestClient, test_project, tmp_path, monkeypatch):
+    repo_dir = tmp_path / "repo"
+    snaps_dir = tmp_path / "snapshots"
+    repo_dir.mkdir(parents=True, exist_ok=True)
+    (repo_dir / "app.py").write_text("v = 1\n", encoding="utf-8")
+    monkeypatch.setattr(project_module.storage, "repository_path", lambda pid: repo_dir)
+    monkeypatch.setattr(project_module.storage, "snapshots_path", lambda pid: snaps_dir)
+
+    create_res = client.post(
+        f"/api/v1/projects/{test_project.id}/snapshots",
+        json={"label": "v1"},
+    )
+    assert create_res.status_code == 201
+    snap_id = create_res.json()["data"]["id"]
+
+    list_res = client.get(f"/api/v1/projects/{test_project.id}/snapshots")
+    assert list_res.status_code == 200
+    assert len(list_res.json()["data"]) == 1
+
+    (repo_dir / "app.py").write_text("v = 2\n", encoding="utf-8")
+    (repo_dir / "extra.py").write_text("extra\n", encoding="utf-8")
+
+    restore_res = client.post(f"/api/v1/projects/{test_project.id}/snapshots/{snap_id}/restore")
+    assert restore_res.status_code == 200
+    assert restore_res.json()["data"]["status"] == "restored"
+    assert (repo_dir / "app.py").read_text(encoding="utf-8") == "v = 1\n"
+    assert not (repo_dir / "extra.py").exists()
+
+    del_res = client.delete(f"/api/v1/projects/{test_project.id}/snapshots/{snap_id}")
+    assert del_res.status_code == 200
+
+
+def test_mcp_servers_crud(client: TestClient, test_project, tmp_path, monkeypatch):
+    from app.mcp import project_config as mcp_cfg
+
+    monkeypatch.setattr(mcp_cfg.storage, "project_path", lambda pid: tmp_path / str(pid))
+
+    put_res = client.put(
+        f"/api/v1/projects/{test_project.id}/mcp-servers",
+        json=[{"name": "Local MCP", "url": "http://127.0.0.1:9999/mcp", "api_key": "k123", "enabled": True}],
+    )
+    assert put_res.status_code == 200
+    saved = put_res.json()["data"]
+    assert saved[0]["has_api_key"] is True
+    assert "api_key" not in saved[0]
+
+    get_res = client.get(f"/api/v1/projects/{test_project.id}/mcp-servers")
+    assert get_res.status_code == 200
+    assert len(get_res.json()["data"]) == 1
+
+
+def test_agent_memory_session_crud(client: TestClient, test_project, tmp_path, monkeypatch):
+    from app.api.v1 import memory as memory_module
+
+    monkeypatch.setattr(memory_module.storage, "project_path", lambda pid: tmp_path / str(pid))
+
+    add_res = client.post(
+        f"/api/v1/memory/session/{test_project.id}",
+        json={"content": "Use pytest fixtures"},
+    )
+    assert add_res.status_code == 201
+    mem_id = add_res.json()["data"]["id"]
+
+    list_res = client.get(f"/api/v1/memory/session/{test_project.id}")
+    assert list_res.status_code == 200 and len(list_res.json()["data"]) == 1
+
+    del_one = client.delete(f"/api/v1/memory/session/{test_project.id}/{mem_id}")
+    assert del_one.status_code == 200
+
+    clear_res = client.delete(f"/api/v1/memory/session/{test_project.id}")
+    assert clear_res.status_code == 200
+    assert client.get(f"/api/v1/memory/session/{test_project.id}").json()["data"] == []

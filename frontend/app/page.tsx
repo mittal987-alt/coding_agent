@@ -118,6 +118,20 @@ export default function Home() {
           </Link>
 
           <Link
+            href="/login"
+            className="rounded-xl px-4 py-2 text-sm font-medium text-gray-600 transition hover:bg-white hover:text-gray-950"
+          >
+            Sign In
+          </Link>
+
+          <Link
+            href="/register"
+            className="rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-800 shadow-sm transition hover:bg-gray-50"
+          >
+            Register
+          </Link>
+
+          <Link
             href="/projects"
             className="rounded-xl bg-[#17171f] px-5 py-2.5 text-sm font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-black"
           >

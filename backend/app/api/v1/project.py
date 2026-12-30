@@ -8,8 +8,10 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from sqlalchemy.orm import Session
 from pydantic import BaseModel as _PydanticBase
 
+from app.core.security import get_current_user
 from app.database.session import get_db
 from app.models.project import Project
+from app.models.user import User
 from app.repositories.project_repository import ProjectRepository
 from app.schema.project import ProjectCreate, ProjectUpdate, ProjectResponse
 from app.schema.response import ApiResponse
@@ -53,9 +55,12 @@ def _find_project_root(repo_path: Path) -> Path:
 router = APIRouter()
 
 
-def get_project_service(db: Session = Depends(get_db)) -> ProjectService:
+def get_project_service(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> ProjectService:
     repository = ProjectRepository(db)
-    return ProjectService(repository)
+    return ProjectService(repository, owner_id=current_user.id)
 
 
 @router.post(
@@ -713,6 +718,227 @@ def _ensure_git_repo(repo_path: Path, default_branch: str = "main") -> bool:
         except Exception:
             return False
     return True
+
+
+def _current_git_branch(repo_path: Path, default_branch: str = "main") -> str:
+    try:
+        res = subprocess.run(
+            ["git", "symbolic-ref", "--short", "HEAD"],
+            cwd=str(repo_path),
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        branch = res.stdout.strip()
+        if res.returncode == 0 and branch:
+            return branch
+        rev = subprocess.run(
+            ["git", "rev-parse", "--abbrev-ref", "HEAD"],
+            cwd=str(repo_path),
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        branch = rev.stdout.strip()
+        if rev.returncode == 0 and branch and branch != "HEAD":
+            return branch
+    except Exception:
+        pass
+    return default_branch
+
+
+def _validate_branch_name(repo_path: Path, name: str) -> str:
+    cleaned = name.strip()
+    if not cleaned or cleaned.startswith("-"):
+        raise HTTPException(status_code=400, detail="Invalid branch name.")
+    check = subprocess.run(
+        ["git", "check-ref-format", "--branch", cleaned],
+        cwd=str(repo_path),
+        capture_output=True,
+        text=True,
+        timeout=5,
+    )
+    if check.returncode != 0:
+        raise HTTPException(status_code=400, detail=f"Invalid git branch name: '{cleaned}'.")
+    return cleaned
+
+
+@router.get("/{project_id}/git/branch", response_model=ApiResponse)
+def get_current_git_branch(
+    project_id: str,
+    service: ProjectService = Depends(get_project_service),
+):
+    project = service.get_project(project_id)
+    if project is None:
+        raise HTTPException(status_code=404, detail="Project not found.")
+
+    default_branch = project.default_branch or "main"
+    repo_path = storage.repository_path(project.id)
+    if not _ensure_git_repo(repo_path, default_branch):
+        return ApiResponse(success=True, message="Success", data={"branch": default_branch})
+
+    branch = _current_git_branch(repo_path, default_branch)
+    return ApiResponse(success=True, message="Success", data={"branch": branch})
+
+
+@router.get("/{project_id}/git/branches", response_model=ApiResponse)
+def list_git_branches(
+    project_id: str,
+    service: ProjectService = Depends(get_project_service),
+):
+    project = service.get_project(project_id)
+    if project is None:
+        raise HTTPException(status_code=404, detail="Project not found.")
+
+    default_branch = project.default_branch or "main"
+    repo_path = storage.repository_path(project.id)
+    if not _ensure_git_repo(repo_path, default_branch):
+        return ApiResponse(success=True, message="Success", data={"current": default_branch, "branches": [default_branch]})
+
+    current = _current_git_branch(repo_path, default_branch)
+    branches: list[str] = []
+    try:
+        res = subprocess.run(
+            ["git", "branch", "--format=%(refname:short)"],
+            cwd=str(repo_path),
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        if res.returncode == 0:
+            branches = [line.strip() for line in res.stdout.splitlines() if line.strip()]
+    except Exception:
+        pass
+
+    if current and current not in branches:
+        branches.insert(0, current)
+
+    return ApiResponse(
+        success=True,
+        message="Success",
+        data={"current": current, "branches": branches},
+    )
+
+
+class _CreateBranchBody(_PydanticBase):
+    name: str
+
+
+@router.post("/{project_id}/git/branches", response_model=ApiResponse)
+def create_git_branch(
+    project_id: str,
+    body: _CreateBranchBody,
+    service: ProjectService = Depends(get_project_service),
+):
+    project = service.get_project(project_id)
+    if project is None:
+        raise HTTPException(status_code=404, detail="Project not found.")
+
+    default_branch = project.default_branch or "main"
+    repo_path = storage.repository_path(project.id)
+    _ensure_git_repo(repo_path, default_branch)
+    branch_name = _validate_branch_name(repo_path, body.name)
+
+    result = subprocess.run(
+        ["git", "checkout", "-b", branch_name],
+        cwd=str(repo_path),
+        capture_output=True,
+        text=True,
+        timeout=15,
+    )
+    if result.returncode != 0:
+        return ApiResponse(
+            success=False,
+            message=result.stderr.strip() or f"Failed to create branch '{branch_name}'.",
+            data={},
+        )
+    return ApiResponse(
+        success=True,
+        message=f"Branch '{branch_name}' created and checked out.",
+        data={"branch": branch_name},
+    )
+
+
+class _CheckoutBranchBody(_PydanticBase):
+    branch: str
+
+
+@router.post("/{project_id}/git/checkout", response_model=ApiResponse)
+def checkout_git_branch(
+    project_id: str,
+    body: _CheckoutBranchBody,
+    service: ProjectService = Depends(get_project_service),
+):
+    project = service.get_project(project_id)
+    if project is None:
+        raise HTTPException(status_code=404, detail="Project not found.")
+
+    default_branch = project.default_branch or "main"
+    repo_path = storage.repository_path(project.id)
+    _ensure_git_repo(repo_path, default_branch)
+    branch_name = _validate_branch_name(repo_path, body.branch)
+
+    result = subprocess.run(
+        ["git", "checkout", branch_name],
+        cwd=str(repo_path),
+        capture_output=True,
+        text=True,
+        timeout=15,
+    )
+    if result.returncode != 0:
+        return ApiResponse(
+            success=False,
+            message=result.stderr.strip() or f"Failed to switch to branch '{branch_name}'.",
+            data={},
+        )
+    return ApiResponse(
+        success=True,
+        message=f"Switched to branch '{branch_name}'.",
+        data={"branch": branch_name},
+    )
+
+
+@router.delete("/{project_id}/git/branches/{branch:path}", response_model=ApiResponse)
+def delete_git_branch(
+    project_id: str,
+    branch: str,
+    service: ProjectService = Depends(get_project_service),
+):
+    project = service.get_project(project_id)
+    if project is None:
+        raise HTTPException(status_code=404, detail="Project not found.")
+
+    default_branch = project.default_branch or "main"
+    repo_path = storage.repository_path(project.id)
+    _ensure_git_repo(repo_path, default_branch)
+    branch_name = _validate_branch_name(repo_path, branch)
+
+    current = _current_git_branch(repo_path, default_branch)
+    if branch_name == current:
+        return ApiResponse(
+            success=False,
+            message="Cannot delete the currently checked out branch.",
+            data={},
+        )
+
+    result = subprocess.run(
+        ["git", "branch", "-D", branch_name],
+        cwd=str(repo_path),
+        capture_output=True,
+        text=True,
+        timeout=15,
+    )
+    if result.returncode != 0:
+        return ApiResponse(
+            success=False,
+            message=result.stderr.strip() or f"Failed to delete branch '{branch_name}'.",
+            data={},
+        )
+    return ApiResponse(
+        success=True,
+        message=f"Deleted branch '{branch_name}'.",
+        data={"branch": branch_name},
+    )
 
 
 @router.get("/{project_id}/git/status", response_model=ApiResponse)
@@ -1392,6 +1618,16 @@ async def run_project_tests(
     last_lines = "\n".join(lines[-20:]) if len(lines) > 20 else output
     if passed:
         summary = "✅ All tests passed."
+        try:
+            stats_file = storage.project_path(project_id) / "stats.json"
+            stats_file.parent.mkdir(parents=True, exist_ok=True)
+            prev = {}
+            if stats_file.exists():
+                prev = json.loads(stats_file.read_text(encoding="utf-8"))
+            prev["tests_passed"] = int(prev.get("tests_passed", 0)) + 1
+            stats_file.write_text(json.dumps(prev), encoding="utf-8")
+        except Exception:
+            pass
     else:
         # Extract first error headline for the summary
         for line in lines:
@@ -1410,3 +1646,190 @@ async def run_project_tests(
             if not passed and body.auto_fix else None
         ),
     }
+
+
+# ---------------------------------------------------------------------------
+# Workspace Snapshots
+# ---------------------------------------------------------------------------
+
+class CreateSnapshotRequest(_PydanticBase):
+    label: Optional[str] = None
+    execution_id: str = "manual"
+
+
+def _get_snapshot_manager(project_id: str):
+    from app.sandbox.snapshots import SnapshotManager, SnapshotStorage
+
+    snapshots_dir = storage.snapshots_path(project_id)
+    return SnapshotManager(storage=SnapshotStorage(snapshots_dir))
+
+
+@router.get("/{project_id}/snapshots", response_model=ApiResponse)
+async def list_project_snapshots(
+    project_id: str,
+    service: ProjectService = Depends(get_project_service),
+):
+    project = service.get_project(project_id)
+    if project is None:
+        raise HTTPException(status_code=404, detail="Project not found.")
+
+    manager = _get_snapshot_manager(project_id)
+    snapshots = await manager.list()
+    return ApiResponse(
+        success=True,
+        message="Snapshots fetched successfully.",
+        data=[s.model_dump(mode="json") for s in snapshots],
+    )
+
+
+@router.post("/{project_id}/snapshots", response_model=ApiResponse, status_code=201)
+async def create_project_snapshot(
+    project_id: str,
+    body: CreateSnapshotRequest,
+    service: ProjectService = Depends(get_project_service),
+):
+    project = service.get_project(project_id)
+    if project is None:
+        raise HTTPException(status_code=404, detail="Project not found.")
+
+    repo_path = storage.repository_path(project_id)
+    repo_path.mkdir(parents=True, exist_ok=True)
+
+    manager = _get_snapshot_manager(project_id)
+    snapshot = await manager.create(
+        workspace=repo_path,
+        execution_id=body.execution_id,
+        label=body.label.strip() if body.label else None,
+    )
+    return ApiResponse(
+        success=True,
+        message="Snapshot created successfully.",
+        data=snapshot.model_dump(mode="json"),
+    )
+
+
+@router.post("/{project_id}/snapshots/{snapshot_id}/restore", response_model=ApiResponse)
+async def restore_project_snapshot(
+    project_id: str,
+    snapshot_id: str,
+    service: ProjectService = Depends(get_project_service),
+):
+    project = service.get_project(project_id)
+    if project is None:
+        raise HTTPException(status_code=404, detail="Project not found.")
+
+    repo_path = storage.repository_path(project_id)
+    manager = _get_snapshot_manager(project_id)
+    try:
+        snapshot = await manager.restore(snapshot_id, target_workspace=repo_path)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    return ApiResponse(
+        success=True,
+        message="Snapshot restored successfully.",
+        data=snapshot.model_dump(mode="json"),
+    )
+
+
+@router.delete("/{project_id}/snapshots/{snapshot_id}", response_model=ApiResponse)
+async def delete_project_snapshot(
+    project_id: str,
+    snapshot_id: str,
+    service: ProjectService = Depends(get_project_service),
+):
+    project = service.get_project(project_id)
+    if project is None:
+        raise HTTPException(status_code=404, detail="Project not found.")
+
+    manager = _get_snapshot_manager(project_id)
+    deleted = await manager.delete(snapshot_id)
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Snapshot not found.")
+
+    return ApiResponse(
+        success=True,
+        message="Snapshot deleted successfully.",
+    )
+
+
+# ---------------------------------------------------------------------------
+# MCP Servers Configuration & Discovery
+# ---------------------------------------------------------------------------
+
+@router.get("/{project_id}/mcp-servers", response_model=ApiResponse)
+def get_mcp_servers(
+    project_id: str,
+    service: ProjectService = Depends(get_project_service),
+):
+    from app.mcp.project_config import load_project_mcp_servers, public_mcp_server_dict
+
+    project = service.get_project(project_id)
+    if project is None:
+        raise HTTPException(status_code=404, detail="Project not found.")
+
+    servers = load_project_mcp_servers(project_id)
+    return ApiResponse(
+        success=True,
+        message="MCP servers fetched successfully.",
+        data=[public_mcp_server_dict(s) for s in servers],
+    )
+
+
+@router.put("/{project_id}/mcp-servers", response_model=ApiResponse)
+def save_mcp_servers(
+    project_id: str,
+    servers: List[dict],
+    service: ProjectService = Depends(get_project_service),
+):
+    from app.mcp.project_config import (
+        McpServerConfig,
+        public_mcp_server_dict,
+        save_project_mcp_servers,
+    )
+
+    project = service.get_project(project_id)
+    if project is None:
+        raise HTTPException(status_code=404, detail="Project not found.")
+
+    configs = [McpServerConfig.model_validate(item) for item in servers]
+    saved = save_project_mcp_servers(project_id, configs)
+    return ApiResponse(
+        success=True,
+        message="MCP configuration saved.",
+        data=[public_mcp_server_dict(s) for s in saved],
+    )
+
+
+@router.post("/{project_id}/mcp-servers/discover", response_model=ApiResponse)
+async def discover_mcp_tools(
+    project_id: str,
+    service: ProjectService = Depends(get_project_service),
+):
+    from app.mcp.project_config import connect_project_mcp_servers
+
+    project = service.get_project(project_id)
+    if project is None:
+        raise HTTPException(status_code=404, detail="Project not found.")
+
+    manager, server_statuses = await connect_project_mcp_servers(project_id)
+    try:
+        tools = [
+            {
+                "name": t.name,
+                "description": t.description,
+                "server_id": manager.tool_to_server.get(t.name, ""),
+                "input_schema": t.input_schema,
+            }
+            for t in manager.list_available_tools()
+        ]
+    finally:
+        await manager.disconnect_all()
+
+    return ApiResponse(
+        success=True,
+        message="MCP tool discovery completed.",
+        data={"servers": server_statuses, "tools": tools},
+    )

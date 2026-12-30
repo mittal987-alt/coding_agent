@@ -41,6 +41,59 @@ export interface ProjectUpdate {
   archived?: boolean;
 }
 
+export interface ProjectStats {
+  linesChanged?: number;
+  filesModified?: number;
+  totalCommits?: number;
+  testsPassed?: number;
+  activeAgents?: number;
+  timeSaved?: string;
+}
+
+export interface WorkspaceSnapshot {
+  id: string;
+  workspace: string;
+  execution_id: string;
+  created_at: string;
+  size_bytes: number;
+  checksum: string;
+  status: "created" | "restored" | "deleted";
+  label?: string | null;
+  file_count: number;
+}
+
+export interface MCPServerConfig {
+  id?: string;
+  name: string;
+  url: string;
+  transport?: "http" | "stdio";
+  command?: string[];
+  api_key?: string;
+  enabled: boolean;
+  has_api_key?: boolean;
+}
+
+export interface MCPServerStatus {
+  id: string;
+  name: string;
+  url: string;
+  connected: boolean;
+  tool_count: number;
+  error?: string | null;
+}
+
+export interface MCPDiscoveredTool {
+  name: string;
+  description: string;
+  server_id: string;
+  input_schema?: Record<string, unknown>;
+}
+
+export interface MCPDiscoveryResult {
+  servers: MCPServerStatus[];
+  tools: MCPDiscoveredTool[];
+}
+
 export interface ApiResponse<T> {
   success: boolean;
   message: string;
@@ -115,8 +168,8 @@ export const ProjectService = {
     await apiClient.delete<ApiResponse<null>>(`/projects/${id}`);
   },
 
-  getProjectStats: async (id: string | number): Promise<any> => {
-    const response = await apiClient.get<ApiResponse<any>>(`/projects/${id}/stats`);
+  getProjectStats: async (id: string | number): Promise<ProjectStats> => {
+    const response = await apiClient.get<ApiResponse<ProjectStats>>(`/projects/${id}/stats`);
     return response.data.data;
   },
 
@@ -126,7 +179,7 @@ export const ProjectService = {
     return response.data.data ?? [];
   },
 
-  saveEnvVars: async (projectId: string, vars: EnvVar[]): Promise<void> => {
+  saveEnvVars: async (projectId: string, vars: Pick<EnvVar, "key" | "value">[]): Promise<void> => {
     // Convert list → plain key:value dict expected by the backend
     const dict: Record<string, string> = {};
     for (const v of vars) {
@@ -189,6 +242,68 @@ export const ProjectService = {
   runProject: async (projectId: string): Promise<RunResult> => {
     const response = await apiClient.post<ApiResponse<RunResult>>(
       `/projects/${projectId}/run`
+    );
+    return response.data.data;
+  },
+
+  // --- Workspace Snapshots ---
+  listSnapshots: async (projectId: string): Promise<WorkspaceSnapshot[]> => {
+    const response = await apiClient.get<ApiResponse<WorkspaceSnapshot[]>>(
+      `/projects/${projectId}/snapshots`
+    );
+    return response.data.data ?? [];
+  },
+
+  createSnapshot: async (
+    projectId: string,
+    label?: string
+  ): Promise<WorkspaceSnapshot> => {
+    const response = await apiClient.post<ApiResponse<WorkspaceSnapshot>>(
+      `/projects/${projectId}/snapshots`,
+      { label: label?.trim() || undefined }
+    );
+    return response.data.data;
+  },
+
+  restoreSnapshot: async (
+    projectId: string,
+    snapshotId: string
+  ): Promise<WorkspaceSnapshot> => {
+    const response = await apiClient.post<ApiResponse<WorkspaceSnapshot>>(
+      `/projects/${projectId}/snapshots/${snapshotId}/restore`
+    );
+    return response.data.data;
+  },
+
+  deleteSnapshot: async (
+    projectId: string,
+    snapshotId: string
+  ): Promise<void> => {
+    await apiClient.delete(`/projects/${projectId}/snapshots/${snapshotId}`);
+  },
+
+  // --- MCP Servers ---
+  getMcpServers: async (projectId: string): Promise<MCPServerConfig[]> => {
+    const response = await apiClient.get<ApiResponse<MCPServerConfig[]>>(
+      `/projects/${projectId}/mcp-servers`
+    );
+    return response.data.data ?? [];
+  },
+
+  saveMcpServers: async (
+    projectId: string,
+    servers: MCPServerConfig[]
+  ): Promise<MCPServerConfig[]> => {
+    const response = await apiClient.put<ApiResponse<MCPServerConfig[]>>(
+      `/projects/${projectId}/mcp-servers`,
+      servers
+    );
+    return response.data.data ?? [];
+  },
+
+  discoverMcpTools: async (projectId: string): Promise<MCPDiscoveryResult> => {
+    const response = await apiClient.post<ApiResponse<MCPDiscoveryResult>>(
+      `/projects/${projectId}/mcp-servers/discover`
     );
     return response.data.data;
   },

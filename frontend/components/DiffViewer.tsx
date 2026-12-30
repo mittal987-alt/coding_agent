@@ -1,5 +1,5 @@
 "use client";
-import { apiBaseUrl } from "@/lib/api";
+import { apiBaseUrl, authFetch } from "@/lib/api";
 
 import { useState, useEffect, useCallback } from "react";
 import { DiffEditor } from "@monaco-editor/react";
@@ -62,7 +62,7 @@ export default function DiffViewer({
       setModified(null);
       try {
         // Fetch current (working copy) content
-        const modRes = await fetch(
+        const modRes = await authFetch(
           `${apiBaseUrl}/projects/${projectId}/files/content?path=${encodeURIComponent(filePath)}`
         );
         const modJson = await modRes.json();
@@ -73,7 +73,7 @@ export default function DiffViewer({
         }
 
         // Fetch original (git HEAD)
-        const origRes = await fetch(
+        const origRes = await authFetch(
           `${apiBaseUrl}/projects/${projectId}/git/file?path=${encodeURIComponent(filePath)}`
         );
         const origJson = await origRes.json();
@@ -85,8 +85,8 @@ export default function DiffViewer({
           setOriginal("");
           setIsNewFile(true);
         }
-      } catch (e: any) {
-        setError(e.message || "Failed to load diff");
+      } catch (e: unknown) {
+        setError(e instanceof Error ? e.message : "Failed to load diff");
       }
     }
     loadDiff();
@@ -99,7 +99,7 @@ export default function DiffViewer({
     try {
       if (patch && workspaceRoot) {
         // Apply the structured AI patch through the REST API
-        const res = await fetch(`${apiBaseUrl}/patches/apply`, {
+        const res = await authFetch(`${apiBaseUrl}/patches/apply`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ workspace_root: workspaceRoot, patch, create_backup: true }),
@@ -134,14 +134,14 @@ export default function DiffViewer({
     try {
       // Log the rejection for audit trail
       if (patch) {
-        await fetch(`${apiBaseUrl}/patches/reject`, {
+        await authFetch(`${apiBaseUrl}/patches/reject`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ reason: "Rejected by developer via DiffViewer" }),
         }).catch(() => {}); // non-blocking
       }
 
-      const res = await fetch(
+      const res = await authFetch(
         `${apiBaseUrl}/projects/${projectId}/git/revert-file`,
         {
           method: "POST",

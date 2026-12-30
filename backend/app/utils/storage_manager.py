@@ -43,6 +43,9 @@ class StorageManager:
     def temp_path(self, project_id: int) -> Path:
         return self.project_path(project_id) / "temp"
 
+    def snapshots_path(self, project_id: int) -> Path:
+        return self.project_path(project_id) / "snapshots"
+
     def create_workspace(self, project_id: int):
         """
         Create project workspace.

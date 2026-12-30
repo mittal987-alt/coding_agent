@@ -5,7 +5,7 @@ import {
   Activity, GitCommit, FileCode, CheckCircle, X,
   BarChart3, Clock, Users, RefreshCw, AlertCircle, TrendingUp,
 } from "lucide-react";
-import { ProjectService } from "@/services/projects";
+import { ProjectService, ProjectStats } from "@/services/projects";
 
 export default function ProjectDashboardModal({
   isOpen,
@@ -16,35 +16,47 @@ export default function ProjectDashboardModal({
   onClose: () => void;
   projectId: string;
 }) {
-  const [stats, setStats] = useState<any>(null);
+  const [stats, setStats] = useState<ProjectStats | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchStats = useCallback(async () => {
+  const fetchStats = useCallback(async (silent = false) => {
     if (!projectId) return;
-    setIsLoading(true);
+    if (!silent) setIsLoading(true);
     setError(null);
     try {
       const data = await ProjectService.getProjectStats(projectId);
       setStats(data);
-    } catch (err: any) {
-      console.error("Failed to fetch project stats:", err);
-      setError(
-        err?.response?.data?.detail || err?.message || "Failed to load stats"
-      );
+    } catch (err: unknown) {
+      if (!silent) {
+        console.error("Failed to fetch project stats:", err);
+        const axiosDetail = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail;
+        setError(
+          axiosDetail || (err instanceof Error ? err.message : "Failed to load stats")
+        );
+      }
     } finally {
-      setIsLoading(false);
+      if (!silent) setIsLoading(false);
     }
   }, [projectId]);
 
   useEffect(() => {
-    if (isOpen) {
-      fetchStats();
-    } else {
-      // Reset so next open re-fetches fresh data
-      setStats(null);
-      setError(null);
-    }
+    const timer = setTimeout(() => {
+      if (isOpen) {
+        fetchStats(false);
+      } else {
+        setStats(null);
+        setError(null);
+      }
+    }, 0);
+    if (!isOpen) return () => clearTimeout(timer);
+    const interval = setInterval(() => {
+      fetchStats(true);
+    }, 5000);
+    return () => {
+      clearTimeout(timer);
+      clearInterval(interval);
+    };
   }, [isOpen, fetchStats]);
 
   // Close on Escape
@@ -109,8 +121,12 @@ export default function ProjectDashboardModal({
             </div>
           </div>
           <div className="flex items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              Live
+            </span>
             <button
-              onClick={fetchStats}
+              onClick={() => fetchStats(false)}
               disabled={isLoading}
               title="Refresh stats"
               className="p-1.5 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-colors disabled:opacity-40"
@@ -145,7 +161,7 @@ export default function ProjectDashboardModal({
             <p className="text-red-400 text-sm font-medium">Failed to load stats</p>
             <p className="text-gray-500 text-xs text-center max-w-xs">{error}</p>
             <button
-              onClick={fetchStats}
+              onClick={() => fetchStats(false)}
               className="mt-2 px-4 py-1.5 bg-gray-800 hover:bg-gray-700 text-white text-xs rounded-lg transition-colors"
             >
               Retry

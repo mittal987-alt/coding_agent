@@ -119,15 +119,21 @@ class TerminalSession:
         name = project_name.replace("'", "").replace('"', "")
 
         if IS_WINDOWS:
-            # Use Set-Item to redefine the prompt function. This is the most
-            # reliable way to set a custom prompt over a PTY — it avoids the
-            # ">>" continuation-prompt trap that occurs when a multi-line
-            # function body is sent over stdin and PowerShell waits for the
-            # closing brace on a separate line.
+            # Use Set-Item to redefine the prompt function on a single line.
+            # Shows `PS <project>` at root and `PS <project>\sub\dir>` after `cd`.
+            from pathlib import Path as _Path
+
+            root_norm = str(_Path(cwd).resolve()).rstrip("\\/").replace("'", "''")
             prompt_cmd = (
+                f"$global:__cvRoot = '{root_norm}'; "
                 f"Set-Item -Path Function:prompt -Value "
-                f"{{ Write-Host 'PS ' -ForegroundColor DarkGray -NoNewline; "
+                f"{{ $loc = (Get-Location).Path.TrimEnd('\\'); "
+                f"$rel = if ($loc -ieq $global:__cvRoot) {{ '' }} "
+                f"elseif ($loc.StartsWith($global:__cvRoot + '\\', [System.StringComparison]::OrdinalIgnoreCase)) {{ $loc.Substring($global:__cvRoot.Length) }} "
+                f"else {{ ' ' + $loc }}; "
+                f"Write-Host 'PS ' -ForegroundColor DarkGray -NoNewline; "
                 f"Write-Host '{name}' -ForegroundColor Cyan -NoNewline; "
+                f"if ($rel) {{ Write-Host $rel -ForegroundColor Yellow -NoNewline }}; "
                 f"Write-Host '> ' -ForegroundColor DarkGray -NoNewline; "
                 f"return ' ' }}\r\n"
             )
@@ -152,11 +158,16 @@ class TerminalSession:
             time.sleep(0.15)
             self.write("Clear-Host\r\n")
         else:
-            # Bash equivalent of the custom colored prompt above.
-            # \[ \] marks non-printing sequences so bash's line-wrap math
-            # stays correct with the ANSI color codes.
+            # Bash equivalent of the custom colored prompt above, showing
+            # relative path after `cd`.
             prompt_cmd = (
-                f"PS1='\\[\\e[90m\\]PS \\[\\e[36m\\]{name}\\[\\e[90m\\]> \\[\\e[0m\\]'\n"
+                f"__cv_root=\"$PWD\"; "
+                f"__cv_rel() {{ "
+                f"if [ \"$PWD\" = \"$__cv_root\" ]; then printf ''; "
+                f"elif [ \"${{PWD#\"$__cv_root\"/}}\" != \"$PWD\" ]; then printf '/%s' \"${{PWD#\"$__cv_root\"/}}\"; "
+                f"else printf ' %s' \"$PWD\"; fi; "
+                f"}}; "
+                f"PS1='\\[\\e[90m\\]PS \\[\\e[36m\\]{name}\\[\\e[33m\\]$(__cv_rel)\\[\\e[90m\\]> \\[\\e[0m\\]'\n"
             )
             self.write(prompt_cmd)
 

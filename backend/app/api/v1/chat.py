@@ -17,6 +17,8 @@ import difflib
 from app.bootstrap.container import container
 from app.agent_tools import AgentToolset
 from app.agents.coder_loop import CoderLoop
+from app.mcp.project_config import connect_project_mcp_servers
+from app.core.security import get_current_user
 from app.database.session import get_db
 from app.models.chat_run import ChatRun
 from app.llm.manager import LLMManager
@@ -42,7 +44,7 @@ from app.utils.storage_manager import StorageManager
 from app.coding.config.settings import settings as _app_settings
 from app.sandbox.security.secrets import SecretRedactor
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(get_current_user)])
 logger = logging.getLogger(__name__)
 storage = StorageManager()
 file_writer = FileWriter()
@@ -745,6 +747,20 @@ def _redact_provider_error(message: str, project_keys: dict[str, str]) -> str:
     return SecretRedactor().redact(message)
 
 
+_GEMINI_FALLBACK_MODELS = (
+    "gemini-3.6-flash",
+    "gemini-3.6-flash-lite",
+)
+
+
+def _is_transient_unavailable(exc: Exception) -> bool:
+    msg = str(exc).lower()
+    return any(
+        marker in msg
+        for marker in ("503", "unavailable", "high demand", "overloaded")
+    )
+
+
 async def _stream_manager_chunks(
     manager: LLMManager,
     messages: list[ChatMessage],
@@ -752,42 +768,70 @@ async def _stream_manager_chunks(
     model: str,
     temperature: float,
 ):
-    chunks: asyncio.Queue[StreamChunk | BaseException | object] = asyncio.Queue()
+    candidate_models = [model]
+    if _model_provider_hint(model) == "gemini":
+        for fb in _GEMINI_FALLBACK_MODELS:
+            if fb != model and fb not in candidate_models:
+                candidate_models.append(fb)
 
-    async def on_chunk(chunk: StreamChunk) -> None:
-        await chunks.put(chunk)
+    last_exc: Exception | None = None
+    for idx, active_model in enumerate(candidate_models):
+        chunks: asyncio.Queue[StreamChunk | BaseException | object] = asyncio.Queue()
+        emitted_any = False
 
-    async def run_stream() -> None:
-        try:
-            await manager.stream(
-                task=TaskType.CODING,
-                messages=messages,
-                model=model,
-                temperature=temperature,
-                on_chunk=on_chunk,
-            )
-        except Exception as exc:
-            await chunks.put(exc)
-        finally:
-            await chunks.put(_STREAM_COMPLETE)
+        async def on_chunk(chunk: StreamChunk) -> None:
+            await chunks.put(chunk)
 
-    task = asyncio.create_task(run_stream())
-    try:
-        while True:
-            chunk = await chunks.get()
-            if chunk is _STREAM_COMPLETE:
-                break
-            if isinstance(chunk, BaseException):
-                raise chunk
-            yield chunk
-        await task
-    finally:
-        if not task.done():
-            task.cancel()
+        async def run_stream(m: str = active_model) -> None:
             try:
-                await task
-            except asyncio.CancelledError:
-                pass
+                await manager.stream(
+                    task=TaskType.CODING,
+                    messages=messages,
+                    model=m,
+                    temperature=temperature,
+                    on_chunk=on_chunk,
+                )
+            except Exception as exc:
+                await chunks.put(exc)
+            finally:
+                await chunks.put(_STREAM_COMPLETE)
+
+        task = asyncio.create_task(run_stream())
+        try:
+            while True:
+                chunk = await chunks.get()
+                if chunk is _STREAM_COMPLETE:
+                    break
+                if isinstance(chunk, BaseException):
+                    raise chunk
+                emitted_any = True
+                yield chunk
+            await task
+            return
+        except Exception as exc:
+            last_exc = exc
+            if (
+                not emitted_any
+                and idx < len(candidate_models) - 1
+                and _is_transient_unavailable(exc)
+            ):
+                logger.warning(
+                    "Model %s returned transient 503/unavailable; falling back to %s",
+                    active_model,
+                    candidate_models[idx + 1],
+                )
+                continue
+            raise
+        finally:
+            if not task.done():
+                task.cancel()
+                try:
+                    await task
+                except asyncio.CancelledError:
+                    pass
+
+    if last_exc is not None:
+        raise last_exc
 
 
 _CODE_REQUEST = re.compile(
@@ -1150,7 +1194,15 @@ async def _shared_chat_stream_endpoint(
         yield sse({"type": "activity", "step": "Starting the coding agent…"})
         repo_path = storage.repository_path(project_id).resolve()
         deletion_requested = _request_allows_deletions(payload.messages)
+        mcp_manager = None
         try:
+            mcp_manager, mcp_statuses = await connect_project_mcp_servers(project_id)
+            connected_mcp = [s for s in mcp_statuses if s.get("connected")]
+            if connected_mcp:
+                yield sse({
+                    "type": "activity",
+                    "step": f"Connected {len(connected_mcp)} MCP server(s) ({len(mcp_manager.list_available_tools())} tools)…",
+                })
             with tempfile.TemporaryDirectory(prefix="coding-agent-chat-") as temp_dir:
                 workspace = Path(temp_dir) / "repository"
                 _copy_chat_workspace(repo_path, workspace)
@@ -1158,6 +1210,7 @@ async def _shared_chat_stream_endpoint(
                     workspace,
                     allow_deletions=deletion_requested,
                     sensitive_values=sensitive_values,
+                    mcp_manager=mcp_manager,
                 )
                 events: asyncio.Queue[dict | BaseException | object] = asyncio.Queue()
                 result_holder: dict[str, Any] = {}
@@ -1323,6 +1376,12 @@ async def _shared_chat_stream_endpoint(
             else:
                 message = _redact_provider_error(str(exc), project_keys)
             yield sse({"type": "error", "message": message})
+        finally:
+            if mcp_manager is not None:
+                try:
+                    await mcp_manager.disconnect_all()
+                except Exception:
+                    pass
 
     return StreamingResponse(
         generate(),

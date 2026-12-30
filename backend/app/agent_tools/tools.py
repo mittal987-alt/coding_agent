@@ -137,6 +137,7 @@ class AgentToolset:
         allow_deletions: bool = False,
         sensitive_values: list[str] | None = None,
         max_output_lines: int = MAX_TOOL_OUTPUT_LINES,
+        mcp_manager: Any | None = None,
     ) -> None:
         self.workspace = Path(workspace).resolve()
         if not self.workspace.is_dir():
@@ -145,6 +146,7 @@ class AgentToolset:
         self.allow_deletions = allow_deletions
         self.sensitive_values = [value for value in (sensitive_values or []) if value]
         self.max_output_lines = max_output_lines
+        self.mcp_manager = mcp_manager
         self.writer = FileWriter()
         self.command_validator = CommandValidator()
         self.terminal_executor = TerminalExecutor()
@@ -205,9 +207,18 @@ class AgentToolset:
                 ),
             )
         }
+        self._mcp_tool_names: dict[str, str] = {}
+        if self.mcp_manager is not None:
+            for mcp_tool in self.mcp_manager.list_available_tools():
+                exposed = (
+                    f"mcp_{mcp_tool.name}"
+                    if mcp_tool.name in self._specs or mcp_tool.name in self._mcp_tool_names
+                    else mcp_tool.name
+                )
+                self._mcp_tool_names[exposed] = mcp_tool.name
 
     def definitions(self) -> list[ToolDefinition]:
-        return [
+        defs = [
             ToolDefinition(
                 name=spec.name,
                 description=spec.description,
@@ -215,6 +226,23 @@ class AgentToolset:
             )
             for spec in self._specs.values()
         ]
+        if self.mcp_manager is not None:
+            tools_by_name = {
+                t.name: t for t in self.mcp_manager.list_available_tools()
+            }
+            for exposed_name, original_name in self._mcp_tool_names.items():
+                mcp_tool = tools_by_name.get(original_name)
+                if mcp_tool is None:
+                    continue
+                params = mcp_tool.input_schema or {"type": "object", "properties": {}}
+                defs.append(
+                    ToolDefinition(
+                        name=exposed_name,
+                        description=mcp_tool.description or f"MCP tool {original_name}",
+                        parameters=params,
+                    )
+                )
+        return defs
 
     def input_models(self) -> list[type[BaseModel]]:
         return [spec.input_model for spec in self._specs.values()]
@@ -222,7 +250,24 @@ class AgentToolset:
     async def execute(self, name: str, arguments: dict[str, Any]) -> AgentToolResult:
         started = time.perf_counter()
         spec = self._specs.get(name)
-        if spec is None:
+        if spec is None and name in self._mcp_tool_names and self.mcp_manager is not None:
+            original_name = self._mcp_tool_names[name]
+            try:
+                mcp_resp = await self.mcp_manager.execute_tool(original_name, arguments)
+                if mcp_resp.success:
+                    raw_out = json.dumps(mcp_resp.result or {}, indent=2)
+                    result = AgentToolResult(ok=True, output=self._redact(raw_out))
+                else:
+                    result = AgentToolResult(
+                        ok=False,
+                        output=self._redact(mcp_resp.error or "MCP tool execution failed."),
+                    )
+            except Exception as exc:
+                result = AgentToolResult(
+                    ok=False,
+                    output=f"{type(exc).__name__}: {self._redact(str(exc))}",
+                )
+        elif spec is None:
             result = AgentToolResult(ok=False, output=f"Unknown tool: {name}")
         else:
             try:

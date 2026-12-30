@@ -22,12 +22,19 @@ export const GitHistoryModal: React.FC<GitHistoryModalProps> = ({
 
   useEffect(() => {
     if (!isOpen) return;
-    setIsLoading(true);
-    setError(null);
-    ProjectService.getGitLog(projectId, 30)
-      .then(setCommits)
-      .catch((err) => setError(err.message || "Failed to load history"))
-      .finally(() => setIsLoading(false));
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return;
+      setIsLoading(true);
+      setError(null);
+      return ProjectService.getGitLog(projectId, 30)
+        .then((data) => { if (active) setCommits(data); })
+        .catch((err: unknown) => {
+          if (active) setError(err instanceof Error ? err.message : "Failed to load history");
+        })
+        .finally(() => { if (active) setIsLoading(false); });
+    });
+    return () => { active = false; };
   }, [isOpen, projectId]);
 
   if (!isOpen) return null;
@@ -45,8 +52,8 @@ export const GitHistoryModal: React.FC<GitHistoryModalProps> = ({
       const refreshed = await ProjectService.getGitLog(projectId, 30);
       setCommits(refreshed);
       onRolledBack();
-    } catch (err: any) {
-      setError(err?.message || "Rollback failed.");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Rollback failed.");
     } finally {
       setRollingBackHash(null);
     }

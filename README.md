@@ -8,11 +8,12 @@ code, retrieval and memory modules, SQLAlchemy models, and Alembic migrations.
 
 | Feature | Status (Working / Partial / Planned) | Notes |
 |---|---|---|
-| MCP | Partial | Backend client and transports exist, but MCP is not integrated into the active API workflow. |
+| MCP | Working | Per-project MCP server config & tool discovery (`/api/v1/projects/{id}/mcp-servers` & `/discover`), `ProjectSettingsModal` UI, and `AgentToolset` / `CoderLoop` execution integration are wired. |
 | Qdrant hybrid search | Partial | Hybrid retrieval and FAISS vector search exist; a Qdrant-backed search path is not wired. |
-| React Flow graph | Planned | The frontend has no React Flow dependency or graph UI implementation. |
+| React Flow graph | Working | Interactive `@xyflow/react` pipeline visualizer in `GraphVisualizer.tsx`, wired into the workspace toolbar and Command Palette with live SSE status updates and inline HITL approval. |
 | Docker sandbox | Partial | Docker container and execution helpers exist; the standalone executor is behind an optional Compose profile and is not part of default startup. |
-| Workspace snapshots | Planned | Snapshot create, storage, and restore implementations are stubs; workflow checkpoint snapshots are separate. |
+| Workspace snapshots | Working | `SnapshotManager`, SHA-256 integrity checks, tar.gz storage, safe restore engine, `/api/v1/projects/{id}/snapshots` endpoints, and `SnapshotsModal` UI are implemented. |
+| Agent memory | Working | Per-project session memory endpoints under `/api/v1/memory/session/{project_id}` and `AgentMemoryPanel` UI are wired into the workspace. |
 
 ## Architecture and directory structure
 
@@ -238,18 +239,13 @@ running those commands.
   enable and configure a local provider. No model is downloaded automatically.
 - **Compose worker/sandbox profiles:** these remain disabled by default because
   the referenced runtime modules/dependencies need repair.
-- **Frontend lint:** the current ESLint run reports existing React Hooks,
-  explicit-`any`, and JSX-escaping errors across 20 files. The TypeScript
-  check and production build are separate checks and do not clear those lint
-  findings.
+- **Frontend lint:** ESLint passes with 0 errors (2 remaining `<img>` warnings for user-uploaded chat images).
 - **Optional backend integrations:** package-wide Python compilation succeeds,
   but Pylance reports unresolved optional imports used by some non-entry-point
   modules. Those optional integrations have not been installed or runtime
   tested as part of this stabilization.
-- **Backend unit suite:** the focused health/provider checks pass, but the full
-  `tests/unit` suite currently reports 86 failures and 9 errors. Many API tests
-  assert legacy routes that are not mounted by `main.py`; SQLite project tests
-  also fail independently. The suite needs a route/test-fixture reconciliation.
+- **Backend unit suite:** `pytest tests/unit app/tests` passes with 137 passing
+  tests against the isolated SQLite test fixture.
 - **Production/monitoring Compose:** the production file requires a private
   `backend/.env.production` and `POSTGRES_PASSWORD`; that file is not included.
   The monitoring Compose file references configuration mounts absent from this

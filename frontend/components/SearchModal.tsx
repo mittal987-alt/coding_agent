@@ -22,18 +22,19 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    if (isOpen) {
+    if (!isOpen) return;
+    const timer = setTimeout(() => {
       setQuery("");
       setResults([]);
-      setTimeout(() => inputRef.current?.focus(), 50);
-    }
+      inputRef.current?.focus();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [isOpen]);
 
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
 
     if (query.trim().length < 2) {
-      setResults([]);
       return;
     }
 
@@ -72,7 +73,11 @@ export const SearchModal: React.FC<SearchModalProps> = ({
             ref={inputRef}
             type="text"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              const val = e.target.value;
+              setQuery(val);
+              if (val.trim().length < 2) setResults([]);
+            }}
             placeholder="Search across all files in this project..."
             className="flex-1 bg-transparent outline-none text-gray-900 dark:text-white placeholder-gray-400"
           />
@@ -88,7 +93,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         <div className="overflow-y-auto flex-1">
           {query.trim().length >= 2 && !isSearching && results.length === 0 && (
             <div className="p-8 text-center text-sm text-gray-500">
-              No matches found for "{query}"
+              No matches found for &quot;{query}&quot;
             </div>
           )}
 

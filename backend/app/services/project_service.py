@@ -45,14 +45,16 @@ def _run_git(args: list[str], cwd: Path) -> None:
 
 class ProjectService:
 
-    def __init__(self, repository: ProjectRepository):
+    def __init__(self, repository: ProjectRepository, owner_id=None):
         self.repository = repository
+        self.owner_id = owner_id
 
     def create_project(self, project_in):
         base_slug = _slugify(project_in.name)
         slug = f"{base_slug}-{str(uuid.uuid4())[:8]}"
 
         project = Project(
+            owner_id=self.owner_id,
             name=project_in.name,
             slug=slug,
             repository_url=project_in.repository_url,
@@ -170,10 +172,17 @@ class ProjectService:
         return project
 
     def get_projects(self):
+        if self.owner_id is not None:
+            return self.repository.get_all_for_owner(self.owner_id)
         return self.repository.get_all()
 
     def get_project(self, project_id):
-        return self.repository.get_by_id(project_id)
+        project = self.repository.get_by_id(project_id)
+        if project is None:
+            return None
+        if self.owner_id is not None and project.owner_id != self.owner_id:
+            return None
+        return project
 
     def update_project(self, project, update_data):
         """Apply a partial update (dict or Pydantic model) to a project."""
@@ -195,15 +204,26 @@ class ProjectService:
             raise
 
     def get_stats(self, project):
+        import json as _json
+
         repo_path = storage.repository_path(str(project.id))
 
         total_commits = 0
         lines_changed = 0
         files_modified = 0
+        tests_passed = 0
+
+        stats_file = storage.project_path(str(project.id)) / "stats.json"
+        if stats_file.exists():
+            try:
+                saved_stats = _json.loads(stats_file.read_text(encoding="utf-8"))
+                tests_passed = int(saved_stats.get("tests_passed", 0))
+            except Exception:
+                pass
 
         if repo_path.exists() and (repo_path / ".git").exists():
             try:
-                # Count commits — fast even on large repos
+                # Count commits (HEAD may not exist yet on an empty/uncommitted repo)
                 result = subprocess.run(
                     ["git", "rev-list", "--count", "HEAD"],
                     cwd=str(repo_path),
@@ -214,9 +234,9 @@ class ProjectService:
                 if result.returncode == 0:
                     total_commits = int(result.stdout.strip())
 
-                # Count tracked files — fast
+                # Count tracked + untracked non-ignored files
                 result = subprocess.run(
-                    ["git", "ls-files"],
+                    ["git", "ls-files", "--cached", "--others", "--exclude-standard"],
                     cwd=str(repo_path),
                     capture_output=True,
                     text=True,
@@ -224,29 +244,66 @@ class ProjectService:
                 )
                 if result.returncode == 0:
                     files_modified = len(
-                        [line for line in result.stdout.split("\n") if line.strip()]
+                        [line for line in result.stdout.splitlines() if line.strip()]
                     )
 
-                # Lines changed — limit to last 200 commits to keep this fast
-                result = subprocess.run(
-                    ["git", "log", "--shortstat", "--oneline", "-200"],
-                    cwd=str(repo_path),
-                    capture_output=True,
-                    text=True,
-                    timeout=10,
-                )
-                if result.returncode == 0:
-                    for line in result.stdout.split("\n"):
-                        if "insertion" in line or "deletion" in line:
-                            nums = re.findall(r"(\d+) (insertion|deletion)", line)
-                            lines_changed += sum(int(n[0]) for n in nums)
+                # Committed lines changed (limit to last 200 commits)
+                if total_commits > 0:
+                    result = subprocess.run(
+                        ["git", "log", "--shortstat", "--oneline", "-200"],
+                        cwd=str(repo_path),
+                        capture_output=True,
+                        text=True,
+                        timeout=10,
+                    )
+                    if result.returncode == 0:
+                        for line in result.stdout.splitlines():
+                            if "insertion" in line or "deletion" in line:
+                                nums = re.findall(r"(\d+) (insertion|deletion)", line)
+                                lines_changed += sum(int(n[0]) for n in nums)
+
+                # Uncommitted working tree + staged lines changed
+                for diff_args in (["git", "diff", "--shortstat"], ["git", "diff", "--cached", "--shortstat"]):
+                    diff_res = subprocess.run(
+                        diff_args,
+                        cwd=str(repo_path),
+                        capture_output=True,
+                        text=True,
+                        timeout=5,
+                    )
+                    if diff_res.returncode == 0 and diff_res.stdout:
+                        nums = re.findall(r"(\d+) (insertion|deletion)", diff_res.stdout)
+                        lines_changed += sum(int(n[0]) for n in nums)
             except subprocess.TimeoutExpired as e:
                 logger.warning("git stats timed out for project %s: %s", project.id, e)
             except Exception as e:
                 logger.error("Failed to fetch git stats for project %s: %s", project.id, e)
 
-        # Estimate time saved (30 mins per commit)
-        total_mins = total_commits * 30
+        # Fallback: walk workspace files on disk when git has no tracked files/lines yet
+        if repo_path.exists() and (files_modified == 0 or (total_commits == 0 and lines_changed == 0)):
+            disk_files = 0
+            disk_lines = 0
+            for item in repo_path.rglob("*"):
+                if not item.is_file():
+                    continue
+                if any(part in SKIP_DIR_NAMES for part in item.relative_to(repo_path).parts):
+                    continue
+                disk_files += 1
+                if total_commits == 0 and disk_lines < 200_000:
+                    try:
+                        if item.stat().st_size <= 250_000:
+                            disk_lines += len(item.read_text(encoding="utf-8", errors="ignore").splitlines())
+                    except Exception:
+                        pass
+            if files_modified == 0:
+                files_modified = disk_files
+            if total_commits == 0 and lines_changed == 0:
+                lines_changed = disk_lines
+
+        # Estimate time saved from commits, tracked files, and passing test runs
+        total_mins = total_commits * 30 + tests_passed * 10
+        if total_mins == 0 and files_modified > 0:
+            total_mins = max(1, files_modified * 2)
         hours = total_mins // 60
         mins = total_mins % 60
         time_saved = f"{hours}h {mins}m" if hours > 0 else f"{mins}m"
@@ -254,7 +311,7 @@ class ProjectService:
         return {
             "linesChanged": lines_changed,
             "filesModified": files_modified,
-            "testsPassed": 0,
+            "testsPassed": tests_passed,
             "totalCommits": total_commits,
             "activeAgents": 1,
             "timeSaved": time_saved,

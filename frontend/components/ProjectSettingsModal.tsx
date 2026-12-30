@@ -1,22 +1,41 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import { X, Loader2, Trash2, Eye, EyeOff, GitBranch, Key, Code2, Bot, Settings2, AlertTriangle, Cpu, Plus } from "lucide-react";
-import { Project, ProjectService, ProjectUpdate } from "@/services/projects";
+import { X, Loader2, Trash2, Eye, EyeOff, GitBranch, Key, Bot, Settings2, AlertTriangle, Cpu, Plus, RefreshCw, Layers, Camera, Brain, Palette, Sun, Moon, Check, BarChart3, Database, History as HistoryIcon, HelpCircle, Wrench } from "lucide-react";
+import { Project, ProjectService, ProjectUpdate, MCPServerConfig, MCPDiscoveryResult } from "@/services/projects";
+import GraphVisualizer from "@/components/GraphVisualizer";
+import AgentMemoryPanel from "@/components/AgentMemoryPanel";
+import { applyColorTheme, COLOR_THEME_PRESETS, getSavedTheme, ThemeMode } from "@/lib/theme";
 
 interface ProjectSettingsModalProps {
   isOpen: boolean;
   project: Project;
   onClose: () => void;
   onSaved: (updated: Project) => void;
+  workflowId?: string | null;
+  isIndexing?: boolean;
+  onIndexProject?: () => void;
+  onOpenHistory?: () => void;
+  onOpenDashboard?: () => void;
+  onOpenShortcuts?: () => void;
+  onOpenSnapshots?: () => void;
+  onHitlAction?: () => void;
 }
 
-type Tab = "general" | "git" | "ai" | "mcp" | "env" | "danger";
+type Tab = "general" | "appearance" | "tools" | "git" | "ai" | "mcp" | "env" | "pipeline" | "snapshots" | "memory" | "danger";
 
 export const ProjectSettingsModal: React.FC<ProjectSettingsModalProps> = ({
   isOpen,
   project,
   onClose,
   onSaved,
+  workflowId,
+  isIndexing,
+  onIndexProject,
+  onOpenHistory,
+  onOpenDashboard,
+  onOpenShortcuts,
+  onOpenSnapshots,
+  onHitlAction,
 }) => {
   const [tab, setTab] = useState<Tab>("general");
 
@@ -37,12 +56,13 @@ export const ProjectSettingsModal: React.FC<ProjectSettingsModalProps> = ({
   const [systemPrompt, setSystemPrompt] = useState(project.system_prompt || "");
 
   // MCP Servers
-  const [mcpServers, setMcpServers] = useState<{ name: string; url: string; enabled: boolean }[]>([
-    { name: "PostgreSQL Inspector", url: "http://localhost:8001/sse", enabled: true },
-    { name: "Git PR & Reviewer Tool", url: "http://localhost:8002/sse", enabled: false }
-  ]);
+  const [mcpServers, setMcpServers] = useState<MCPServerConfig[]>([]);
+  const [isLoadingMcp, setIsLoadingMcp] = useState(false);
+  const [isDiscoveringMcp, setIsDiscoveringMcp] = useState(false);
+  const [mcpDiscovery, setMcpDiscovery] = useState<MCPDiscoveryResult | null>(null);
   const [newMcpName, setNewMcpName] = useState("");
   const [newMcpUrl, setNewMcpUrl] = useState("");
+  const [newMcpKey, setNewMcpKey] = useState("");
 
   // Env vars
   const [envVars, setEnvVars] = useState<{ key: string; value: string }[]>([]);
@@ -57,31 +77,68 @@ export const ProjectSettingsModal: React.FC<ProjectSettingsModalProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
+  // Appearance / Color Theme
+  const [themeMode, setThemeMode] = useState<ThemeMode>(() => getSavedTheme().mode);
+  const [themeAccent, setThemeAccent] = useState<string>(() => getSavedTheme().accent);
+
   useEffect(() => {
-    setName(project.name);
-    setDescription(project.description || "");
-    setLanguage(project.language || "");
-    setFramework(project.framework || "");
-    setRepositoryUrl(project.repository_url || "");
-    setDefaultBranch(project.default_branch || "main");
-    setGithubToken(project.github_token || "");
-    setLlmModel(project.llm_model === "gemini-2.5-flash" ? "gemini-3.6-flash" : (project.llm_model || "gemini-3.6-flash"));
-    setSystemPrompt(project.system_prompt || "");
-    setError(null);
-    setSuccess(null);
-    setDeleteConfirm("");
+    const timer = setTimeout(() => {
+      setName(project.name);
+      setDescription(project.description || "");
+      setLanguage(project.language || "");
+      setFramework(project.framework || "");
+      setRepositoryUrl(project.repository_url || "");
+      setDefaultBranch(project.default_branch || "main");
+      setGithubToken(project.github_token || "");
+      setLlmModel(project.llm_model === "gemini-2.5-flash" ? "gemini-3.6-flash" : (project.llm_model || "gemini-3.6-flash"));
+      setSystemPrompt(project.system_prompt || "");
+      setError(null);
+      setSuccess(null);
+      setDeleteConfirm("");
+    }, 0);
+    return () => clearTimeout(timer);
   }, [project]);
 
   useEffect(() => {
-    if (tab === "env" && isOpen) {
+    if (tab !== "env" || !isOpen) return;
+    let active = true;
+    const timer = setTimeout(() => {
+      if (!active) return;
       setIsLoadingEnv(true);
       ProjectService.getEnvVars(project.id)
         .then((vars) => {
-          setEnvVars(vars.map((e) => ({ key: e.key, value: e.value })));
+          if (active) setEnvVars(vars.map((e) => ({ key: e.key, value: e.value })));
         })
         .catch(() => {})
-        .finally(() => setIsLoadingEnv(false));
-    }
+        .finally(() => {
+          if (active) setIsLoadingEnv(false);
+        });
+    }, 0);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [tab, isOpen, project.id]);
+
+  useEffect(() => {
+    if (tab !== "mcp" || !isOpen) return;
+    let active = true;
+    const timer = setTimeout(() => {
+      if (!active) return;
+      setIsLoadingMcp(true);
+      ProjectService.getMcpServers(project.id)
+        .then((servers) => {
+          if (active) setMcpServers(servers);
+        })
+        .catch(() => {})
+        .finally(() => {
+          if (active) setIsLoadingMcp(false);
+        });
+    }, 0);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
   }, [tab, isOpen, project.id]);
 
   if (!isOpen) return null;
@@ -107,8 +164,8 @@ export const ProjectSettingsModal: React.FC<ProjectSettingsModalProps> = ({
       onSaved(updated);
       setSuccess("Settings saved!");
       setTimeout(() => setSuccess(null), 3000);
-    } catch (err: any) {
-      setError(err?.message || "Failed to save settings.");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Failed to save settings.");
     } finally {
       setIsSaving(false);
     }
@@ -118,13 +175,45 @@ export const ProjectSettingsModal: React.FC<ProjectSettingsModalProps> = ({
     setIsSaving(true);
     setError(null);
     try {
-      await ProjectService.saveEnvVars(project.id, envVars as any);
+      await ProjectService.saveEnvVars(project.id, envVars.map((e) => ({ key: e.key, value: e.value })));
       setSuccess("Environment variables saved!");
       setTimeout(() => setSuccess(null), 3000);
     } catch {
       setError("Failed to save environment variables.");
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const handleSaveMcp = async () => {
+    setIsSaving(true);
+    setError(null);
+    setSuccess(null);
+    try {
+      const saved = await ProjectService.saveMcpServers(project.id, mcpServers);
+      setMcpServers(saved);
+      setSuccess("MCP configuration saved!");
+      setTimeout(() => setSuccess(null), 3000);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Failed to save MCP configuration.");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleDiscoverMcp = async () => {
+    setIsDiscoveringMcp(true);
+    setError(null);
+    setSuccess(null);
+    try {
+      const saved = await ProjectService.saveMcpServers(project.id, mcpServers);
+      setMcpServers(saved);
+      const result = await ProjectService.discoverMcpTools(project.id);
+      setMcpDiscovery(result);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Failed to discover MCP tools.");
+    } finally {
+      setIsDiscoveringMcp(false);
     }
   };
 
@@ -142,10 +231,15 @@ export const ProjectSettingsModal: React.FC<ProjectSettingsModalProps> = ({
 
   const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
     { id: "general", label: "General", icon: <Settings2 size={14} /> },
+    { id: "appearance", label: "Color Theme", icon: <Palette size={14} /> },
+    { id: "tools", label: "Workspace Tools", icon: <Wrench size={14} /> },
     { id: "git", label: "Git & GitHub", icon: <GitBranch size={14} /> },
     { id: "ai", label: "AI Agent", icon: <Bot size={14} /> },
     { id: "mcp", label: "MCP Tools", icon: <Cpu size={14} /> },
     { id: "env", label: "Environment", icon: <Key size={14} /> },
+    { id: "pipeline", label: "Pipeline Graph", icon: <Layers size={14} /> },
+    { id: "snapshots", label: "Snapshots", icon: <Camera size={14} /> },
+    { id: "memory", label: "Agent Memory", icon: <Brain size={14} /> },
     { id: "danger", label: "Danger Zone", icon: <AlertTriangle size={14} /> },
   ];
 
@@ -245,6 +339,163 @@ export const ProjectSettingsModal: React.FC<ProjectSettingsModalProps> = ({
               </>
             )}
 
+            {/* ── COLOR THEME ── */}
+            {tab === "appearance" && (
+              <div className="flex flex-col gap-5">
+                <div>
+                  <h3 className="text-xs font-semibold text-gray-200 mb-1">Display Mode</h3>
+                  <p className="text-[11px] text-gray-500 mb-3">
+                    Switch between Dark and Light workspace surfaces.
+                  </p>
+                  <div className="grid grid-cols-2 gap-3">
+                    {(["dark", "light"] as ThemeMode[]).map((m) => (
+                      <button
+                        key={m}
+                        type="button"
+                        onClick={() => {
+                          setThemeMode(m);
+                          applyColorTheme(m, themeAccent);
+                        }}
+                        className={`flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border text-xs font-medium transition-all ${
+                          themeMode === m
+                            ? "border-accent bg-accent/15 text-white"
+                            : "border-gray-800 bg-gray-900/60 text-gray-400 hover:border-gray-700 hover:text-gray-200"
+                        }`}
+                      >
+                        {m === "dark" ? <Moon size={14} /> : <Sun size={14} />}
+                        {m === "dark" ? "Dark Mode" : "Light Mode"}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <h3 className="text-xs font-semibold text-gray-200 mb-1">Accent Color Theme</h3>
+                  <p className="text-[11px] text-gray-500 mb-3">
+                    Choose a preset theme color or pick your own custom accent color.
+                  </p>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                    {COLOR_THEME_PRESETS.map((preset) => {
+                      const active = themeAccent.toLowerCase() === preset.accent.toLowerCase();
+                      return (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          onClick={() => {
+                            setThemeAccent(preset.accent);
+                            applyColorTheme(themeMode, preset.accent);
+                          }}
+                          className={`flex items-center gap-2.5 px-3 py-2 rounded-xl border text-xs font-medium transition-all ${
+                            active
+                              ? "border-white/40 bg-gray-800 text-white"
+                              : "border-gray-800 bg-gray-900/50 text-gray-300 hover:border-gray-700"
+                          }`}
+                        >
+                          <span
+                            className="w-4 h-4 rounded-full shrink-0 flex items-center justify-center"
+                            style={{ backgroundColor: preset.accent }}
+                          >
+                            {active && <Check size={10} className="text-white" />}
+                          </span>
+                          <span className="truncate">{preset.name}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="mt-4 flex items-center justify-between p-3 rounded-xl border border-gray-800 bg-gray-900/50">
+                    <div>
+                      <div className="text-xs font-medium text-gray-200">Custom Color</div>
+                      <div className="text-[11px] text-gray-500 font-mono">{themeAccent}</div>
+                    </div>
+                    <input
+                      type="color"
+                      value={themeAccent}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setThemeAccent(val);
+                        applyColorTheme(themeMode, val);
+                      }}
+                      className="w-10 h-8 rounded cursor-pointer bg-transparent border-0"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* ── WORKSPACE TOOLS ── */}
+            {tab === "tools" && (
+              <div className="flex flex-col gap-3">
+                <div>
+                  <h3 className="text-xs font-semibold text-gray-200 mb-1">Workspace Tools</h3>
+                  <p className="text-[11px] text-gray-500">
+                    Access analytics, commit history, search indexing, and keyboard shortcuts.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => { onClose(); onOpenDashboard?.(); }}
+                    className="flex items-center gap-3 p-3 rounded-xl border border-gray-800 bg-gray-900/60 hover:border-gray-700 hover:bg-gray-800/70 text-left transition-colors"
+                  >
+                    <div className="p-2 rounded-lg bg-blue-500/15 text-blue-400">
+                      <BarChart3 size={16} />
+                    </div>
+                    <div>
+                      <div className="text-xs font-semibold text-gray-200">Project Dashboard</div>
+                      <div className="text-[11px] text-gray-500">View live files, lines, and test stats</div>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => { onClose(); onOpenHistory?.(); }}
+                    className="flex items-center gap-3 p-3 rounded-xl border border-gray-800 bg-gray-900/60 hover:border-gray-700 hover:bg-gray-800/70 text-left transition-colors"
+                  >
+                    <div className="p-2 rounded-lg bg-purple-500/15 text-purple-400">
+                      <HistoryIcon size={16} />
+                    </div>
+                    <div>
+                      <div className="text-xs font-semibold text-gray-200">Commit History</div>
+                      <div className="text-[11px] text-gray-500">Inspect commits &amp; rollback</div>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={isIndexing}
+                    onClick={() => onIndexProject?.()}
+                    className="flex items-center gap-3 p-3 rounded-xl border border-gray-800 bg-gray-900/60 hover:border-gray-700 hover:bg-gray-800/70 text-left transition-colors disabled:opacity-50"
+                  >
+                    <div className="p-2 rounded-lg bg-emerald-500/15 text-emerald-400">
+                      {isIndexing ? <Loader2 size={16} className="animate-spin" /> : <Database size={16} />}
+                    </div>
+                    <div>
+                      <div className="text-xs font-semibold text-gray-200">
+                        {isIndexing ? "Indexing..." : "Rebuild Search Index"}
+                      </div>
+                      <div className="text-[11px] text-gray-500">Refresh AI semantic embeddings</div>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => { onClose(); onOpenShortcuts?.(); }}
+                    className="flex items-center gap-3 p-3 rounded-xl border border-gray-800 bg-gray-900/60 hover:border-gray-700 hover:bg-gray-800/70 text-left transition-colors"
+                  >
+                    <div className="p-2 rounded-lg bg-amber-500/15 text-amber-400">
+                      <HelpCircle size={16} />
+                    </div>
+                    <div>
+                      <div className="text-xs font-semibold text-gray-200">Keyboard Shortcuts</div>
+                      <div className="text-[11px] text-gray-500">View IDE hotkeys (?)</div>
+                    </div>
+                  </button>
+                </div>
+              </div>
+            )}
+
             {/* ── GIT ── */}
             {tab === "git" && (
               <>
@@ -311,48 +562,74 @@ export const ProjectSettingsModal: React.FC<ProjectSettingsModalProps> = ({
             {/* ── MCP TOOLS ── */}
             {tab === "mcp" && (
               <div className="flex flex-col gap-4">
-                <div>
-                  <h3 className="text-xs font-semibold text-gray-200 mb-1">Model Context Protocol (MCP) Servers</h3>
-                  <p className="text-[11px] text-gray-500">
-                    Connect custom external tool endpoints (e.g., database schema inspectors, GitHub PR tools) to empower agent capabilities during code generation.
-                  </p>
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <h3 className="text-xs font-semibold text-gray-200 mb-1">Model Context Protocol (MCP) Servers</h3>
+                    <p className="text-[11px] text-gray-500">
+                      Connect HTTP JSON-RPC 2.0 MCP endpoints so the coding agent can discover and invoke external tools during chat runs.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleDiscoverMcp}
+                    disabled={isDiscoveringMcp || mcpServers.length === 0}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-gray-700 hover:border-blue-500/60 bg-gray-900 hover:bg-gray-800 text-xs text-gray-200 disabled:opacity-40 transition-colors shrink-0"
+                  >
+                    {isDiscoveringMcp ? <Loader2 size={12} className="animate-spin" /> : <RefreshCw size={12} />}
+                    Discover Tools
+                  </button>
                 </div>
 
-                <div className="flex flex-col gap-2">
-                  {mcpServers.map((srv, idx) => (
-                    <div key={idx} className="flex items-center justify-between p-2.5 rounded-lg border border-gray-800 bg-gray-900/60">
-                      <div className="flex flex-col">
-                        <span className="text-xs font-medium text-gray-200">{srv.name}</span>
-                        <span className="text-[10px] text-gray-500 font-mono">{srv.url}</span>
+                {isLoadingMcp ? (
+                  <div className="flex items-center justify-center h-20">
+                    <Loader2 size={16} className="animate-spin text-gray-400" />
+                  </div>
+                ) : mcpServers.length === 0 ? (
+                  <div className="p-4 rounded-lg border border-dashed border-gray-800 text-center text-xs text-gray-500">
+                    No MCP servers configured for this project yet.
+                  </div>
+                ) : (
+                  <div className="flex flex-col gap-2">
+                    {mcpServers.map((srv, idx) => (
+                      <div key={srv.id ?? idx} className="flex items-center justify-between p-2.5 rounded-lg border border-gray-800 bg-gray-900/60">
+                        <div className="flex flex-col min-w-0 pr-2">
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs font-medium text-gray-200 truncate">{srv.name}</span>
+                            {srv.has_api_key && (
+                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-gray-800 text-gray-400">API Key</span>
+                            )}
+                          </div>
+                          <span className="text-[10px] text-gray-500 font-mono truncate">{srv.url}</span>
+                        </div>
+                        <div className="flex items-center gap-3 shrink-0">
+                          <label className="relative inline-flex items-center cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={srv.enabled}
+                              onChange={(e) => {
+                                const updated = [...mcpServers];
+                                updated[idx] = { ...updated[idx], enabled: e.target.checked };
+                                setMcpServers(updated);
+                              }}
+                              className="sr-only peer"
+                            />
+                            <div className="w-8 h-4 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-blue-600"></div>
+                          </label>
+                          <button
+                            onClick={() => setMcpServers(mcpServers.filter((_, i) => i !== idx))}
+                            className="text-gray-500 hover:text-red-400 p-1 transition-colors"
+                          >
+                            <Trash2 size={13} />
+                          </button>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-3">
-                        <label className="relative inline-flex items-center cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={srv.enabled}
-                            onChange={(e) => {
-                              const updated = [...mcpServers];
-                              updated[idx].enabled = e.target.checked;
-                              setMcpServers(updated);
-                            }}
-                            className="sr-only peer"
-                          />
-                          <div className="w-8 h-4 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-blue-600"></div>
-                        </label>
-                        <button
-                          onClick={() => setMcpServers(mcpServers.filter((_, i) => i !== idx))}
-                          className="text-gray-500 hover:text-red-400 p-1 transition-colors"
-                        >
-                          <Trash2 size={13} />
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                )}
 
                 <div className="p-3 rounded-lg border border-gray-800 bg-gray-900/40 flex flex-col gap-2">
                   <span className="text-[11px] font-medium text-gray-400">Add New MCP Server</span>
-                  <div className="flex gap-2">
+                  <div className="flex flex-col sm:flex-row gap-2">
                     <input
                       type="text"
                       placeholder="Server name (e.g. Linear Issues)"
@@ -362,17 +639,37 @@ export const ProjectSettingsModal: React.FC<ProjectSettingsModalProps> = ({
                     />
                     <input
                       type="text"
-                      placeholder="SSE or HTTP URL (http://...)"
+                      placeholder="HTTP endpoint URL (http://...)"
                       value={newMcpUrl}
                       onChange={(e) => setNewMcpUrl(e.target.value)}
                       className={`${INPUT} flex-1`}
                     />
+                  </div>
+                  <div className="flex gap-2">
+                    <input
+                      type="password"
+                      placeholder="Optional Bearer API key"
+                      value={newMcpKey}
+                      onChange={(e) => setNewMcpKey(e.target.value)}
+                      className={`${INPUT} flex-1`}
+                    />
                     <button
+                      type="button"
                       onClick={() => {
                         if (!newMcpName.trim() || !newMcpUrl.trim()) return;
-                        setMcpServers([...mcpServers, { name: newMcpName.trim(), url: newMcpUrl.trim(), enabled: true }]);
+                        setMcpServers([
+                          ...mcpServers,
+                          {
+                            name: newMcpName.trim(),
+                            url: newMcpUrl.trim(),
+                            transport: "http",
+                            api_key: newMcpKey.trim() || undefined,
+                            enabled: true,
+                          },
+                        ]);
                         setNewMcpName("");
                         setNewMcpUrl("");
+                        setNewMcpKey("");
                       }}
                       className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium flex items-center gap-1 transition-colors shrink-0"
                     >
@@ -382,7 +679,33 @@ export const ProjectSettingsModal: React.FC<ProjectSettingsModalProps> = ({
                   </div>
                 </div>
 
-                <SaveBtn onClick={handleSave} loading={isSaving} label="Save MCP Configuration" />
+                {mcpDiscovery && (
+                  <div className="p-3 rounded-lg border border-gray-800 bg-gray-900/50 space-y-2 text-xs">
+                    <div className="font-semibold text-gray-300">Discovery Results</div>
+                    {mcpDiscovery.servers.map((s) => (
+                      <div key={s.id} className="flex items-center justify-between gap-2 text-[11px]">
+                        <span className="text-gray-300 truncate">{s.name}</span>
+                        {s.connected ? (
+                          <span className="text-green-400 shrink-0">Connected ({s.tool_count} tools)</span>
+                        ) : (
+                          <span className="text-red-400 truncate">{s.error || "Failed"}</span>
+                        )}
+                      </div>
+                    ))}
+                    {mcpDiscovery.tools.length > 0 && (
+                      <div className="pt-2 border-t border-gray-800 space-y-1 max-h-32 overflow-y-auto">
+                        {mcpDiscovery.tools.map((t) => (
+                          <div key={`${t.server_id}-${t.name}`} className="text-[11px] text-gray-400">
+                            <span className="font-mono text-blue-400">{t.name}</span>
+                            {t.description && <span> — {t.description}</span>}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                <SaveBtn onClick={handleSaveMcp} loading={isSaving} label="Save MCP Configuration" />
               </div>
             )}
 
@@ -430,6 +753,47 @@ export const ProjectSettingsModal: React.FC<ProjectSettingsModalProps> = ({
                 )}
                 <SaveBtn onClick={handleSaveEnv} loading={isSaving} label="Save Variables" />
               </>
+            )}
+
+            {/* ── PIPELINE GRAPH ── */}
+            {tab === "pipeline" && (
+              <div className="flex flex-col gap-3">
+                <GraphVisualizer
+                  workflowId={workflowId ?? null}
+                  heightClass="h-[360px]"
+                  onHitlAction={onHitlAction}
+                />
+              </div>
+            )}
+
+            {/* ── SNAPSHOTS ── */}
+            {tab === "snapshots" && (
+              <div className="flex flex-col gap-3">
+                <div>
+                  <h3 className="text-xs font-semibold text-gray-200 mb-1">Workspace Snapshots</h3>
+                  <p className="text-[11px] text-gray-500">
+                    Create point-in-time archives of your project workspace and restore or delete previous snapshots.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onOpenSnapshots?.();
+                  }}
+                  className="self-start inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium transition-colors"
+                >
+                  <Camera size={14} />
+                  Manage Workspace Snapshots
+                </button>
+              </div>
+            )}
+
+            {/* ── AGENT MEMORY ── */}
+            {tab === "memory" && (
+              <div className="h-[400px] rounded-xl overflow-hidden border border-gray-800">
+                <AgentMemoryPanel projectId={project.id} />
+              </div>
             )}
 
             {/* ── DANGER ZONE ── */}

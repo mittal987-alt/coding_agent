@@ -11,13 +11,16 @@ import {
   Sparkles,
   Layers,
   Search,
-  GitBranch,
   Clock3,
   Code2,
   ChevronDown,
   Bot,
+  LogOut,
+  User as UserIcon,
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { AuthUser, clearAuthSession, getAuthToken, getAuthUser } from "@/lib/auth";
 
 import {
   ProjectService,
@@ -33,6 +36,8 @@ export default function ProjectsPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const router = useRouter();
+  const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
   const [viewMode, setViewMode] = useState<"grid" | "compact">("grid");
 
   /* =========================================================
@@ -53,8 +58,22 @@ export default function ProjectsPage() {
   };
 
   useEffect(() => {
-    fetchProjects();
-  }, []);
+    const token = getAuthToken();
+    if (!token) {
+      router.replace("/login");
+      return;
+    }
+    const timer = setTimeout(() => {
+      setCurrentUser(getAuthUser());
+      fetchProjects();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [router]);
+
+  const handleLogout = () => {
+    clearAuthSession();
+    router.push("/login");
+  };
 
   /* =========================================================
      CREATE PROJECT
@@ -95,8 +114,9 @@ export default function ProjectsPage() {
     try {
       await ProjectService.deleteProject(projectId);
       await fetchProjects();
-    } catch (error: any) {
-      if (error?.response?.status === 404) {
+    } catch (error: unknown) {
+      const status = (error as { response?: { status?: number } })?.response?.status;
+      if (status === 404) {
         return;
       }
 
@@ -203,6 +223,22 @@ export default function ProjectsPage() {
               Agents Ready
 
             </div>
+
+            {currentUser && (
+              <div className="hidden items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 shadow-sm sm:flex">
+                <UserIcon size={13} className="text-indigo-500" />
+                <span className="max-w-[140px] truncate">{currentUser.name || currentUser.email}</span>
+              </div>
+            )}
+
+            <button
+              onClick={handleLogout}
+              title="Sign Out"
+              className="flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-50 hover:text-gray-950"
+            >
+              <LogOut size={14} />
+              <span className="hidden sm:inline">Sign Out</span>
+            </button>
 
             <button
               onClick={() => setIsModalOpen(true)}
@@ -670,6 +706,22 @@ export default function ProjectsPage() {
               </div>
 
             </div>
+
+            {currentUser && (
+              <div className="hidden items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 shadow-sm sm:flex">
+                <UserIcon size={13} className="text-indigo-500" />
+                <span className="max-w-[140px] truncate">{currentUser.name || currentUser.email}</span>
+              </div>
+            )}
+
+            <button
+              onClick={handleLogout}
+              title="Sign Out"
+              className="flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-50 hover:text-gray-950"
+            >
+              <LogOut size={14} />
+              <span className="hidden sm:inline">Sign Out</span>
+            </button>
 
             <button
               onClick={() => setIsModalOpen(true)}

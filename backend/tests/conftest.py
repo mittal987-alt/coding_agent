@@ -64,8 +64,13 @@ def override_get_db():
 
 
 @pytest.fixture
-def client():
+def client(monkeypatch, test_user):
+    import app.database.session as db_session_module
+    from app.core.security import get_current_user
+
+    monkeypatch.setattr(db_session_module, "engine", engine)
     app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[get_current_user] = lambda: test_user
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()

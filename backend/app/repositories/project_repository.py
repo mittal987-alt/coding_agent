@@ -24,6 +24,14 @@ class ProjectRepository(BaseRepository[Project]):
             return None
         return self.get(project_uuid)
 
+    def get_all_for_owner(self, owner_id: UUID) -> Sequence[Project]:
+        return (
+            self.db.query(Project)
+            .filter(Project.owner_id == owner_id)
+            .order_by(Project.created_at.desc())
+            .all()
+        )
+
     def search(self, query: str, limit: int = 20) -> Sequence[Project]:
         return (
             self.db.query(Project)

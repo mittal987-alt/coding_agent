@@ -1,6 +1,6 @@
 import ast
 import hashlib
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 from app.embeddings.chunk_models import CodeChunk
@@ -41,7 +41,7 @@ class IndexBuilder:
         embeddings = EmbeddingIndex()
         content_hash = hashlib.sha256()
         language_counts: dict[str, int] = {}
-        indexed_at = datetime.utcnow()
+        indexed_at = datetime.now(UTC)
 
         excluded = {".git", ".venv", "node_modules", "__pycache__", ".next"}
         for path in sorted(root.rglob("*.py")):

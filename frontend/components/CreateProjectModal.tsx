@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react";
-import { apiBaseUrl } from "@/lib/api";
+import { apiBaseUrl, authFetch } from "@/lib/api";
 import { X, Loader2, FolderOpen, GitFork } from "lucide-react";
 import { ProjectCreate } from "@/services/projects";
 
@@ -85,7 +85,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
 
     const allFiles = Array.from(fileList);
     const filtered = allFiles.filter((f) => {
-      const relPath = (f as any).webkitRelativePath || f.name;
+      const relPath = (f as File & { webkitRelativePath?: string }).webkitRelativePath || f.name;
       return !shouldSkipFile(relPath);
     });
 
@@ -94,7 +94,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       return;
     }
 
-    const firstRelPath = (filtered[0] as any).webkitRelativePath || filtered[0].name;
+    const firstRelPath = (filtered[0] as File & { webkitRelativePath?: string }).webkitRelativePath || filtered[0].name;
     const topLevelFolder = firstRelPath.replace(/\\/g, "/").split("/")[0] || "Selected Folder";
 
     setSelectedFiles(filtered);
@@ -123,7 +123,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
     const relativePaths: string[] = [];
 
     for (const file of batch) {
-      let relPath = (file as any).webkitRelativePath || file.name;
+      let relPath = (file as File & { webkitRelativePath?: string }).webkitRelativePath || file.name;
       relPath = relPath.replace(/\\/g, "/");
       const parts = relPath.split("/");
       if (parts.length > 1) {
@@ -139,13 +139,13 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
 
     let res: Response;
     try {
-      res = await fetch(url, {
+      res = await authFetch(url, {
         method: "POST",
         body: formData,
       });
-    } catch (networkErr) {
+    } catch {
       throw new Error(
-        `Could not reach backend at ${url} while uploading batch ${batchNumber} of ${totalBatches}. Is the backend running on port 8000?`
+        `Could not reach backend at ${url} while uploading batch ${batchNumber} of ${totalBatches}. Is the backend running on port 8080?`
       );
     }
 
@@ -197,7 +197,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       if (sourceMode === "folder") {
         // 1. Create the project first (no repository_url — local folder mode)
         const createUrl = `${apiBaseUrl}/projects/`;
-        const createRes = await fetch(createUrl, {
+        const createRes = await authFetch(createUrl, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -235,8 +235,9 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
 
       resetForm();
       onClose();
-    } catch (err: any) {
-      setError(err?.response?.data?.message || err.message || "Failed to create project");
+    } catch (err: unknown) {
+      const axiosMsg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      setError(axiosMsg || (err instanceof Error ? err.message : "Failed to create project"));
     } finally {
       setIsSubmitting(false);
       setUploadProgress(null);

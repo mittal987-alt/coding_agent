@@ -203,44 +203,49 @@ export function useWorkflowStream(
   useEffect(() => {
     if (!workflowId) return;
 
-    // Clean up any previous connection
-    disconnect();
-    reset();
-
     const url = `${apiBase}/stream/${encodeURIComponent(workflowId)}`;
+    let es: EventSource | null = null;
 
-    try {
-      const es = new EventSource(url, { withCredentials: false });
-      eventSourceRef.current = es;
+    const timer = setTimeout(() => {
+      reset();
+      try {
+        es = new EventSource(url, { withCredentials: false });
+        eventSourceRef.current = es;
 
-      es.onopen = () => {
-        setConnected(true);
-        setError(null);
-      };
+        es.onopen = () => {
+          setConnected(true);
+          setError(null);
+        };
 
-      es.onmessage = (ev) => {
-        handleEvent(ev.data);
-      };
+        es.onmessage = (ev) => {
+          handleEvent(ev.data);
+        };
 
-      // Named event listeners for semantic SSE channels
-      es.addEventListener("node_started",    (ev) => handleEvent(ev.data));
-      es.addEventListener("node_completed",   (ev) => handleEvent(ev.data));
-      es.addEventListener("node_failed",      (ev) => handleEvent(ev.data));
-      es.addEventListener("hitl_interrupt",   (ev) => handleEvent(ev.data));
-      es.addEventListener("workflow_done",    (ev) => handleEvent(ev.data));
+        es.addEventListener("node_started",    (ev) => handleEvent(ev.data));
+        es.addEventListener("node_completed",   (ev) => handleEvent(ev.data));
+        es.addEventListener("node_failed",      (ev) => handleEvent(ev.data));
+        es.addEventListener("hitl_interrupt",   (ev) => handleEvent(ev.data));
+        es.addEventListener("workflow_done",    (ev) => handleEvent(ev.data));
 
-      es.onerror = () => {
-        setError("SSE connection lost. Reconnecting…");
-        setConnected(false);
-      };
-    } catch (err) {
-      setError(String(err));
-    }
+        es.onerror = () => {
+          setError("SSE connection lost. Reconnecting…");
+          setConnected(false);
+        };
+      } catch (err) {
+        setError(String(err));
+      }
+    }, 0);
 
     return () => {
-      disconnect();
+      clearTimeout(timer);
+      if (es) {
+        es.close();
+      }
+      eventSourceRef.current?.close();
+      eventSourceRef.current = null;
+      setConnected(false);
     };
-  }, [workflowId, apiBase, handleEvent, disconnect, reset]);
+  }, [workflowId, apiBase, handleEvent, reset]);
 
   return {
     nodes,

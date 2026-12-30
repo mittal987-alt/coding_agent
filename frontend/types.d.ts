@@ -1,10 +1,11 @@
 declare module 'react-syntax-highlighter/dist/esm/styles/prism' {
-  const styles: any;
+  const styles: Record<string, React.CSSProperties>;
   export = styles;
 }
 
 declare module 'react-syntax-highlighter' {
-  export const Prism: any;
-  export const Light: any;
-  export default function SyntaxHighlighter(props: any): any;
+  import type { ComponentType, ReactNode } from 'react';
+  export const Prism: ComponentType<Record<string, unknown>>;
+  export const Light: ComponentType<Record<string, unknown>>;
+  export default function SyntaxHighlighter(props: Record<string, unknown>): ReactNode;
 }

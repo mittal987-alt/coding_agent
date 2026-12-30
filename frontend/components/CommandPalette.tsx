@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { Search, FileCode, Play, Terminal, MessageSquare, Zap, Wrench } from "lucide-react";
+import { Search, FileCode, Zap } from "lucide-react";
 
 export type CommandAction = {
   id: string;
@@ -29,11 +29,13 @@ export default function CommandPalette({
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (isOpen) {
+    if (!isOpen) return;
+    const timer = setTimeout(() => {
       setQuery("");
       setSelectedIndex(0);
-      setTimeout(() => inputRef.current?.focus(), 50);
-    }
+      inputRef.current?.focus();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [isOpen]);
 
   // Handle escape to close
@@ -63,8 +65,11 @@ export default function CommandPalette({
     path.toLowerCase().includes(q)
   ).slice(0, 50); // limit to 50 files
 
-  // Combine items
-  const items: { type: "command" | "file"; data: any }[] = [
+  type PaletteItem =
+    | { type: "command"; data: CommandAction }
+    | { type: "file"; data: string };
+
+  const items: PaletteItem[] = [
     ...filteredCommands.map((c) => ({ type: "command" as const, data: c })),
     ...filteredPaths.map((p) => ({ type: "file" as const, data: p })),
   ];
@@ -117,7 +122,7 @@ export default function CommandPalette({
         <div className="max-h-[60vh] overflow-y-auto p-2">
           {items.length === 0 ? (
             <div className="px-4 py-8 text-center text-sm text-gray-500">
-              No results found for "{query}"
+              No results found for &quot;{query}&quot;
             </div>
           ) : (
             <div className="space-y-0.5">

@@ -144,6 +144,8 @@ export default function AgentActivityLog({
   const [isExpanded, setIsExpanded] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
 
+  const [baseTime] = useState(() => Date.now());
+
   // Auto-scroll when new activities arrive
   useEffect(() => {
     if (isExpanded) {
@@ -157,7 +159,7 @@ export default function AgentActivityLog({
   // We use index as a proxy for timing (in reality, timestamps arrive from SSE)
   const activityObjects: Activity[] = activities.map((text, i) => ({
     text,
-    timestamp: new Date(Date.now() - (activities.length - 1 - i) * 800),
+    timestamp: new Date(baseTime - (activities.length - 1 - i) * 800),
     status: i < activities.length - 1 ? "done" : "running",
   }));
 

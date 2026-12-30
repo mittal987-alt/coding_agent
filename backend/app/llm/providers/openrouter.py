@@ -86,9 +86,10 @@ class OpenRouterProvider(BaseLLMProvider):
         messages = []
 
         for message in request.messages:
+            role = message.role.value if hasattr(message.role, "value") else str(message.role)
             messages.append(
                 {
-                    "role": message.role,
+                    "role": role,
                     "content": message.content,
                 }
             )

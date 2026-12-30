@@ -58,14 +58,16 @@ class AnthropicProvider(BaseLLMProvider):
     def _build_messages(self, request: ChatRequest) -> list[dict[str, Any]]:
         messages: list[dict[str, Any]] = []
         for message in request.messages:
-            if message.role == "system":
+            role = message.role.value if hasattr(message.role, "value") else str(message.role)
+            if role == "system":
                 continue
-            messages.append({"role": message.role, "content": message.content})
+            messages.append({"role": role, "content": message.content})
         return messages
 
     def _system_prompt(self, request: ChatRequest) -> str | None:
         for message in request.messages:
-            if message.role == "system":
+            role = message.role.value if hasattr(message.role, "value") else str(message.role)
+            if role == "system":
                 return message.content
         return None
 

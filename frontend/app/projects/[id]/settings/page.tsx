@@ -228,7 +228,7 @@ export default function SettingsPage() {
         const data = await ProjectService.getProject(projectId);
         setProject(data);
         setProjectName(data.name || "");
-        setProjectDescription((data as any).description || "");
+        setProjectDescription(data.description || "");
         setRepoUrl(data.repository_url || "");
         setLlmModel(data.llm_model === "gemini-2.5-flash" ? "gemini-3.6-flash" : (data.llm_model || "gemini-3.6-flash"));
       } catch {
@@ -244,8 +244,11 @@ export default function SettingsPage() {
     if (saved) {
       try {
         const { theme: t, fontSize: f } = JSON.parse(saved);
-        if (t) setTheme(t);
-        if (f) setEditorFontSize(f);
+        const timer = setTimeout(() => {
+          if (t) setTheme(t);
+          if (f) setEditorFontSize(f);
+        }, 0);
+        return () => clearTimeout(timer);
       } catch {}
     }
   }, [projectId, showToast]);
@@ -253,21 +256,33 @@ export default function SettingsPage() {
   // Load env vars when switching to that section
   useEffect(() => {
     if (activeSection !== "environment" || !projectId) return;
-    setEnvLoading(true);
-    ProjectService.getEnvVars(projectId)
-      .then((vars) => setEnvVars(vars.length > 0 ? vars : [{ id: "e-new", key: "", value: "" }]))
-      .catch(() => showToast("error", "Failed to load environment variables."))
-      .finally(() => setEnvLoading(false));
+    let active = true;
+    const timer = setTimeout(() => {
+      if (!active) return;
+      setEnvLoading(true);
+      ProjectService.getEnvVars(projectId)
+        .then((vars) => {
+          if (active) setEnvVars(vars.length > 0 ? vars : [{ id: "e-new", key: "", value: "" }]);
+        })
+        .catch(() => { if (active) showToast("error", "Failed to load environment variables."); })
+        .finally(() => { if (active) setEnvLoading(false); });
+    }, 0);
+    return () => { active = false; clearTimeout(timer); };
   }, [activeSection, projectId, showToast]);
 
   // Load API keys when switching to that section
   useEffect(() => {
     if (activeSection !== "api-keys" || !projectId) return;
-    setKeysLoading(true);
-    ProjectService.getApiKeys(projectId)
-      .then(setApiKeys)
-      .catch(() => showToast("error", "Failed to load API keys."))
-      .finally(() => setKeysLoading(false));
+    let active = true;
+    const timer = setTimeout(() => {
+      if (!active) return;
+      setKeysLoading(true);
+      ProjectService.getApiKeys(projectId)
+        .then((keys) => { if (active) setApiKeys(keys); })
+        .catch(() => { if (active) showToast("error", "Failed to load API keys."); })
+        .finally(() => { if (active) setKeysLoading(false); });
+    }, 0);
+    return () => { active = false; clearTimeout(timer); };
   }, [activeSection, projectId, showToast]);
 
   // ── Handlers ──────────────────────────────────────────────────────────────

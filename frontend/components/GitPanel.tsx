@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { Loader2, GitBranch, GitCommit, Check, ChevronDown, ChevronRight, RefreshCw, Upload, Plus, Trash2 } from "lucide-react";
-import { apiBaseUrl } from "@/lib/api";
+import { apiBaseUrl, authFetch } from "@/lib/api";
 
 type FileStatus = "modified" | "untracked" | "staged" | "deleted";
 
@@ -50,7 +50,7 @@ export default function GitPanel({ projectId }: { projectId: string }) {
 
   const loadBranches = useCallback(async () => {
     try {
-      const res = await fetch(`${apiBaseUrl}/projects/${projectId}/git/branches`);
+      const res = await authFetch(`${apiBaseUrl}/projects/${projectId}/git/branches`);
       const json = await res.json();
       if (json.success && json.data) {
         setBranches(json.data);
@@ -63,7 +63,7 @@ export default function GitPanel({ projectId }: { projectId: string }) {
   const refreshStatus = useCallback(async () => {
     setIsLoadingStatus(true);
     try {
-      const res = await fetch(`${apiBaseUrl}/projects/${projectId}/git/status`);
+      const res = await authFetch(`${apiBaseUrl}/projects/${projectId}/git/status`);
       const json = await res.json();
       if (json.success && json.data) {
         const data = json.data as Record<string, string>;
@@ -84,7 +84,7 @@ export default function GitPanel({ projectId }: { projectId: string }) {
   const loadLog = useCallback(async () => {
     setIsLoadingLog(true);
     try {
-      const res = await fetch(`${apiBaseUrl}/projects/${projectId}/git/log`);
+      const res = await authFetch(`${apiBaseUrl}/projects/${projectId}/git/log`);
       const json = await res.json();
       if (json.success) setCommits(json.data || []);
     } catch {
@@ -95,19 +95,24 @@ export default function GitPanel({ projectId }: { projectId: string }) {
   }, [projectId]);
 
   useEffect(() => {
-    refreshStatus();
-    loadBranches();
+    const timer = setTimeout(() => {
+      refreshStatus();
+      loadBranches();
+    }, 0);
     const interval = setInterval(refreshStatus, 3000);
     const handleRefreshEvent = () => { refreshStatus(); loadBranches(); };
     window.addEventListener("git-refresh", handleRefreshEvent);
     return () => {
+      clearTimeout(timer);
       clearInterval(interval);
       window.removeEventListener("git-refresh", handleRefreshEvent);
     };
-  }, [refreshStatus]);
+  }, [refreshStatus, loadBranches]);
 
   useEffect(() => {
-    if (showLog) loadLog();
+    if (!showLog) return;
+    const timer = setTimeout(() => { loadLog(); }, 0);
+    return () => clearTimeout(timer);
   }, [showLog, loadLog]);
 
   const handleCommit = async () => {
@@ -116,7 +121,7 @@ export default function GitPanel({ projectId }: { projectId: string }) {
     setCommitError(null);
     setCommitSuccess(null);
     try {
-      const res = await fetch(`${apiBaseUrl}/projects/${projectId}/git/commit`, {
+      const res = await authFetch(`${apiBaseUrl}/projects/${projectId}/git/commit`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: commitMsg }),
@@ -131,8 +136,8 @@ export default function GitPanel({ projectId }: { projectId: string }) {
       } else {
         setCommitError(json.message || "Commit failed.");
       }
-    } catch (e: any) {
-      setCommitError(e.message || "Commit failed.");
+    } catch (e: unknown) {
+      setCommitError(e instanceof Error ? e.message : "Commit failed.");
     } finally {
       setIsCommitting(false);
     }
@@ -145,7 +150,7 @@ export default function GitPanel({ projectId }: { projectId: string }) {
     setCommitError(null);
     setCommitSuccess(null);
     try {
-      const res = await fetch(`${apiBaseUrl}/projects/${projectId}/git/push`, {
+      const res = await authFetch(`${apiBaseUrl}/projects/${projectId}/git/push`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
       });
@@ -157,8 +162,8 @@ export default function GitPanel({ projectId }: { projectId: string }) {
       } else {
         setCommitError(json.message || "Push failed.");
       }
-    } catch (e: any) {
-      setCommitError(e.message || "Push failed.");
+    } catch (e: unknown) {
+      setCommitError(e instanceof Error ? e.message : "Push failed.");
     } finally {
       setIsPushing(false);
     }
@@ -167,8 +172,9 @@ export default function GitPanel({ projectId }: { projectId: string }) {
   const handleCreateBranch = async () => {
     if (!newBranchName.trim()) return;
     setIsBranchLoading(true);
+    setCommitError(null);
     try {
-      const res = await fetch(`${apiBaseUrl}/projects/${projectId}/git/branches`, {
+      const res = await authFetch(`${apiBaseUrl}/projects/${projectId}/git/branches`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: newBranchName.trim() }),
@@ -178,7 +184,12 @@ export default function GitPanel({ projectId }: { projectId: string }) {
         setNewBranchName("");
         await loadBranches();
         await refreshStatus();
+        window.dispatchEvent(new Event("git-refresh"));
+      } else {
+        setCommitError(json.message || json.detail || "Failed to create branch.");
       }
+    } catch (e: unknown) {
+      setCommitError(e instanceof Error ? e.message : "Failed to create branch.");
     } finally {
       setIsBranchLoading(false);
     }
@@ -187,8 +198,9 @@ export default function GitPanel({ projectId }: { projectId: string }) {
   const handleCheckoutBranch = async (branch: string) => {
     if (branch === branches.current) return;
     setIsBranchLoading(true);
+    setCommitError(null);
     try {
-      const res = await fetch(`${apiBaseUrl}/projects/${projectId}/git/checkout`, {
+      const res = await authFetch(`${apiBaseUrl}/projects/${projectId}/git/checkout`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ branch }),
@@ -198,7 +210,12 @@ export default function GitPanel({ projectId }: { projectId: string }) {
         await loadBranches();
         await refreshStatus();
         if (showLog) await loadLog();
+        window.dispatchEvent(new Event("git-refresh"));
+      } else {
+        setCommitError(json.message || json.detail || "Failed to switch branch.");
       }
+    } catch (e: unknown) {
+      setCommitError(e instanceof Error ? e.message : "Failed to switch branch.");
     } finally {
       setIsBranchLoading(false);
     }
@@ -208,14 +225,19 @@ export default function GitPanel({ projectId }: { projectId: string }) {
     e.stopPropagation();
     if (branch === branches.current || !confirm(`Delete branch '${branch}'?`)) return;
     setIsBranchLoading(true);
+    setCommitError(null);
     try {
-      const res = await fetch(`${apiBaseUrl}/projects/${projectId}/git/branches/${encodeURIComponent(branch)}`, {
+      const res = await authFetch(`${apiBaseUrl}/projects/${projectId}/git/branches/${encodeURIComponent(branch)}`, {
         method: "DELETE",
       });
       const json = await res.json();
       if (json.success) {
         await loadBranches();
+      } else {
+        setCommitError(json.message || json.detail || "Failed to delete branch.");
       }
+    } catch (e: unknown) {
+      setCommitError(e instanceof Error ? e.message : "Failed to delete branch.");
     } finally {
       setIsBranchLoading(false);
     }

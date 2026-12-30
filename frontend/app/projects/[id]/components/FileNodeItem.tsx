@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { FolderOpen, Folder, FilePlus, FolderPlus, Edit3, Trash2, ChevronRight } from "lucide-react";
 import { FileNode } from "./types";
-import { fileIconColor, statusColor, statusLetter } from "./utils";
+import { statusColor, statusLetter } from "./utils";
 
 // ── File-type icon with rich colour-coding ──────────────────────────────────
 function FileIcon({ name, selected }: { name: string; selected: boolean }) {
@@ -40,6 +40,7 @@ export function FileNodeItem({
   node,
   depth = 0,
   selectedPath,
+  expandedPaths,
   onFileClick,
   onCreateFile,
   onCreateFolder,
@@ -50,6 +51,7 @@ export function FileNodeItem({
   node: FileNode;
   depth?: number;
   selectedPath: string | null;
+  expandedPaths?: Set<string>;
   onFileClick: (path: string) => void;
   onCreateFile: (parentPath?: string) => void;
   onCreateFolder: (parentPath?: string) => void;
@@ -59,6 +61,12 @@ export function FileNodeItem({
 }) {
   const [isOpen, setIsOpen] = useState(node.type === "directory" && depth === 0);
 
+  const shouldForceOpen =
+    node.type === "directory" &&
+    ((expandedPaths && expandedPaths.has(node.path)) ||
+      (selectedPath !== null && selectedPath.startsWith(`${node.path}/`)));
+  const effectiveOpen = isOpen || Boolean(shouldForceOpen);
+
   if (node.type === "directory") {
     return (
       <div className="group">
@@ -67,15 +75,15 @@ export function FileNodeItem({
           onContextMenu={(e) => onContextMenu(e, node)}
         >
           <button
-            onClick={() => setIsOpen(!isOpen)}
+            onClick={() => setIsOpen(!effectiveOpen)}
             className="flex items-center gap-1.5 flex-1 min-w-0 text-left py-[5px] px-1.5 text-text-secondary text-xs truncate hover:text-text-primary transition-colors"
             style={{ paddingLeft: `${8 + depth * 12}px` }}
           >
             <ChevronRight
               size={11}
-              className={`chevron shrink-0 ${isOpen ? "open" : ""}`}
+              className={`chevron shrink-0 ${effectiveOpen ? "open" : ""}`}
             />
-            {isOpen ? (
+            {effectiveOpen ? (
               <FolderOpen size={13} className="text-yellow-400/80 shrink-0" />
             ) : (
               <Folder size={13} className="text-yellow-400/60 shrink-0" />
@@ -113,7 +121,7 @@ export function FileNodeItem({
             </button>
           </div>
         </div>
-        {isOpen && node.children && (
+        {effectiveOpen && node.children && (
           <div>
             {node.children.map((child) => (
               <FileNodeItem
@@ -121,6 +129,7 @@ export function FileNodeItem({
                 node={child}
                 depth={depth + 1}
                 selectedPath={selectedPath}
+                expandedPaths={expandedPaths}
                 onFileClick={onFileClick}
                 onCreateFile={onCreateFile}
                 onCreateFolder={onCreateFolder}

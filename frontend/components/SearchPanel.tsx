@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Search, X, FileCode, Loader2, ChevronDown, ChevronRight, CaseSensitive, ReplaceAll } from "lucide-react";
-import { apiBaseUrl } from "@/lib/api";
+import { apiBaseUrl, authFetch } from "@/lib/api";
 
 type SearchResult = {
   path: string;
@@ -66,7 +66,7 @@ export default function SearchPanel({
       setIsSearching(true);
       try {
         const url = `${apiBaseUrl}/projects/${projectId}/search?q=${encodeURIComponent(q)}&case_sensitive=${caseSensitive}`;
-        const res = await fetch(url);
+        const res = await authFetch(url);
         const json = await res.json();
         if (json.success) {
           setResults(json.data || []);
@@ -108,7 +108,7 @@ export default function SearchPanel({
     if (!confirm(`Are you sure you want to replace all occurrences of '${query}' with '${replaceStr}'? This action cannot be easily undone.`)) return;
     setIsReplacing(true);
     try {
-      const res = await fetch(`${apiBaseUrl}/projects/${projectId}/files/replace`, {
+      const res = await authFetch(`${apiBaseUrl}/projects/${projectId}/files/replace`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ search: query, replace: replaceStr, case_sensitive: caseSensitive })
@@ -194,7 +194,7 @@ export default function SearchPanel({
         {results.length === 0 && !isSearching && query.trim().length >= 2 && (
           <div className="px-4 py-8 text-center">
             <Search size={20} className="mx-auto mb-2 text-gray-700" />
-            <p className="text-xs text-gray-600">No matches found for<br /><span className="text-gray-400 font-mono">"{query}"</span></p>
+            <p className="text-xs text-gray-600">No matches found for<br /><span className="text-gray-400 font-mono">&quot;{query}&quot;</span></p>
           </div>
         )}
 

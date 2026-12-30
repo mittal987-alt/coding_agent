@@ -123,9 +123,10 @@ class GeminiProvider(BaseLLMProvider):
 
     async def stream(self, request: ChatRequest) -> AsyncIterator[StreamChunk]:
         try:
-            async for chunk in self.client.aio.models.generate_content_stream(
+            response_stream = await self.client.aio.models.generate_content_stream(
                 **self._build_request(request)
-            ):
+            )
+            async for chunk in response_stream:
                 text = getattr(chunk, "text", None) or ""
                 if text:
                     yield StreamChunk(content=text)
@@ -244,6 +245,6 @@ class GeminiProvider(BaseLLMProvider):
             return RateLimitError(str(error))
         if "timeout" in message:
             return ProviderTimeoutError(str(error))
-        if "connection" in message:
+        if "503" in message or "unavailable" in message or "high demand" in message or "overloaded" in message or "connection" in message:
             return ProviderConnectionError(str(error))
         return ProviderError(str(error))

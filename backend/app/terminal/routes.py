@@ -2,7 +2,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from pathlib import Path
 
+from app.core.security import get_current_user
 from app.database.session import get_db
+from app.models.user import User
 from app.repositories.project_repository import ProjectRepository
 from app.utils.storage_manager import StorageManager
 from app.terminal.manager import terminal_manager
@@ -56,13 +58,15 @@ def _find_project_root(repo_path: Path) -> Path:
 async def create_terminal(
     project_id: str,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     project = ProjectRepository(db).get_by_id(project_id)
 
-    if project is None:
+    if project is None or (project.owner_id is not None and project.owner_id != current_user.id):
         raise HTTPException(status_code=404, detail="Project not found")
 
     repo_path = storage.repository_path(project.id)
+    repo_path.mkdir(parents=True, exist_ok=True)
     project_root = _find_project_root(repo_path)
 
     session = terminal_manager.create(
@@ -73,4 +77,4 @@ async def create_terminal(
 
     return {
         "session_id": session.id
-    }
+    }

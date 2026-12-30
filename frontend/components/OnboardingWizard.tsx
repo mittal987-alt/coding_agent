@@ -1,42 +1,66 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { Sparkles, Code2, Database, Terminal, ArrowRight, Loader2 } from "lucide-react";
+import React, { useState } from "react";
+import { Sparkles, Code2, Database, Terminal, ArrowRight, Loader2, X, AlertCircle } from "lucide-react";
+import { Project, ProjectService } from "@/services/projects";
 
 export default function OnboardingWizard({
   isOpen,
   onComplete,
-  projectId
+  onClose,
+  projectId,
 }: {
   isOpen: boolean;
-  onComplete: (data: any) => void;
+  onComplete: (data: { language: string; framework: string; model: string; project?: Project }) => void;
+  onClose?: () => void;
   projectId: string;
 }) {
   const [step, setStep] = useState(1);
   const [language, setLanguage] = useState("typescript");
-  const [framework, setFramework] = useState("nextjs");
+  const [framework] = useState("nextjs");
   const [model, setModel] = useState("gemini-3.6-flash");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   // If closed or already done, don't render
   if (!isOpen) return null;
 
   const handleFinish = async () => {
     setIsSubmitting(true);
+    setError(null);
     try {
-      // Typically, you'd send this to the backend
-      await new Promise(r => setTimeout(r, 800)); // Simulate API call
-      onComplete({ language, framework, model });
-    } catch (e) {
+      const updated = await ProjectService.updateProject(projectId, {
+        language,
+        framework,
+        llm_model: model,
+      });
+      onComplete({ language, framework, model, project: updated });
+    } catch (e: unknown) {
       console.error(e);
+      setError(e instanceof Error ? e.message : "Failed to save project configuration.");
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/80 backdrop-blur-sm">
-      <div className="bg-[#1e1e1e] border border-gray-700/80 rounded-2xl p-8 max-w-xl w-full shadow-2xl relative overflow-hidden">
+    <div
+      className="fixed inset-0 z-[200] flex items-center justify-center bg-black/80 backdrop-blur-sm"
+      onClick={onClose}
+    >
+      <div
+        className="bg-[#1e1e1e] border border-gray-700/80 rounded-2xl p-8 max-w-xl w-full shadow-2xl relative overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {onClose && (
+          <button
+            onClick={onClose}
+            title="Close"
+            className="absolute top-4 right-4 z-10 p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800 transition-colors"
+          >
+            <X size={16} />
+          </button>
+        )}
         {/* Decorative background glow */}
         <div className="absolute -top-32 -left-32 w-64 h-64 bg-blue-500/20 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -bottom-32 -right-32 w-64 h-64 bg-purple-500/20 rounded-full blur-3xl pointer-events-none" />
@@ -48,8 +72,16 @@ export default function OnboardingWizard({
               <Sparkles size={24} />
             </div>
             <h2 className="text-2xl font-bold text-white mb-2">Welcome to your new project</h2>
-            <p className="text-gray-400 text-sm">Let's set up your agent environment for maximum productivity.</p>
+            <p className="text-gray-400 text-sm">Let&apos;s set up your agent environment for maximum productivity.</p>
           </div>
+
+          {/* Error Banner */}
+          {error && (
+            <div className="mb-4 flex items-center gap-2 px-3 py-2 rounded-lg bg-red-950/50 border border-red-800/60 text-xs text-red-300">
+              <AlertCircle size={14} className="shrink-0" />
+              <span>{error}</span>
+            </div>
+          )}
 
           {/* Steps */}
           {step === 1 && (

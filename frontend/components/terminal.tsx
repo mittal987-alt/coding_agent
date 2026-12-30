@@ -1,5 +1,6 @@
 "use client";
 import { wsBaseUrl } from "@/lib/api";
+import { getSavedTheme, getTerminalTheme, ThemeMode } from "@/lib/theme";
 
 import { useEffect, useRef, useState } from "react";
 import { Terminal } from "xterm";
@@ -24,9 +25,18 @@ export default function IDETerminal({
   const [expired, setExpired] = useState(false);
 
   useEffect(() => {
-    if (!divRef.current) return;
-    setExpired(false);
+    const container = divRef.current;
+    if (!container) return;
 
+    let disposed = false;
+    let opened = false;
+    let initTimer: ReturnType<typeof setTimeout> | null = null;
+    let openFitTimer: ReturnType<typeof setTimeout> | null = null;
+    let rafId: number | null = null;
+    let socket: WebSocket | null = null;
+    let observer: ResizeObserver | null = null;
+
+    const initialTheme = getSavedTheme();
     const terminal = new Terminal({
       cursorBlink: true,
       // Do NOT set convertEol — the PTY (winpty) already sends \r\n.
@@ -36,151 +46,160 @@ export default function IDETerminal({
       fontFamily: "'Cascadia Code', 'Fira Code', 'Consolas', monospace",
       scrollback: 5000,
       allowProposedApi: true,
-      theme: {
-        background: "#111111",
-        foreground: "#d4d4d4",
-        cursor: "#aeafad",
-        cursorAccent: "#111111",
-        selectionBackground: "#264f78",
-        black: "#1e1e1e",
-        red: "#f44747",
-        green: "#6a9955",
-        yellow: "#d7ba7d",
-        blue: "#569cd6",
-        magenta: "#c586c0",
-        cyan: "#4ec9b0",
-        white: "#d4d4d4",
-        brightBlack: "#808080",
-        brightRed: "#f44747",
-        brightGreen: "#b5cea8",
-        brightYellow: "#dcdcaa",
-        brightBlue: "#9cdcfe",
-        brightMagenta: "#c586c0",
-        brightCyan: "#4ec9b0",
-        brightWhite: "#ffffff",
-      },
+      theme: getTerminalTheme(initialTheme.mode, initialTheme.accent),
     });
+
+    const onThemeChange = (e: Event) => {
+      const detail = (e as CustomEvent<{ mode: ThemeMode; accent: string }>).detail;
+      if (!disposed && detail) {
+        terminal.options.theme = getTerminalTheme(detail.mode, detail.accent);
+      }
+    };
+    window.addEventListener("app-theme-changed", onThemeChange);
 
     const fitAddon = new FitAddon();
     terminal.loadAddon(fitAddon);
     terminal.loadAddon(new WebLinksAddon());
 
-    terminal.open(divRef.current);
-
-    requestAnimationFrame(() => {
-      fitAddon.fit();
-      terminal.focus();
-    });
-
-    // Expose actions to the parent via onReady
-    onReady?.({
-      clear: () => terminal.clear(),
-      getContent: () => {
-        const buffer = terminal.buffer.active;
-        let content = "";
-        for (let i = 0; i < buffer.length; i++) {
-          const line = buffer.getLine(i);
-          if (line) {
-            content += line.translateToString(true) + "\n";
-          }
-        }
-        return content;
+    const safeFit = () => {
+      if (disposed || !opened || !container.isConnected) return;
+      if (container.clientWidth === 0 || container.clientHeight === 0) return;
+      try {
+        fitAddon.fit();
+      } catch {
+        // Ignore transient xterm viewport measurement errors during layout/dispose
       }
-    });
-
-    const focusHandler = () => {
-      terminal.focus();
-      onFocus?.();
     };
-    divRef.current.addEventListener("click", focusHandler);
 
-   
-
-    const socket = new WebSocket(`${wsBaseUrl}/ws/${sessionId}`);
-
-    // Send the current terminal dimensions to the backend as soon as the
-    // WebSocket opens so the PTY cols/rows match what xterm is rendering.
     const sendResize = (cols: number, rows: number) => {
-      if (socket.readyState === WebSocket.OPEN) {
+      if (!disposed && socket && socket.readyState === WebSocket.OPEN && cols > 0 && rows > 0) {
         socket.send(JSON.stringify({ type: "resize", cols, rows }));
       }
     };
 
-    socket.onopen = () => {
-      setTimeout(() => {
-        fitAddon.fit();
-        sendResize(terminal.cols, terminal.rows);
-        terminal.focus();
-      }, 100);
+    const focusHandler = () => {
+      if (!disposed && opened) terminal.focus();
+      onFocus?.();
     };
-
-    socket.onmessage = (event) => {
-      terminal.write(event.data);
-    };
-
-    socket.onerror = (err) => {
-      console.error("WebSocket Error", err);
-    };
-
-    socket.onclose = (event) => {
-      console.log("WebSocket closed", event.code, event.reason);
-      // 4001 = our custom "session_expired" close code from the backend
-      if (event.code === 4001) {
-        setExpired(true);
-      }
-    };
-
-    terminal.onData((data) => {
-      // Ctrl+L → clear the xterm viewport (the shell will also receive ^L
-      // which clears the PowerShell host buffer on its side too).
-      if (data === "\x0c") {
-        terminal.clear();
-      }
-      if (socket.readyState === WebSocket.OPEN) {
-        socket.send(data);
-      }
-    });
-
-    // Whenever xterm changes its cols/rows (due to fitAddon), tell the backend.
-    terminal.onResize(({ cols, rows }) => {
-      sendResize(cols, rows);
-    });
+    container.addEventListener("click", focusHandler);
 
     const handleWindowResize = () => {
-      fitAddon.fit();
+      safeFit();
     };
-
     window.addEventListener("resize", handleWindowResize);
 
-    const observer = new ResizeObserver(() => {
-      // Debounce slightly so we don't flood resize messages while
-      // the user is dragging a panel splitter.
-      requestAnimationFrame(() => {
-        fitAddon.fit();
-      });
-    });
+    // Defer open() + WebSocket connect by 1 tick so React StrictMode's
+    // mount→unmount→remount cycle never opens/disposes xterm mid-frame.
+    initTimer = setTimeout(() => {
+      if (disposed || !container.isConnected) return;
 
-    observer.observe(divRef.current);
+      terminal.open(container);
+      opened = true;
+
+      rafId = requestAnimationFrame(() => {
+        if (disposed) return;
+        safeFit();
+        terminal.focus();
+      });
+
+      onReady?.({
+        clear: () => {
+          if (!disposed && opened) terminal.clear();
+        },
+        getContent: () => {
+          if (disposed || !opened) return "";
+          const buffer = terminal.buffer.active;
+          let content = "";
+          for (let i = 0; i < buffer.length; i++) {
+            const line = buffer.getLine(i);
+            if (line) {
+              content += line.translateToString(true) + "\n";
+            }
+          }
+          return content;
+        },
+      });
+
+      socket = new WebSocket(`${wsBaseUrl}/ws/${sessionId}`);
+
+      socket.onopen = () => {
+        if (disposed) return;
+        openFitTimer = setTimeout(() => {
+          if (disposed) return;
+          safeFit();
+          sendResize(terminal.cols, terminal.rows);
+          terminal.focus();
+        }, 100);
+      };
+
+      socket.onmessage = (event) => {
+        if (!disposed && opened) {
+          terminal.write(event.data);
+        }
+      };
+
+      socket.onerror = (err) => {
+        if (!disposed) {
+          console.error("WebSocket Error", err);
+        }
+      };
+
+      socket.onclose = (event) => {
+        if (disposed) return;
+        if (event.code === 4001 || event.code === 1006) {
+          setExpired(true);
+        }
+      };
+
+      terminal.onData((data) => {
+        if (disposed) return;
+        if (data === "\x0c") {
+          terminal.clear();
+        }
+        if (socket && socket.readyState === WebSocket.OPEN) {
+          socket.send(data);
+        }
+      });
+
+      terminal.onResize(({ cols, rows }) => {
+        sendResize(cols, rows);
+      });
+
+      observer = new ResizeObserver(() => {
+        requestAnimationFrame(() => {
+          safeFit();
+        });
+      });
+      observer.observe(container);
+    }, 0);
 
     return () => {
-      observer.disconnect();
+      disposed = true;
+      if (initTimer !== null) clearTimeout(initTimer);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      if (openFitTimer !== null) clearTimeout(openFitTimer);
+      observer?.disconnect();
       window.removeEventListener("resize", handleWindowResize);
-      divRef.current?.removeEventListener("click", focusHandler);
+      window.removeEventListener("app-theme-changed", onThemeChange);
+      container.removeEventListener("click", focusHandler);
 
       if (
-        socket.readyState === WebSocket.OPEN ||
-        socket.readyState === WebSocket.CONNECTING
+        socket &&
+        (socket.readyState === WebSocket.OPEN ||
+          socket.readyState === WebSocket.CONNECTING)
       ) {
         socket.close();
       }
 
-      terminal.dispose();
+      if (opened) {
+        terminal.dispose();
+      }
     };
   }, [sessionId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (expired) {
     return (
-      <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#111111] text-center px-6 z-10">
+      <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-surface-1 text-center px-6 z-10">
         <p className="text-sm text-gray-400">
           This terminal session expired (likely a backend restart).
         </p>
